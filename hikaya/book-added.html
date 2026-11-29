@@ -53,6 +53,9 @@
     display: flex; align-items: center; gap: 14px; background: var(--bg-soft); border-radius: 14px;
     padding: 14px 18px; margin-bottom: 28px; text-align: left;
   }
+  a.item-chip { color: inherit; text-decoration: none; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+  a.item-chip:hover, a.item-chip:focus-visible { box-shadow: 0 0 0 2px var(--ink-soft, #8a6a55); }
+  .item-chip .edit-hint { margin-inline-start: auto; font-size: 13px; font-weight: 700; color: var(--ink-soft); text-decoration: underline; white-space: nowrap; }
   .item-chip .swatch { width: 64px; height: 64px; border-radius: 10px; flex-shrink: 0; overflow: hidden; background: linear-gradient(160deg, #f0c9a0, #B5563B); }
   .cross-sell-card .thumb.has-cover { padding: 0; aspect-ratio: 1 / 1; overflow: hidden; }
   .item-chip .swatch.courage { background: linear-gradient(160deg, #f0c9a0, #B5563B); }
@@ -138,14 +141,15 @@
       </div>
     </div>
 
-    <div class="item-chip" id="item-chip">
+    <a class="item-chip" id="item-chip" href="personalize.html">
       <div class="swatch" id="item-swatch"></div>
       <div>
         <div class="name" id="item-name">—</div>
         <div class="meta" id="item-meta"></div>
         <div class="cart-count" id="cart-count-note"></div>
       </div>
-    </div>
+      <span class="edit-hint" id="item-edit-hint" aria-hidden="true">Edit &rsaquo;</span>
+    </a>
 
     <div class="added-actions">
       <button type="button" class="btn-secondary" id="add-another-btn" data-i18n="personalize.add_another_btn">+ Add Another Book</button>
@@ -154,7 +158,7 @@
     <div class="added-links">
       <a href="cart.html" id="view-cart-link">View cart</a>
       <span aria-hidden="true">·</span>
-      <a href="personalize.html" data-i18n="personalize.back_to_order">Back to edit details</a>
+      <a href="personalize.html" id="back-edit-link" data-i18n="personalize.back_to_order">Back to edit details</a>
     </div>
   </div>
 
@@ -175,6 +179,9 @@
       return;
     }
     const last = cart[cart.length - 1];
+    // Tapping the book (or "Back to edit details") reopens THIS book filled in, like the cart does.
+    const editHref = (() => { const st = last.slug || last.story || ''; return 'personalize.html?' + (st ? 'story=' + encodeURIComponent(st) + '&' : '') + 'edit=' + encodeURIComponent(last.id); })();
+    if (last.id) { document.getElementById('item-chip').href = editHref; document.getElementById('back-edit-link').href = editHref; }
 
     const swatch = document.getElementById('item-swatch');
     swatch.className = 'swatch ' + (last.theme || 'courage');
@@ -193,6 +200,7 @@
       const ar = document.documentElement.lang === 'ar';
       document.getElementById('script-note').textContent = ar ? 'اختيار جميل ♡' : 'Lovely choice ♡';
       document.getElementById('view-cart-link').textContent = ar ? 'عرض السلة' : 'View cart';
+      document.getElementById('item-edit-hint').textContent = ar ? 'تعديل ‹' : 'Edit ›';
       const n = cart.length, cl = document.getElementById('checkout-link');
       cl.textContent = (n > 1 ? tt('personalize.go_to_checkout_n', 'Continue to Checkout ({count})').replace('{count}', n) : tt('personalize.go_to_checkout_btn', 'Continue to Checkout')) + (ar ? ' ←' : ' →');
       document.getElementById('cart-count-note').textContent = n > 1 ? tt('personalize.cart_count_label', 'You have {count} books in your cart.').replace('{count}', n) : '';
