@@ -617,8 +617,8 @@
       <!-- Step: Completely Customised Story (Nov 2026): story brief + optional characters -->
       <div class="wizard-step" data-step="custom" id="wizard-step-custom">
         <div class="cs-card">
-          <label class="field-label" for="cs-brief"><span data-i18n="cs.brief_t">Brief of the story</span><span class="req-mark">*</span></label>
-          <p data-i18n="cs.brief_d">Tell us what the story should be about: the idea, the places, a special moment or a lesson. A few sentences is enough, we write and illustrate the full book from it.</p>
+          <label class="field-label" for="cs-brief"><span data-i18n="cs.brief_t">Brief of the story (optional)</span></label>
+          <p data-i18n="cs.brief_d">Tell us what the story should be about: the idea, the places, a special moment or a lesson. A few sentences is enough, we write and illustrate the full book from it. Not sure yet? Leave it empty and we will reach out to you on WhatsApp or email for the details.</p>
           <textarea id="cs-brief" maxlength="2000" dir="auto" placeholder="e.g. Adam goes camping in the desert with his grandpa, they get lost looking for a shooting star, and find their way home by following the camel tracks." data-i18n-placeholder="cs.brief_ph"></textarea>
           <div class="cs-count" id="cs-brief-count">0/2000</div>
         </div>
@@ -1779,7 +1779,7 @@
     if (step === 'photo' && photoLater) return '✓ ' + t('ph.later_sum', 'Photo after ordering');
     if (step === 'photo' && keptPhotoActive()) return '✓ ' + L2('Saved photo', 'الصورة محفوظة');
     if (step === 'photo') { const n = photoFiles.filter(p => p.status === 'verified').length; return n ? '✓ ' + t('personalize.summary_photos', 'Photos') + ': ' + n : ''; }
-    if (step === 'custom') { if (!customOk()) return ''; const n = customNamed().length; return '✓ ' + t('cs.sum_brief', 'Brief added') + (n ? ' · ' + t('cs.sum_chars', '{n} characters').replace('{n}', n) : ''); }
+    if (step === 'custom') { if (!customOk()) return ''; const n = customNamed().length; return '✓ ' + (document.getElementById('cs-brief').value.trim() ? t('cs.sum_brief', 'Brief added') : t('cs.sum_nobrief', "We'll contact you for the details")) + (n ? ' · ' + t('cs.sum_chars', '{n} characters').replace('{n}', n) : ''); }
     if (step === 'family') { if (!famChoice) return ''; const tx = famText(); return famChoice === 'photos' ? tx.rowPhoto : tx.rowAvatar; }
     if (step === 'extra' && info && extraCharChoice) return extraCharChoice === 'yes' ? t('personalize.summary_extra_yes', 'Real photo (+fee)') : t('personalize.summary_extra_no', 'Generated for you');
     return '';
@@ -1965,7 +1965,7 @@
 
     if (isCustomStory()) {
       const br = document.getElementById('cs-brief').value.trim();
-      rows.push({ label: t('cs.row_brief', 'Story brief'), value: br ? '“' + (br.length > 60 ? br.slice(0, 60) + '…' : br) + '”' : '—', step: 'custom' });
+      rows.push({ label: t('cs.row_brief', 'Story brief'), value: br ? '“' + (br.length > 60 ? br.slice(0, 60) + '…' : br) + '”' : t('cs.sum_nobrief', "We'll contact you for the details"), step: 'custom' });
       const named = customNamed();
       rows.push({ label: t('cs.row_chars', 'Characters'), value: named.length ? named.map(c => c.name.trim()).join(', ') : t('cs.row_none', 'Just your child'), step: 'custom' });
     }
@@ -2125,7 +2125,7 @@
   }
   function customNamed() { return customChars.filter(c => (c.name || '').trim()); }
   function customProblem() {
-    if (document.getElementById('cs-brief').value.trim().length < 20) return 'brief';
+    // Brief is optional (29 Nov 2026): empty is fine, we contact the customer for the story details.
     if (customChars.some(c => !(c.name || '').trim() && ((c.relation || '').trim() || c.entry || (c.kept && c.kept.length)))) return 'name';
     if (customChars.some(c => c.entry && c.entry.status === 'checking')) return 'checking';
     if (customChars.some(c => c.entry && c.entry.status !== 'verified')) return 'photo';
