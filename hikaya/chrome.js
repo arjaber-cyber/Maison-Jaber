@@ -797,3 +797,58 @@
     if (JSON.stringify(keep) !== raw) localStorage.setItem('hk_cp_pending', JSON.stringify(keep));
   } catch (e) {}
 })();
+
+/* One-off note for a single customer (29 Nov 2026): a Customised Story order that was blocked at payment by a
+   checkout bug (now fixed). Shown only on their device (their saved cart items), when they type their email at
+   checkout (matched by hash, no email in this file), or via their private link (?hk_note=...). Expires 13 Dec 2026. */
+(function () {
+  try {
+    if (Date.now() > Date.UTC(2026, 11, 13)) return;
+    var KEY = 'hk_note_cs1_seen';
+    var IDS = ['item_1795976067179_166', 'item_1795976819618_732'];
+    var EMAIL_HASH = '3295ffcb741c24e1b26e8f9a3cccc5a36b9c7fd24d0f2feed73b32eaaf57741c';
+    var TOKEN = 'rdBLlgD8PGaX';
+    var cart = []; try { cart = JSON.parse(localStorage.getItem('hikaya_cart_v1')) || []; } catch (e) {}
+    var q = new URLSearchParams(location.search);
+    if (q.get('hk_note') === TOKEN) { try { localStorage.setItem('hk_note_cs1', '1'); localStorage.removeItem(KEY); } catch (e) {} }
+    function mine() { return localStorage.getItem('hk_note_cs1') === '1' || cart.some(function (i) { return i && IDS.indexOf(i.id) > -1; }); }
+    function show() {
+      if (document.getElementById('hk-note-cs1')) return;
+      try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      var ar = document.documentElement.lang === 'ar';
+      var names = cart.filter(function (i) { return i && i.childName; }).map(function (i) { return i.childName; });
+      var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      var who = names.length ? esc(names.join(ar ? ' و' : ' & ')) : '';
+      var onCheckout = /checkout\.html/.test(location.pathname);
+      var title = ar ? 'نعتذر عن المشكلة السابقة' : 'Sorry about the hiccup earlier';
+      var body = ar
+        ? 'واجهت طلبات القصة المخصّصة بالكامل مشكلة صغيرة من جهتنا عند الدفع الليلة، وقد تم حلّها الآن' + (who ? '، وقصص ' + who + ' ما زالت محفوظة في سلتكم' : '') + '، مع توصيل مجاني لطلبات الكتابين أو أكثر'
+        : 'A small issue on our side stopped Completely Customised Story orders at payment tonight. It’s fixed now' + (who ? ', and the stories for ' + who + ' are still saved in your cart' : '') + ', with free delivery on 2 or more books.';
+      var btn = onCheckout ? (ar ? 'متابعة الطلب' : 'Continue my order') : (ar ? 'إكمال طلبي' : 'Complete my order');
+      var wa = ar ? 'تحتاجون مساعدة؟ راسلونا على واتساب' : 'Need a hand? Message us on WhatsApp';
+      var d = document.createElement('div');
+      d.id = 'hk-note-cs1'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.dir = ar ? 'rtl' : 'ltr';
+      d.innerHTML = '<div style="position:fixed;inset:0;background:rgba(40,25,15,.45);z-index:99998"></div>' +
+        '<div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,92vw);background:#FFFBF6;border-radius:18px;padding:26px 24px 20px;box-shadow:0 24px 60px rgba(60,35,20,.3);z-index:99999;font-family:inherit;color:#3B2A20;text-align:center">' +
+        '<button type="button" data-x aria-label="Close" style="position:absolute;top:10px;' + (ar ? 'left' : 'right') + ':12px;border:0;background:none;font-size:22px;color:#8a6a55;cursor:pointer">&times;</button>' +
+        '<div style="font-size:30px;margin-bottom:6px">♡</div>' +
+        '<h3 style="margin:0 0 10px;font-size:20px">' + title + '</h3>' +
+        '<p style="margin:0 0 18px;font-size:14.5px;line-height:1.55;color:#5c4636">' + body + '</p>' +
+        '<a ' + (onCheckout ? 'href="#" data-x' : 'href="/hikaya/checkout.html"') + ' style="display:block;background:#8B5535;color:#fff;border-radius:999px;padding:13px 18px;font-weight:700;text-decoration:none;margin-bottom:12px">' + btn + '</a>' +
+        '<a href="https://wa.me/971508011769" target="_blank" rel="noopener" style="font-size:13px;color:#8a6a55">' + wa + '</a></div>';
+      document.body.appendChild(d);
+      d.querySelectorAll('[data-x]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); d.remove(); }); });
+      d.firstChild.addEventListener('click', function () { d.remove(); });
+    }
+    function go() { setTimeout(show, 1200); }
+    if (mine()) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); return; }
+    // Typed at checkout on another device: match the email by hash only.
+    document.addEventListener('change', function (e) {
+      var t = e.target; if (!t || t.id !== 'email' || !window.crypto || !crypto.subtle) return;
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(t.value).trim().toLowerCase())).then(function (buf) {
+        var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        if (hex === EMAIL_HASH) { try { localStorage.setItem('hk_note_cs1', '1'); } catch (e) {} show(); }
+      });
+    });
+  } catch (e) {}
+})();
