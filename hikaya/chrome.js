@@ -810,20 +810,24 @@
     var TOKEN = 'rdBLlgD8PGaX';
     var cart = []; try { cart = JSON.parse(localStorage.getItem('hikaya_cart_v1')) || []; } catch (e) {}
     var q = new URLSearchParams(location.search);
+    if (q.get('hk_note') === 'off') { try { localStorage.removeItem('hk_note_cs1'); } catch (e) {} return; }
     if (q.get('hk_note') === TOKEN) { try { localStorage.setItem('hk_note_cs1', '1'); localStorage.removeItem(KEY); } catch (e) {} }
     function mine() { return localStorage.getItem('hk_note_cs1') === '1' || cart.some(function (i) { return i && IDS.indexOf(i.id) > -1; }); }
     function show() {
       if (document.getElementById('hk-note-cs1')) return;
       try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) {}
       var ar = document.documentElement.lang === 'ar';
-      var names = cart.filter(function (i) { return i && i.childName; }).map(function (i) { return i.childName; });
+      // Only his own two books (by item id), never whatever else is in the viewer's cart.
+      var names = cart.filter(function (i) { return i && i.childName && IDS.indexOf(i.id) > -1; }).map(function (i) { return i.childName; });
       var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
       var who = names.length ? esc(names.join(ar ? ' و' : ' & ')) : '';
       var onCheckout = /checkout\.html/.test(location.pathname);
       var title = ar ? 'نعتذر عن المشكلة السابقة' : 'Sorry about the hiccup earlier';
       var body = ar
-        ? 'واجهت طلبات القصة المخصّصة بالكامل مشكلة صغيرة من جهتنا عند الدفع الليلة، وقد تم حلّها الآن' + (who ? '، وقصص ' + who + ' ما زالت محفوظة في سلتكم' : '') + '، مع توصيل مجاني لطلبات الكتابين أو أكثر'
-        : 'A small issue on our side stopped Completely Customised Story orders at payment tonight. It’s fixed now' + (who ? ', and the stories for ' + who + ' are still saved in your cart' : '') + ', with free delivery on 2 or more books.';
+        ? 'واجهت طلبات القصة المخصّصة بالكامل مشكلة صغيرة من جهتنا عند الدفع الليلة، وقد تم حلّها الآن' + (who ? '، وقصص ' + who + ' ما زالت محفوظة في سلتكم' : '، ويمكنكم الآن إكمال طلبكم') + '، مع توصيل مجاني لطلبات الكتابين أو أكثر'
+        : 'A small issue on our side stopped Completely Customised Story orders at payment tonight. It’s fixed now' + (who ? ', and the stories for ' + who + ' are still saved in your cart' : ', so you can place your order now') + ', with free delivery on 2 or more books.';
+      var hasCart = cart.length > 0;
+      if (!names.length && !hasCart) onCheckout = false;
       var btn = onCheckout ? (ar ? 'متابعة الطلب' : 'Continue my order') : (ar ? 'إكمال طلبي' : 'Complete my order');
       var wa = ar ? 'تحتاجون مساعدة؟ راسلونا على واتساب' : 'Need a hand? Message us on WhatsApp';
       var d = document.createElement('div');
@@ -834,7 +838,7 @@
         '<div style="font-size:30px;margin-bottom:6px">♡</div>' +
         '<h3 style="margin:0 0 10px;font-size:20px">' + title + '</h3>' +
         '<p style="margin:0 0 18px;font-size:14.5px;line-height:1.55;color:#5c4636">' + body + '</p>' +
-        '<a ' + (onCheckout ? 'href="#" data-x' : 'href="/hikaya/checkout.html"') + ' style="display:block;background:#8B5535;color:#fff;border-radius:999px;padding:13px 18px;font-weight:700;text-decoration:none;margin-bottom:12px">' + btn + '</a>' +
+        '<a ' + (onCheckout ? 'href="#" data-x' : 'href="' + (names.length ? '/hikaya/checkout.html' : '/hikaya/personalize.html?story=completely-customised-story') + '"') + ' style="display:block;background:#8B5535;color:#fff;border-radius:999px;padding:13px 18px;font-weight:700;text-decoration:none;margin-bottom:12px">' + btn + '</a>' +
         '<a href="https://wa.me/971508011769" target="_blank" rel="noopener" style="font-size:13px;color:#8a6a55">' + wa + '</a></div>';
       document.body.appendChild(d);
       d.querySelectorAll('[data-x]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); d.remove(); }); });
