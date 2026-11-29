@@ -195,7 +195,9 @@ async function priceOrder({ regionKey, items, promoCode, email, auth }) {
 
   // Option A: the bundle discount.
   let booksTotal = fullBooks * (1 - tier.discountPct / 100);
-  let deliveryFee = tier.freeDelivery ? 0 : region.deliveryFee;
+  // Delivery (29 Nov 2026): free for any 2+ books in the order, Customised Stories included (UAE is always free).
+  const freeDel = tier.freeDelivery || items.length >= 2;
+  let deliveryFee = freeDel ? 0 : region.deliveryFee;
   let extra = extraFee;
   let bundleDiscountPct = tier.discountPct;
   let applied = null, promoNotBetter = false;
@@ -216,7 +218,7 @@ async function priceOrder({ regionKey, items, promoCode, email, auth }) {
     if (promo.minOrderAed != null && toAed(fullBooks) < promo.minOrderAed) {
       throw promoError('min_order', { message: `This code needs an order of at least AED ${promo.minOrderAed} (before discounts).` });
     }
-    let b = fullBooks, d = region.deliveryFee, x = extraFee;
+    let b = fullBooks, d = freeDel ? 0 : region.deliveryFee, x = extraFee;
     if (promo.type === 'free_order') { b = region.bookNow * (regular.length - 1); d = 0; x = Math.max(0, extraFee - maxItemExtra); }
     else if (promo.type === 'free_shipping') d = 0;
     else if (promo.type === 'percent') b = fullBooks * (1 - Math.min(100, promo.value) / 100);

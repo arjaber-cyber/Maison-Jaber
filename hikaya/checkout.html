@@ -1022,12 +1022,12 @@
     const regularCount = pricing.regularCount != null ? pricing.regularCount : pricing.itemCount;
     const fullBooks = pricing.perBookFull * regularCount;
     let booksTotal = pricing.booksTotal;
-    let deliveryFee = pricing.tier.freeDelivery ? 0 : pricing.deliveryFee;
+    let deliveryFee = pricing.deliveryFee; // already 0 for 2+ books (cart.js)
     let extraFee = extra;
     let bundlePct = pricing.tier.discountPct;
     let promoApplied = null, promoNotBetter = false;
     if (appliedPromo && regularCount > 0) {
-      let b = fullBooks, d = region.deliveryFee || 0, x = extra, label = '';
+      let b = fullBooks, d = pricing.itemCount >= 2 ? 0 : (region.deliveryFee || 0), x = extra, label = '';
       const p = appliedPromo;
       if (p.type === 'free_order') {
         // One book free (plus delivery and that book's extras); other books at full price. Mirrors _pricing.js.

@@ -107,7 +107,8 @@ window.HIKAYA_BUNDLE_TIERS = [
     const perBookFull = region.bookNow;
     const perBookDiscounted = perBookFull * (1 - tier.discountPct / 100);
     const booksTotal = perBookDiscounted * regularCount + fixedTotal;
-    const deliveryFee = tier.freeDelivery ? 0 : (region.deliveryFee || 0);
+    // Free delivery for any 2+ books, Customised Stories included (the % discount stays on normal books only).
+    const deliveryFee = (tier.freeDelivery || items.length >= 2) ? 0 : (region.deliveryFee || 0);
     // Extra-character fees (e.g. a real photo of a story's optional parent
     // character) are a separate customization charge, not part of the base
     // book price -- they're added on top, not discounted by the bundle tier.
