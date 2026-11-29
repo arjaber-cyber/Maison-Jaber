@@ -845,13 +845,16 @@
       d.firstChild.addEventListener('click', function () { d.remove(); });
     }
     function go() { setTimeout(show, 1200); }
+    // Tell the owner (instant WhatsApp, once a day) that this customer is back.
+    function ping() { try { var b = JSON.stringify({ e: 'vip_return', p: location.pathname, vip: 'cs1', l: document.documentElement.lang || 'en' }); if (!(navigator.sendBeacon && navigator.sendBeacon('/.netlify/functions/visit', b))) fetch('/.netlify/functions/visit', { method: 'POST', body: b, keepalive: true }); } catch (e) {} }
+    if (cart.some(function (i) { return i && IDS.indexOf(i.id) > -1; })) ping();
     if (mine()) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); return; }
     // Typed at checkout on another device: match the email by hash only.
     document.addEventListener('change', function (e) {
       var t = e.target; if (!t || t.id !== 'email' || !window.crypto || !crypto.subtle) return;
       crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(t.value).trim().toLowerCase())).then(function (buf) {
         var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-        if (hex === EMAIL_HASH) { try { localStorage.setItem('hk_note_cs1', '1'); } catch (e) {} show(); }
+        if (hex === EMAIL_HASH) { try { localStorage.setItem('hk_note_cs1', '1'); } catch (e) {} ping(); show(); }
       });
     });
   } catch (e) {}

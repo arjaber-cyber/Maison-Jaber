@@ -23,7 +23,9 @@ const EVENTS = new Set(['pageview', 'view_item', 'personalize_step', 'add_to_car
   // Campaign attribution (Nov 2026): free cover preview funnel + seconds on screen per page.
   'cover_preview_started', 'cover_preview_ok', 'page_time',
   // 19 Nov 2026: confirmed paid order from a device that made a free cover (free cover → purchase rate).
-  'cover_preview_to_purchase']);
+  'cover_preview_to_purchase',
+  // 30 Nov 2026: a device flagged by a one-off customer note (chrome.js) opened the site.
+  'vip_return']);
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|meta-externalagent|headless|lighthouse|pagespeed|python|curl|wget|httpclient|axios|node-fetch|go-http|java\/|scrapy|phantom|selenium|puppeteer|playwright/i;
 const OWN_HOSTS = /(^|\.)maison-jaber\.com$|netlify\.app$/i;
 
@@ -167,8 +169,75 @@ exports.handler = async (event) => {
   } catch (err) {
     console.warn('visit: insert error', err && err.message);
   }
+  try { await instantAlert(row, p); } catch (e) { console.warn('visit: alert error', e && e.message); }
   return NO;
 };
+
+/* ---------- Instant owner WhatsApp alerts (30 Nov 2026) ----------
+   Sent the moment the event lands (no 5-minute wait). Only ever messages the owner (OWNER_WHATSAPP).
+   Each alert is claimed in `owner_alerts` first, so it is never sent twice:
+     add_to_cart     once per shopper per story per day
+     begin_checkout  once per shopper per hour
+     page_time       once per shopper per day, when their active (on-screen) time today passes 30 min
+     vip_return      once per day per flagged customer note (chrome.js)
+   Uses the approved "hikaya_new_order" template (4 fields) until "hikaya_owner_alert" is approved. */
+const { sendTemplate, sendOwnerAlert } = require('./_whatsapp');
+const SBH = () => ({ apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' });
+async function claimAlert(key, kind) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/owner_alerts?on_conflict=key`, {
+    method: 'POST', headers: Object.assign(SBH(), { Prefer: 'resolution=ignore-duplicates,return=representation' }),
+    body: JSON.stringify({ key, kind }),
+  });
+  if (!r.ok) return false;
+  return (await r.json()).length > 0;
+}
+async function sbGet(path) { const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: SBH() }); return r.ok ? r.json() : []; }
+const VIP = { cs1: 'Qatar Customised Story customer (scottmacdonald501) is back on the site' };
+async function instantAlert(row, p) {
+  const ev = row.event;
+  if (!['add_to_cart', 'begin_checkout', 'page_time', 'vip_return'].includes(ev)) return;
+  if (process.env.OWNER_ALERTS_LIVE === '0') return;
+  const now = new Date();
+  const day = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
+  const time = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit' });
+  const who = `${row.device || '?'}, ${row.country || '?'}, ${row.lang === 'ar' ? 'Arabic' : 'English'} site, from ${row.lt_source || row.source || 'Direct'}`;
+  let key, kind, l1, l2, l4 = '-';
+  if (ev === 'vip_return') {
+    const tag = String(p.vip || '');
+    if (!VIP[tag]) return;
+    key = `vip:${tag}:${day}`; kind = 'vip_return';
+    l1 = `👋 BACK ON SITE (not an order, ${time}): ${VIP[tag]}`;
+    l2 = `now on ${row.page || '/'}`;
+  } else if (ev === 'add_to_cart') {
+    key = `iatc:${row.visitor}:${row.story || '-'}`; kind = 'instant_add_to_cart';
+    l1 = `🛒 ADDED TO CART (not an order yet, ${time})`;
+    l2 = row.value != null ? `cart value ${row.value}` : '-';
+    l4 = row.story || '-';
+  } else if (ev === 'begin_checkout') {
+    key = `ico:${row.visitor}:${now.toISOString().slice(0, 13)}`; kind = 'instant_checkout';
+    l1 = `💳 AT CHECKOUT NOW (not an order yet, ${time})`;
+    l2 = row.value != null ? `cart value ${row.value}` : '-';
+    const carts = await sbGet(`site_events?select=story&visitor=eq.${row.visitor}&event=eq.add_to_cart&order=created_at.desc&limit=5`);
+    l4 = [...new Set(carts.map(c => c.story).filter(Boolean))].join(', ') || '-';
+  } else {
+    const rows = await sbGet(`site_events?select=value&visitor=eq.${row.visitor}&event=eq.page_time&limit=500`);
+    const secs = rows.reduce((t, r) => t + (Number(r.value) || 0), 0);
+    if (secs < 1800) return;
+    key = `active30:${row.visitor}`; kind = 'instant_active30';
+    l1 = `⏱️ 30+ MIN ACTIVE ON SITE (not an order, ${time})`;
+    l2 = `${Math.round(secs / 60)} min on screen today, now on ${row.page || '/'}`;
+    const st = await sbGet(`site_events?select=story&visitor=eq.${row.visitor}&story=not.is.null&order=created_at.desc&limit=20`);
+    l4 = [...new Set(st.map(c => c.story))].slice(0, 5).join(', ') || '-';
+  }
+  if (!(await claimAlert(key, kind))) return;
+  const flag = (await sbGet('app_flags?key=eq.owner_alert_template&select=value'))[0];
+  let ready = false; try { ready = JSON.parse(flag.value).status === 'APPROVED'; } catch (_) {}
+  const out = ready ? await sendOwnerAlert(l1, [l2, who, l4].join(' | '))
+    : await sendTemplate(process.env.WHATSAPP_ORDER_TEMPLATE || 'hikaya_new_order', [l1, l2, who, l4]);
+  await fetch(`${SUPABASE_URL}/rest/v1/owner_alerts?key=eq.${encodeURIComponent(key)}`, {
+    method: 'PATCH', headers: SBH(), body: JSON.stringify({ result: out.sent ? 'sent' : `failed ${out.code || ''} ${out.error || ''}`.slice(0, 300) }),
+  }).catch(() => {});
+}
 
 // Exposed for the local test only.
 exports._sourceOf = sourceOf;
