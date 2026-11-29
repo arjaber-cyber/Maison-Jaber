@@ -4,7 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="robots" content="noindex, nofollow" /><!-- Private page: keep it out of search engines (do not remove). -->
 <script>/* set language before first paint: no English flash for Arabic visitors */(function(){try{var q=/[?&]lang=(ar|en)(?:&|#|$)/.exec(location.search);if(q)localStorage.setItem("hikaya_lang",q[1]);if(localStorage.getItem("hikaya_lang")==="ar"){var d=document.documentElement;d.lang="ar";d.dir="rtl";d.className+=" i18n-wait";setTimeout(function(){d.classList.remove("i18n-wait")},2500)}}catch(e){}})();</script>
-<style>html.i18n-wait body{visibility:hidden}</style>
+<style>html.i18n-wait body{visibility:hidden}  .co-edit { font-size: 12.5px; font-weight: 700; color: var(--ink-soft, #7a5a45); text-decoration: underline; margin-inline-start: 8px; white-space: nowrap; }
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Checkout — Hikaya by Maison Jaber</title>
 <style>
@@ -1074,7 +1075,7 @@
       <div class="summary-book" data-clarity-mask="true">
         <div class="cover-mini ${item.theme}" data-item-id="${item.id}"></div>
         <div>
-          <h3>${item.story}</h3>
+          <h3>${item.story} <a class="co-edit" href="personalize.html?${(item.slug || item.story) ? 'story=' + encodeURIComponent(item.slug || item.story) + '&' : ''}edit=${encodeURIComponent(item.id)}">${t('ce.edit', 'Edit details')}</a></h3>
           <p>${item.childName ? item.childName + ' &middot; ' : ''}${item.ageEdition ? t('a11y.age_range', 'Ages {a}–{b}').replace('{a}', String(item.ageEdition).split('-')[0]).replace('{b}', String(item.ageEdition).split('-')[1] || '') : ''}${' &middot; ' + t('qa.book_' + window.HikayaBookLangs.norm(item.bookLanguage), window.HikayaBookLangs.bookLabel(item.bookLanguage))}</p>
           <p class="co-msg">✉ ${item.dedication ? t('qa.msg_yours', 'Your message') : t('qa.msg_ours_short', "We'll write one for {name}").replace('{name}', String(item.childName || t('lx.st_child', 'your child')).replace(/[&<>"]/g, '') )} <a href="cart.html?msg=${encodeURIComponent(item.id)}">${item.dedication ? t('qa.msg_edit', 'Edit message') : t('qa.msg_add', 'Add your own message')}</a></p>
           ${item.extraCharacterName ? `<p style="color:var(--coral);">+ ${item.extraCharacterName} (real photo)</p>` : ''}
@@ -1731,7 +1732,7 @@
       infoConfirmed: true,
       marketingOptIn: document.getElementById('marketing-optin').checked,
       paymentMethod: selectedPaymentMethod,
-      items: cart.map(item => ({ story: item.story, slug: item.slug || null, childName: item.childName, childNameTyped: item.childNameTyped || item.childName, photoConsent: !!item.photoConsent, photoConsentAt: item.photoConsentAt || null, photoLater: !!item.photoLater, childAge: item.childAge || null, ageEdition: item.ageEdition, gender: item.gender, dedication: item.dedication, bookLanguage: item.bookLanguage || 'en', siteLang: (window.hikayaLang && window.hikayaLang() === 'ar') ? 'ar' : 'en', photoPaths: item.photoPaths || [], extraCharacterPhotoPaths: item.extraCharacterPhotoPaths || [], extraCharacterName: item.extraCharacterName || null, extraCharacterFeeAed: item.extraCharacterFeeAed || 0, supportingChoice: item.supportingChoice || null, supportingCharacters: item.supportingCharacters || [], supportingPhotoConsent: !!item.supportingPhotoConsent })),
+      items: cart.map(item => ({ story: item.story, slug: item.slug || null, childName: item.childName, childNameTyped: item.childNameTyped || item.childName, photoConsent: !!item.photoConsent, photoConsentAt: item.photoConsentAt || null, photoLater: !!item.photoLater, childAge: item.childAge || null, ageEdition: item.ageEdition, gender: item.gender, dedication: item.dedication, bookLanguage: item.bookLanguage || 'en', siteLang: (window.hikayaLang && window.hikayaLang() === 'ar') ? 'ar' : 'en', photoPaths: item.photoPaths || [], extraCharacterPhotoPaths: item.extraCharacterPhotoPaths || [], extraCharacterName: item.extraCharacterName || null, extraCharacterFeeAed: item.extraCharacterFeeAed || 0, supportingChoice: item.supportingChoice || null, supportingCharacters: item.supportingCharacters || [], supportingPhotoConsent: !!item.supportingPhotoConsent, storyBrief: item.storyBrief || null, customCharacters: item.customCharacters || [], customPhotoConsent: !!item.customPhotoConsent })),
       bundleDiscountPct: finalPricing.bundlePct,
       promoCode: appliedPromo ? appliedPromo.code : null,
       amount: finalPricing.total,
