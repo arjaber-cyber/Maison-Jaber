@@ -444,7 +444,7 @@
       <div class="summary-row"><span data-i18n="personalize.summary_age">Age edition</span><span id="summary-age">&mdash;</span></div>
       <div class="summary-row"><span data-i18n="personalize.summary_name">Child's name</span><span id="summary-name">&mdash;</span></div>
       <div class="summary-row"><span data-i18n="personalize.summary_photos">Photos</span><span id="summary-photos">0</span></div>
-      <div class="summary-row total"><span data-i18n="personalize.price">Price</span><span data-hikaya-price><strong><bdi>AED 169</bdi></strong></span></div>
+      <div class="summary-row total"><span data-i18n="personalize.price">Price</span><span id="sum-price" data-hikaya-price><strong><bdi>AED 169</bdi></strong></span></div>
       <p class="summary-incl" data-i18n="pg.incl_box">Includes our signature gift packaging</p>
       <p class="summary-incl" data-hk-eta>Delivery to UAE: about 5 working days</p>
       <p class="sib-hint" id="sib-hint" hidden></p>
@@ -1031,6 +1031,7 @@
     document.getElementById('summary-story-title').removeAttribute('data-i18n');
     document.getElementById('summary-story-title').textContent = shown;
     const sbStory = document.getElementById('sb-story'); if (sbStory) { sbStory.removeAttribute('data-i18n'); sbStory.textContent = shown; }
+    paintStoryPrice();
 
     // Compact chip replaces the picker grid
     document.getElementById('story-chip-swatch').className = 'swatch ' + theme;
@@ -1853,6 +1854,7 @@
     else {
       document.getElementById('summary-cover').textContent = t('personalize.summary_pick_story', 'Pick a story to begin');
       document.getElementById('summary-story-title').textContent = t('personalize.summary_no_story', 'No story chosen yet');
+      paintStoryPrice();
     }
     renderAge(false);
     paintPhotoLater();
@@ -2115,6 +2117,25 @@
       showWizardStep(firstOpen || 'review');
     })();
   })();
+
+  // Summary price follows the chosen story: fixed-price stories (Completely Customised Story, AED 199)
+  // show their own flat price with no "was" price; every other story keeps the regular was/now price.
+  function paintStoryPrice() {
+    const H = window.Hikaya; if (!H || !H.priceNow) return;
+    const info = STORY_CATALOG[document.getElementById('story-input').value];
+    const fixed = info && Number(info.fixed_price_aed) > 0 ? Number(info.fixed_price_aed) : 0;
+    const s = fixed ? { fixed_price_aed: fixed } : null;
+    const sb = document.querySelector('.sb-price[data-hk-price-now]');
+    if (sb) { if (fixed) sb.dataset.hkFixed = fixed; else delete sb.dataset.hkFixed; sb.innerHTML = H.priceHtml(s); }
+    const tot = document.getElementById('sum-price');
+    if (tot) {
+      if (fixed) tot.removeAttribute('data-hikaya-price'); else tot.setAttribute('data-hikaya-price', '');
+      const was = H.priceWas(s);
+      tot.innerHTML = (was ? '<bdi class="was-price" style="text-decoration:line-through; color:#6B5A4E; margin-inline-end:6px;">' + H.esc(was) + '</bdi>' : '') + '<strong><bdi>' + H.esc(H.priceNow(s)) + '</bdi></strong>';
+    }
+  }
+  document.addEventListener('hikaya:regionchange', () => setTimeout(paintStoryPrice, 0));
+  window.addEventListener('load', () => paintStoryPrice());
 
   // ---------- Completely Customised Story (Nov 2026) ----------
   // A story written from scratch: the parent gives a brief (required), any characters they want
