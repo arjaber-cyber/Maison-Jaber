@@ -741,7 +741,11 @@
     const r = regionObj(regionKey());
     els.forEach(el => {
       const kind = el.getAttribute('data-hk-welcome');
-      if (!WELCOME.on || (kind === 'bar' && PAGE === 'checkout')) { el.hidden = true; el.innerHTML = ''; return; }
+      /* No first-order code next to books that never take discounts (30 Nov 2026): a story page marks its card
+         data-hk-off (Completely Customised Story), and the cart card hides when every book in it is fixed-price.
+         On story.html the card waits for browse.js to mark it data-hk-ready once the story is known (no flash). */
+      const cartAllFixed = kind === 'cart' && (() => { try { const c = window.hikayaCart; const items = c ? c.getCart() : []; return items.length > 0 && items.every(i => Number(i && i.fixedPriceAed) > 0); } catch (_) { return false; } })();
+      if (!WELCOME.on || (kind === 'bar' && PAGE === 'checkout') || el.hasAttribute('data-hk-off') || cartAllFixed || (kind === 'card' && PAGE === 'story' && !el.hasAttribute('data-hk-ready'))) { el.hidden = true; el.innerHTML = ''; return; }
       el.hidden = false;
       if (kind === 'bar') {
         el.setAttribute('aria-label', w.aria);

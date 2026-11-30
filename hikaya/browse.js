@@ -198,6 +198,12 @@
         famEl.innerHTML = `<p class="hk-special">${esc(fam.badge)}</p><h2>${esc(fam.heading)}</h2><p>${esc(fam.body)}</p>`;
       } else if (famEl) famEl.remove();
       renderPrice();
+      /* Books that never take discounts (Completely Customised Story, 30 Nov 2026): no first-order code card and
+         no sibling-bundle % line on their page (the code would not apply and the old card showed a wrong price). */
+      const noDisc = !!(s.no_discount || s.custom_story || Number(s.fixed_price_aed) > 0);
+      document.querySelectorAll('.buy [data-hk-welcome="card"]').forEach(el => { el.toggleAttribute('data-hk-off', noDisc); el.setAttribute('data-hk-ready', ''); if (noDisc) { el.hidden = true; el.innerHTML = ''; } });
+      document.querySelectorAll('.buy .bundle').forEach(el => { el.hidden = noDisc; });
+      if (!noDisc && window.hikayaRenderWelcome) window.hikayaRenderWelcome();
       document.getElementById('st-cta').href = H.personaliseHref(s);
       document.querySelectorAll('[data-st-cta]').forEach(a => { a.href = H.personaliseHref(s); });
       /* Gallery (Nov 2026): when the story has its designed product photos (admin: "Story page photos",
