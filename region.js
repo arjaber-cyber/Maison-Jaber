@@ -61,6 +61,9 @@ window.hikayaTabbyOn = function () {
       var opts = { selector: selector, currency: 'AED', price: Number(price).toFixed(2), lang: lang, shouldInheritBg: true, // Tabby's allowed styling: promo and checkout card both sit on the Hikaya cream instead of white
         publicKey: window.HIKAYA_TABBY.publicKey, merchantCode: window.HIKAYA_TABBY.merchantCode };
       if (!card) opts.source = source === 'cart' ? 'cart' : 'product';
+      /* Always the 4 interest-free payments plan (30 Nov 2026): Tabby's default promo showed its longest plan
+         ("as low as AED 19.40/month" on AED 199), which didn't match the price or Tamara's 4 x 49.75 next to it. */
+      opts.installmentsCount = 4;
       // Swap in a fresh, empty box each time: Tabby's widget does not re-render into a box it has
       // already used (e.g. after switching EN <-> AR or a cart change it stayed blank).
       try {

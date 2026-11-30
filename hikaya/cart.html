@@ -258,7 +258,7 @@
     if (rc === 0) {
       upsellHtml = '';
     } else if (rc === 1) {
-      upsellHtml = `<div class="upsell-banner"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.4h7.6z"/></svg><span>${region.deliveryFee && cart.length < 2 ? t('cart.upsell_1', 'Add one more book and save 10% + free delivery.') : t('qa.upsell_1_free', 'Add one more book and save 10% on each.')}</span></div>`;
+      upsellHtml = `<div class="upsell-banner"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.4h7.6z"/></svg><span>${cart.length > rc ? t('cs.upsell_1_cs', 'Add one more story and get 10% off each of your 2 stories. The Customised Story keeps its own price.') : region.deliveryFee && cart.length < 2 ? t('cart.upsell_1', 'Add one more book and save 10% + free delivery.') : t('qa.upsell_1_free', 'Add one more book and save 10% on each.')}</span></div>`;
     } else if (rc === 2) {
       upsellHtml = `<div class="upsell-banner"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.4h7.6z"/></svg><span>${t('cart.upsell_2', '10% off applied! Add one more to unlock 15% off.')}</span></div>`;
     } else {

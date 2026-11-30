@@ -982,7 +982,10 @@
     cart_brief: { en: 'Your story brief added', ar: 'تمت إضافة فكرة القصة' },
     cart_chars: { en: '{n} extra characters', ar: 'عدد الشخصيات الإضافية: {n}' },
     pdp_brief: { en: 'Your story idea', ar: 'فكرة قصتكم' },
-    pdp_brief_d: { en: 'Write a short brief and we write the whole story from it.', ar: 'اكتبوا فكرة مختصرة ونكتب القصة كاملة منها' },
+    pdp_brief_d: { en: 'Share your idea and we write the whole story from it. Not sure yet? Leave it empty and we will contact you for the details.', ar: 'شاركونا فكرتكم ونكتب القصة كاملة منها، ولم تقرروا بعد؟ اتركوها فارغة وسنتواصل معكم للتفاصيل' },
+    pdp_note_d: { en: 'This story opens with your own welcome note to your child, which you write when you personalise it.', ar: 'تبدأ هذه القصة برسالة ترحيب منكم لطفلكم، تكتبونها عند تخصيص القصة' },
+    pdp_note_btn: { en: 'Start your story', ar: 'ابدؤوا قصتكم' },
+    upsell_1_cs: { en: 'Add one more story and get 10% off each of your 2 stories. The Customised Story keeps its own price.', ar: 'أضيفوا قصة أخرى واحصلوا على خصم 10% على كل قصة من القصتين، وتبقى القصة المخصّصة بسعرها الخاص' },
     pdp_chars: { en: 'Any characters you like', ar: 'الشخصيات التي تحبونها' },
     pdp_chars_d: { en: 'Add as many people (or pets) as you want, with or without a photo.', ar: 'أضيفوا من تريدون من الأشخاص أو الحيوانات الأليفة، مع صورة أو من دونها' },
   };

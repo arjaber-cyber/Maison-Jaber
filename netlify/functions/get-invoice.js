@@ -9,6 +9,32 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // so the public anon key alone can only read public storefront data.
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY;
 
+/* Invoice figures (30 Nov 2026). The old page worked the subtotal backwards from the bundle %, which
+   was wrong whenever a fixed-price book (Completely Customised Story) or delivery was in the order.
+   Now: each book's list price, delivery, and one discount line = list value - amount paid, all from
+   what was saved on the order at the time (list_value_aed / charged_aed), in the order's currency. */
+const { REGIONS } = require('./_pricing');
+const r2 = n => Math.round(n * 100) / 100;
+function invoiceFigures(row, items) {
+  const listAed = Number(row.list_value_aed), chargedAed = Number(row.charged_aed), amount = Number(row.amount);
+  const region = REGIONS[row.country];
+  if (!(listAed > 0) || !(chargedAed > 0) || !(amount >= 0) || !region || !items.length) return null;
+  const rate = amount > 0 ? amount / chargedAed : (region.currency === 'AED' ? 1 : null); // local units per AED, as charged
+  if (!rate) return null;
+  const listLocal = r2(listAed * rate);
+  const deliveryList = region.deliveryFee || 0;
+  const booksList = r2(listLocal - deliveryList);
+  // Fixed-price books keep their own price; the rest share the remaining list value equally.
+  const fixedLocal = i => (i && i.slug === 'completely-customised-story') ? Math.round(199 * (region.bookNow / REGIONS.UAE.bookNow) / (region.bookNow >= 50 ? 1 : 0.25)) * (region.bookNow >= 50 ? 1 : 0.25) : 0;
+  const fixedSum = items.reduce((t, i) => t + fixedLocal(i), 0);
+  const regular = items.filter(i => !fixedLocal(i)).length;
+  const perRegular = regular ? r2((booksList - fixedSum) / regular) : 0;
+  const lines = items.map(i => fixedLocal(i) || perRegular);
+  const delivery = items.length >= 2 ? 0 : deliveryList;
+  const discount = r2(booksList + delivery - amount);
+  return { lines, subtotal: booksList, delivery, discount: discount > 0.004 ? discount : 0 };
+}
+
 exports.handler = async (event) => {
   // Invoices open only with the order's private link token (from the order emails, the
   // account page, or after the one-time tracking code). Order number + email is no longer enough.
@@ -36,6 +62,7 @@ exports.handler = async (event) => {
         address: row.address, city: row.city, country: row.country,
         items, amount: row.amount, currency: row.currency, bundleDiscountPct: row.bundle_discount_pct || 0,
         promoCode: row.promo_code, paymentMethod: row.payment_method, createdAt: row.created_at,
+        figures: (() => { try { return invoiceFigures(row, items); } catch (e) { return null; } })(),
       })
     };
   } catch (err) {

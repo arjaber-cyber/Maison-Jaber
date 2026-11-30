@@ -74,7 +74,7 @@ async function loadStories(titles) {
   let rows = [];
   try {
     const list = unique.map(t => `"${t.replace(/"/g, '\\"')}"`).join(',');
-    rows = await sb(`stories?select=title,has_extra_character,extra_character_fee_aed,active,fixed_price_aed,no_discount,custom_story&title=in.(${encodeURIComponent(list)})`);
+    rows = await sb(`stories?select=title,slug,has_extra_character,extra_character_fee_aed,active,fixed_price_aed,no_discount,custom_story&title=in.(${encodeURIComponent(list)})`);
   } catch (e) {
     console.warn('story lookup failed', e.message);
   }
@@ -110,6 +110,7 @@ const PROMO_MESSAGES = {
   min_order: 'Your order is below the minimum for this code.',
   unavailable: "We couldn't check that code right now. Please try again.",
   no_discount_item: "Discount codes can't be used on the Completely Customised Story.",
+  wrong_story: 'This code is for the Completely Customised Story only. Add that story to your cart to use it.',
   need_account: 'Discount codes are for Hikaya members. Sign in or create a free account to use this code.',
   need_phone: 'One quick step: verify your WhatsApp number to use discount codes.',
 };
@@ -155,6 +156,8 @@ async function loadPromo(code, { email, phone } = {}) {
     code: c, type: r.type, value: Number(r.value) || 0, tag: r.tag || 'campaign', firstOrderOnly: !!r.first_order_only,
     minOrderAed: r.min_order_aed != null ? Number(r.min_order_aed) : null, lockedEmail: r.email || null,
     area: r.area || null,
+    // Story-locked codes (30 Nov 2026, e.g. CUSTOM30): take money off ONE book of that story only.
+    storySlug: r.story_slug || null,
   };
 }
 
@@ -213,8 +216,22 @@ async function priceOrder({ regionKey, items, promoCode, email, auth }) {
   }
   const promo = await loadPromo(promoCode, { email });
   checkPromoRegion(promo, regionKey);
-  if (promo && !regular.length) throw promoError('no_discount_item');
-  if (promo) {
+  /* Story-locked code (30 Nov 2026, e.g. CUSTOM30 = AED 30 off the Completely Customised Story): comes off ONE
+     book of that story, including a fixed-price one. It is the only code such a book ever takes; normal books in
+     the same cart keep their bundle discount (the two never touch the same book). */
+  let storyCodeOff = 0;
+  if (promo && promo.storySlug) {
+    const slugOf = i => String(i.slug || (stories[i.story] && stories[i.story].slug) || '');
+    const target = items.find(i => slugOf(i) === promo.storySlug);
+    if (!target) throw promoError('wrong_story');
+    const unit = fixedAedOf(target) ? codeAmountLocal(fixedAedOf(target), region) : region.bookNow;
+    if (promo.type === 'fixed') storyCodeOff = Math.min(unit, codeAmountLocal(promo.value, region));
+    else if (promo.type === 'percent') storyCodeOff = round2(unit * Math.min(100, promo.value) / 100);
+    else if (promo.type === 'free_order') storyCodeOff = unit;
+    if (!(storyCodeOff > 0)) throw promoError('not_found');
+    applied = promo;
+  } else if (promo && !regular.length) throw promoError('no_discount_item');
+  if (promo && !promo.storySlug) {
     if (promo.minOrderAed != null && toAed(fullBooks) < promo.minOrderAed) {
       throw promoError('min_order', { message: `This code needs an order of at least AED ${promo.minOrderAed} (before discounts).` });
     }
@@ -232,7 +249,7 @@ async function priceOrder({ regionKey, items, promoCode, email, auth }) {
     }
   }
 
-  booksTotal += fixedTotal; // fixed-price books are added after every discount
+  booksTotal += fixedTotal - storyCodeOff; // fixed-price books are added after every discount (a story-locked code is their only one)
   const listValue = fullBooks + fixedTotal + region.deliveryFee + extraFee;
   const total = round2(booksTotal + deliveryFee + extra);
   // List price of each book in AED, in cart order (Tabby / Tamara order lines).

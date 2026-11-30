@@ -203,6 +203,8 @@
       const noDisc = !!(s.no_discount || s.custom_story || Number(s.fixed_price_aed) > 0);
       document.querySelectorAll('.buy [data-hk-welcome="card"]').forEach(el => { el.toggleAttribute('data-hk-off', noDisc); el.setAttribute('data-hk-ready', ''); if (noDisc) { el.hidden = true; el.innerHTML = ''; } });
       document.querySelectorAll('.buy .bundle').forEach(el => { el.hidden = noDisc; });
+      // No free cover preview for this story: hide its "how it works" link, and the first-order strip at the top.
+      document.querySelectorAll('.buy .cp-try').forEach(el => { el.hidden = !!s.custom_story; });
       if (!noDisc && window.hikayaRenderWelcome) window.hikayaRenderWelcome();
       document.getElementById('st-cta').href = H.personaliseHref(s);
       document.querySelectorAll('[data-st-cta]').forEach(a => { a.href = H.personaliseHref(s); });
@@ -243,7 +245,10 @@
       let cta = document.getElementById('st-msg-cta');
       if (!cta) { cta = document.createElement('div'); cta.id = 'st-msg-cta'; cta.className = 'st-msg-cta'; plist.insertAdjacentElement('afterend', cta); }
       const msgHref = H.personaliseHref ? H.personaliseHref(s) : `personalize.html?story=${encodeURIComponent(s.slug)}`;
-      cta.innerHTML = `<p>${esc(t('qa.st_msg_d', 'This story opens with a message to your child. Want to write your own?'))}</p><a class="btn btn-secondary" href="${esc(msgHref + (msgHref.includes('?') ? '&' : '?') + 'msg=1')}">${esc(t('qa.st_msg_btn', 'Personalise the message'))} <span aria-hidden="true">✎</span></a>`;
+      // Completely Customised Story: the welcome note is required (not optional), so say so (30 Nov 2026).
+      cta.innerHTML = s.custom_story
+        ? `<p>${esc(t('cs.pdp_note_d', 'This story opens with your own welcome note to your child, which you write when you personalise it.'))}</p><a class="btn btn-secondary" href="${esc(msgHref)}">${esc(t('cs.pdp_note_btn', 'Start your story'))} <span aria-hidden="true">✎</span></a>`
+        : `<p>${esc(t('qa.st_msg_d', 'This story opens with a message to your child. Want to write your own?'))}</p><a class="btn btn-secondary" href="${esc(msgHref + (msgHref.includes('?') ? '&' : '?') + 'msg=1')}">${esc(t('qa.st_msg_btn', 'Personalise the message'))} <span aria-hidden="true">✎</span></a>`;
       // Look inside: opens the full-screen page-turning book (front cover, up to 6 pages, back cover).
       const flipPages = (Array.isArray(s.preview_images) ? s.preview_images.filter(Boolean) : []).slice(0, 6);
       const canLook = !!(flipPages.length && s.cover_image_url && window.HikayaFlipbook);

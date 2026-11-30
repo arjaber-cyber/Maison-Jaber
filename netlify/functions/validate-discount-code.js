@@ -39,7 +39,7 @@ exports.handler = async (event) => {
     const phone = String(payload.phone || '').trim() || null;
     const promo = await loadPromo(code, { email: email || null, phone });
     checkPromoRegion(promo, String(payload.region || '').trim() || null);
-    return json(200, { valid: true, code: promo.code, type: promo.type, value: promo.value, minOrderAed: promo.minOrderAed });
+    return json(200, { valid: true, code: promo.code, type: promo.type, value: promo.value, minOrderAed: promo.minOrderAed, storySlug: promo.storySlug || null });
   } catch (e) {
     if (e.reason) return json(e.reason === 'unavailable' ? 503 : 400, { error: e.userMessage, reason: e.reason });
     console.error('validate-discount-code', e);

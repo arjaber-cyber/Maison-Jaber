@@ -490,7 +490,7 @@
       <div class="meta">${age ? `<span class="age">${esc(age)}</span>` : ''}${th ? `<span class="theme">${esc(th)}</span>` : ''}${familyCopy(s.slug) ? `<span class="hk-special">${esc(familyCopy(s.slug).badge)}</span>` : ''}</div>
       ${line ? `<p class="line">${esc(line)}</p>` : ''}
       <p class="card-price" data-hk-price-now${fixedAed(s) ? ` data-hk-fixed="${fixedAed(s)}"` : ''}>${priceHtml(s)}</p>
-      <div class="card-ctas"><a class="btn btn-primary btn-sm" href="${esc(personaliseHref(s))}">${esc(t('lx.personalise', 'Personalise this story'))}</a><a class="card-link" href="${esc(storyHref(s))}#inside">${esc(t('lx.see_inside', 'See inside'))}</a></div>
+      <div class="card-ctas"><a class="btn btn-primary btn-sm" href="${esc(personaliseHref(s))}">${esc(t('lx.personalise', 'Personalise this story'))}</a>${(Array.isArray(s.preview_images) && s.preview_images.some(Boolean) && s.cover_image_url) ? `<a class="card-link" href="${esc(storyHref(s))}#inside">${esc(t('lx.see_inside', 'See inside'))}</a>` : ''}</div>
       </div></${tag}>`;
   }
   function skeletonHtml(n, tag) { tag = tag || 'li'; return Array.from({ length: n }, () => `<${tag} class="story-card is-skeleton" aria-hidden="true"><div class="cover"></div><div class="body"><span class="sk sk-t"></span><span class="sk sk-m"></span><span class="sk sk-l"></span></div></${tag}>`).join(''); }
@@ -734,6 +734,10 @@
   function copyBtn(w, cls) {
     return `<button type="button" class="${cls}" data-hk-copy="${esc(WELCOME.code)}" data-copied="${esc(w.copied)}" data-label="${esc(w.copy)}">${esc(w.copy)}</button>`;
   }
+  /* Pages about a book that never takes codes (story page / personalise page of the Completely Customised Story):
+     no first-order strip at the top either. Read from the address so the strip never appears and then jumps away. */
+  const NO_CODE_SLUGS = ['completely-customised-story'];
+  const noCodePage = (() => { try { const q = new URLSearchParams(location.search); return NO_CODE_SLUGS.includes(q.get('s') || q.get('story') || ''); } catch (_) { return false; } })();
   function renderWelcome() {
     const els = document.querySelectorAll('[data-hk-welcome]');
     if (!els.length) return;
@@ -745,7 +749,7 @@
          data-hk-off (Completely Customised Story), and the cart card hides when every book in it is fixed-price.
          On story.html the card waits for browse.js to mark it data-hk-ready once the story is known (no flash). */
       const cartAllFixed = kind === 'cart' && (() => { try { const c = window.hikayaCart; const items = c ? c.getCart() : []; return items.length > 0 && items.every(i => Number(i && i.fixedPriceAed) > 0); } catch (_) { return false; } })();
-      if (!WELCOME.on || (kind === 'bar' && PAGE === 'checkout') || el.hasAttribute('data-hk-off') || cartAllFixed || (kind === 'card' && PAGE === 'story' && !el.hasAttribute('data-hk-ready'))) { el.hidden = true; el.innerHTML = ''; return; }
+      if (!WELCOME.on || (kind === 'bar' && (PAGE === 'checkout' || noCodePage)) || el.hasAttribute('data-hk-off') || cartAllFixed || (kind === 'card' && PAGE === 'story' && !el.hasAttribute('data-hk-ready'))) { el.hidden = true; el.innerHTML = ''; return; }
       el.hidden = false;
       if (kind === 'bar') {
         el.setAttribute('aria-label', w.aria);

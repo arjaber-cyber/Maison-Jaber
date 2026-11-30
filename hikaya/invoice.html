@@ -132,9 +132,31 @@
       document.getElementById('inv-address').textContent = `${data.address}, ${data.city}, ${data.country || ''}`;
       document.getElementById('inv-payment-method').textContent = (data.paymentMethod || '').toUpperCase();
 
-      document.getElementById('inv-items').innerHTML = data.items.map(i => `
-        <tr><td>${i.story}${i.childName ? ' — for ' + i.childName : ''}${i.ageEdition ? ' (Ages ' + i.ageEdition + ')' : ''}</td><td>—</td></tr>
+      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const F = data.figures; // list price per book, delivery and the discount, worked out on the server (30 Nov 2026)
+      document.getElementById('inv-items').innerHTML = data.items.map((i, n) => `
+        <tr><td>${esc(i.story)}${i.childName ? ' — for ' + esc(i.childName) : ''}${i.ageEdition ? ' (Ages ' + esc(i.ageEdition) + ')' : ''}</td><td>${F && F.lines[n] != null ? fmt(F.lines[n]) : '—'}</td></tr>
       `).join('');
+      if (F) {
+        document.querySelector('#inv-subtotal-row span:last-child').textContent = fmt(F.subtotal);
+        const del = document.createElement('div'); del.className = 'row';
+        del.innerHTML = `<span>Delivery</span><span>${F.delivery > 0 ? fmt(F.delivery) : 'Free'}</span>`;
+        document.getElementById('inv-subtotal-row').insertAdjacentElement('afterend', del);
+        if (F.discount > 0) {
+          const dr = document.getElementById('inv-discount-row');
+          dr.style.display = 'flex';
+          dr.querySelector('span').textContent = data.promoCode ? 'Discount' : 'Bundle discount';
+          dr.querySelector('span:last-child').textContent = `${data.bundleDiscountPct > 0 && !data.promoCode ? '-' + data.bundleDiscountPct + '% ' : ''}(-${fmt(F.discount)})`;
+        }
+        if (data.promoCode) {
+          document.getElementById('inv-promo-row').style.display = 'flex';
+          document.querySelector('#inv-promo-row span:last-child').textContent = data.promoCode;
+        }
+        document.getElementById('inv-total').textContent = fmt(data.amount);
+        loading.style.display = 'none';
+        document.getElementById('invoice-sheet').style.display = 'block';
+        return;
+      }
 
       // `amount` stored on the order is already the final, post-discount
       // total -- reverse the bundle % to show a true pre-discount subtotal,
