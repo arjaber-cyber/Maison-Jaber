@@ -801,6 +801,94 @@
  "personal_s10_b": {
   "en": "<p>Ask yourself whether it will still be kept, not just used. Personalised gifts are made to order, so allow time: Hikaya delivers in about 5 working days in the UAE (free) and about 7 in the rest of the GCC. You can also send the book straight to the child&#x27;s home. <a href=\"gifts.html\">See gift ideas by occasion</a>.</p>",
   "ar": "<p>اسأل نفسك هل سيُحتفظ بها وليس فقط هل ستُستخدم، والهدايا المخصصة تُصنع حسب الطلب لذلك امنح نفسك وقتًا كافيًا، فحكاية توصل خلال نحو 5 أيام عمل في الإمارات مع توصيل مجاني ونحو 7 أيام في باقي دول الخليج، ويمكنك إرسال الكتاب مباشرة إلى بيت الطفل <a href=\"gifts.html\">شاهد أفكار الهدايا حسب المناسبة</a></p>"
+ },
+ "newyear_title": {
+  "en": "New Year reading resolutions for kids: 8 ways to start a family reading habit",
+  "ar": "قرارات القراءة للعام الجديد: 8 طرق لبناء عادة القراءة في العائلة"
+ },
+ "newyear_intro": {
+  "en": "Big resolutions tend to fade by February, but small reading habits stick, especially when the whole family is in on them. Here are eight easy ways to make the new year a reading year, without turning books into a chore.",
+  "ar": "القرارات الكبيرة غالبًا ما تتلاشى قبل فبراير، أما عادات القراءة الصغيرة فتبقى، خاصة عندما تشارك فيها العائلة كلها، وهذه ثماني طرق سهلة لتجعل العام الجديد عامًا للقراءة من دون أن تتحول الكتب إلى واجب ثقيل"
+ },
+ "newyear_desc": {
+  "en": "A fresh year is a good moment to make reading part of family life. Eight simple, realistic ideas for children aged 2 to 8 that you can start in January.",
+  "ar": "العام الجديد فرصة جميلة لجعل القراءة جزءًا من حياة العائلة، وهذه ثماني أفكار بسيطة وواقعية للأطفال من 2 إلى 8 سنوات يمكنك أن تبدأ بها في يناير"
+ },
+ "newyear_date": {
+  "en": "1 December 2026",
+  "ar": "1 ديسمبر 2026"
+ },
+ "newyear_s0_h": {
+  "en": "1. Choose one small, realistic goal",
+  "ar": "1- اختر هدفًا واحدًا صغيرًا وواقعيًا"
+ },
+ "newyear_s0_b": {
+  "en": "<p>“One story every night” or “ten minutes after dinner” is far easier to keep than “read more”. Pick something you can manage on your busiest day, and let it grow from there.</p>",
+  "ar": "<p>هدف مثل \"قصة كل ليلة\" أو \"عشر دقائق بعد العشاء\" أسهل بكثير من \"سنقرأ أكثر\"، اختر شيئًا تستطيع الالتزام به في أكثر أيامك انشغالًا، ثم دعه يكبر مع الوقت</p>"
+ },
+ "newyear_s1_h": {
+  "en": "2. Make it part of bedtime",
+  "ar": "2- اجعلها جزءًا من وقت النوم"
+ },
+ "newyear_s1_b": {
+  "en": "<p>Habits stick best when they are attached to something that already happens. Bath, pyjamas, teeth, story: once reading has its place in the routine, children start asking for it themselves.</p>",
+  "ar": "<p>العادات تثبت أكثر عندما ترتبط بشيء يحدث كل يوم، الاستحمام ثم ملابس النوم ثم تنظيف الأسنان ثم القصة، وعندما تأخذ القراءة مكانها في الروتين يبدأ الأطفال بطلبها بأنفسهم</p>"
+ },
+ "newyear_s2_h": {
+  "en": "3. Set up a small reading corner",
+  "ar": "3- جهّز ركنًا صغيرًا للقراءة"
+ },
+ "newyear_s2_b": {
+  "en": "<p>A cushion, a soft light and a low shelf where they can reach their books is enough. Turning a few covers to face outwards makes children far more likely to pick one up.</p>",
+  "ar": "<p>وسادة وضوء هادئ ورف منخفض يصل إليه الطفل بنفسه يكفي، ووضع بعض الكتب بحيث يظهر غلافها يشجع الأطفال على التقاطها</p>"
+ },
+ "newyear_s3_h": {
+  "en": "4. Let them choose",
+  "ar": "4- دعه يختار"
+ },
+ "newyear_s3_b": {
+  "en": "<p>Children read more happily when the book is their pick, even if it is the same one again. Offer two or three options at bedtime and let them decide.</p>",
+  "ar": "<p>يقرأ الأطفال بسعادة أكبر عندما يختارون الكتاب بأنفسهم، حتى لو كان الكتاب نفسه مرة أخرى، اعرض عليه كتابين أو ثلاثة وقت النوم ودعه يقرر</p>"
+ },
+ "newyear_s4_h": {
+  "en": "5. Rereading counts",
+  "ar": "5- إعادة القراءة مفيدة أيضًا"
+ },
+ "newyear_s4_b": {
+  "en": "<p>Asking for the same story every night is normal, especially for ages 2 to 4. Familiar words help them follow along, join in and eventually “read” it back to you.</p>",
+  "ar": "<p>طلب القصة نفسها كل ليلة أمر طبيعي، خاصة من 2 إلى 4 سنوات، فالكلمات المألوفة تساعدهم على المتابعة والمشاركة ثم \"قراءتها\" لك بأنفسهم</p>"
+ },
+ "newyear_s5_h": {
+  "en": "6. Keep a family reading jar",
+  "ar": "6- اصنع وعاء القراءة العائلي"
+ },
+ "newyear_s5_b": {
+  "en": "<p>Write the title of every book you finish together on a slip of paper and drop it in a jar. On the last day of the year, empty it out and remember the stories you shared. It is a celebration, not a scoreboard.</p>",
+  "ar": "<p>اكتب عنوان كل كتاب تنهونه معًا على ورقة صغيرة وضعها في وعاء، وفي آخر يوم من السنة أفرغوه وتذكروا القصص التي قرأتموها، فهو احتفال وليس سباقًا</p>"
+ },
+ "newyear_s6_h": {
+  "en": "7. Bring the whole family in",
+  "ar": "7- أشرك العائلة كلها"
+ },
+ "newyear_s6_b": {
+  "en": "<p>Take turns choosing and reading: a parent one night, an older sibling the next, a grandparent on a video call at the weekend. Reading in both Arabic and English keeps both languages alive at home.</p>",
+  "ar": "<p>تبادلوا الأدوار في الاختيار والقراءة: أحد الوالدين ليلة، والأخ الأكبر ليلة أخرى، والجد أو الجدة في مكالمة فيديو في نهاية الأسبوع، والقراءة بالعربية والإنجليزية معًا تُبقي اللغتين حاضرتين في البيت</p>"
+ },
+ "newyear_s7_h": {
+  "en": "8. Start the year with a book about them",
+  "ar": "8- ابدأ العام بكتاب عنه هو"
+ },
+ "newyear_s7_b": {
+  "en": "<p>A story where your child is the hero is a lovely way to kick off a reading year. A Hikaya book has their name and illustrated likeness on every page, in Arabic or English, with your own New Year message on the first page. <a href=\"gifts.html\">See our gift ideas</a>.</p>",
+  "ar": "<p>القصة التي يكون طفلك بطلها طريقة جميلة لبدء عام من القراءة، فكتاب حكاية يحمل اسمه وملامحه المرسومة في كل صفحة، بالعربية أو الإنجليزية، مع رسالتك للعام الجديد في الصفحة الأولى <a href=\"gifts.html\">اكتشف أفكار الهدايا</a></p>"
+ },
+ "newyear_s8_h": {
+  "en": "Tip: order before the new year starts",
+  "ar": "نصيحة: اطلب قبل بداية العام الجديد"
+ },
+ "newyear_s8_b": {
+  "en": "<p>Hikaya books are made to order and arrive gift-boxed in about 5 working days in the UAE and Saudi Arabia and about 7 in the rest of the GCC, with free delivery across the UAE. Ordering for siblings or cousins? Two books save 10% and three or more save 15%.</p>",
+  "ar": "<p>كتب حكاية تُصنع حسب الطلب وتصل في علبة هدية خلال نحو 5 أيام عمل في الإمارات والسعودية ونحو 7 أيام في باقي دول الخليج، والتوصيل مجاني داخل الإمارات، وإن كنت تطلب للإخوة أو أبناء العمومة فكتابان يوفّران 10% وثلاثة كتب أو أكثر توفّر 15%</p>"
  }
 };
   /* reading-time label follows the page language */

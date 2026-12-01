@@ -220,6 +220,10 @@ export const PAGES = {
     en: { title: "Personalised Gifts for Kids: 10 Keepsake Ideas | Hikaya", desc: "Looking for a personalised gift for a child aged 2 to 8? Ten thoughtful keepsake ideas with their name on them, plus how to choose one that lasts." },
     ar: { title: "هدايا مخصصة للأطفال: 10 أفكار يحتفظون بها لسنوات | حكاية", desc: "تبحث عن هدية مخصصة لطفل من 2 إلى 8 سنوات؟ عشر أفكار لتذكارات مميزة تحمل اسمه، مع نصائح لاختيار هدية تدوم" },
   },
+  "guide-new-year-reading-resolutions.html": {
+    en: { title: "New Year Reading Resolutions for Kids: 8 Ideas | Hikaya", desc: "A fresh year is a good moment to make reading part of family life. Eight simple, realistic ideas for children aged 2 to 8 that you can start in January." },
+    ar: { title: "قرارات القراءة للعام الجديد: 8 طرق لبناء عادة القراءة في العائلة | حكاية", desc: "العام الجديد فرصة جميلة لجعل القراءة جزءًا من حياة العائلة، وهذه ثماني أفكار بسيطة وواقعية للأطفال من 2 إلى 8 سنوات يمكنك أن تبدأ بها في يناير" },
+  },
   // END PAGES (tools/seo/register_pages.py adds new pages above this line)
 };
 
@@ -834,6 +838,7 @@ export const config = {
   cache: "manual",
   path: [
     // PATHS (tools/seo/register_pages.py adds new pages below this line)
+    "/hikaya/guide-new-year-reading-resolutions.html",
     "/hikaya/guide-personalised-gifts-for-kids.html",
     "/hikaya/guide-arabic-stories-for-kids.html",
     "/hikaya/free-cover-preview.html",
