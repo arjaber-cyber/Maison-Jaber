@@ -50,7 +50,7 @@
     crumbs_stories: { en: 'Stories', ar: 'القصص' },
     incl_box: { en: 'Includes our signature gift packaging', ar: 'يشمل تغليف الهدايا المميز' },
     create_this: { en: 'Create This Story', ar: 'أنشئ هذه القصة' },
-    bundle: { en: 'Ordering for siblings? 2 books get 10% off each and free delivery. 3 or more get 15% off.', ar: 'تطلب للإخوة؟ كتابان بخصم 10% لكل كتاب وتوصيل مجاني، و3 كتب أو أكثر بخصم 15%' },
+    bundle: { en: 'Ordering for siblings? 2 books get 10% off each. 3 or more get 15% off.', ar: 'تطلب للإخوة؟ كتابان بخصم 10% لكل كتاب، و3 كتب أو أكثر بخصم 15%' },
     happens: { en: 'What happens in this story?', ar: 'ماذا يحدث في هذه القصة؟' },
     learns: { en: 'What your child learns', ar: 'ماذا يتعلم طفلك' },
     personalised: { en: 'What gets personalised', ar: 'ما الذي نخصّصه' },
@@ -136,13 +136,13 @@
     fq4: { en: "Can I see the book before it's printed?", ar: "هل يمكنني رؤية الكتاب قبل الطباعة؟" },
     fa4: { en: "Yes, for the cover: our free cover preview shows your child on a sample cover before you order, and our team refines the final cover by hand so the printed one is even more beautiful.", ar: "نعم للغلاف، فمعاينة الغلاف المجانية تُريك طفلك على غلاف تجريبي قبل الطلب، ويحسّن فريقنا الغلاف النهائي يدويًا ليكون المطبوع أجمل" },
     fq5: { en: "Can I order for siblings?", ar: "هل يمكنني الطلب للإخوة؟" },
-    fa5: { en: "Yes. Add a book for each child to the same order. Two books get 10% off each plus free delivery; three or more get 15% off.", ar: "نعم، أضف كتابًا لكل طفل في الطلب نفسه، كتابان بخصم 10% لكل كتاب وتوصيل مجاني، و3 كتب أو أكثر بخصم 15%" },
+    fa5: { en: "Yes. Add a book for each child to the same order. Two books get 10% off each; three or more get 15% off.", ar: "نعم، أضف كتابًا لكل طفل في الطلب نفسه، كتابان بخصم 10% لكل كتاب، و3 كتب أو أكثر بخصم 15%" },
     fq6: { en: "Can I make changes after ordering?", ar: "هل يمكنني التعديل بعد الطلب؟" },
     fa6: { en: "Contact us as soon as possible and we'll do our best to update the name, dedication or photo before production starts.", ar: "تواصل معنا بأسرع وقت وسنبذل جهدنا لتعديل الاسم أو الإهداء أو الصورة قبل بدء الإنتاج" },
     fq7: { en: "Which ages are the stories for?", ar: "لأي الأعمار هذه القصص؟" },
     fa7: { en: "Our stories are made for ages 2–4, 4–6 and 6–8. You'll find the age on every story.", ar: "قصصنا مصمّمة للأعمار من 2 إلى 4، ومن 4 إلى 6، ومن 6 إلى 8 سنوات، ستجد العمر المناسب على كل قصة" },
     fq8: { en: "Where do you deliver, and how much does it cost?", ar: "إلى أين توصلون، وكم تكلفة التوصيل؟" },
-    fa8: { en: "We deliver across the UAE and the GCC. Delivery is free across the UAE. For Saudi Arabia, Qatar, Kuwait, Bahrain and Oman it's AED 30, shown in your local currency. Orders of two or more books ship free.", ar: "نوصل إلى الإمارات ودول الخليج، التوصيل مجاني داخل الإمارات، وللسعودية وقطر والكويت والبحرين وعُمان 30 درهمًا تُعرض بعملتك المحلية، الطلبات التي تضم كتابين أو أكثر توصيلها مجاني" },
+    fa8: { en: "We deliver across the UAE and the GCC. Delivery is free across the UAE. For Saudi Arabia, Qatar, Kuwait, Bahrain and Oman it's AED 30, shown in your local currency.", ar: "نوصل إلى الإمارات ودول الخليج، التوصيل مجاني داخل الإمارات، وللسعودية وقطر والكويت والبحرين وعُمان 30 درهمًا تُعرض بعملتك المحلية" },
     fq9: { en: "How long does delivery take?", ar: "كم يستغرق التوصيل؟" },
     fa9: { en: "About 5 working days in the UAE and about 7 in the rest of the GCC.", ar: "نحو 5 أيام عمل في الإمارات ونحو 7 أيام في باقي دول الخليج" },
     fq10: { en: "Can I send it as a gift?", ar: "هل يمكنني إرساله كهدية؟" },
@@ -596,8 +596,8 @@
   "ar": "كم سعر الكتاب؟"
  },
  "a10": {
-  "en": "Books are on offer: was AED 199, now AED 169 in the UAE (was SAR 199, now SAR 169 in Saudi Arabia and was QAR 199, now QAR 169 in Qatar). In Kuwait it is KWD 14.25 (was KWD 16.75), in Bahrain BHD 17.25 (was BHD 20.50) and in Oman OMR 17.75 (was OMR 21). Gift packaging is always included. Ordering for siblings? 2 books get 10% off each plus free delivery, and 3 or more get 15% off.",
-  "ar": "الكتب بسعر العرض: كان 199 درهمًا والآن 169 درهمًا في الإمارات (كان 199 ريالًا والآن 169 ريالًا في السعودية، وكان 199 ريالًا قطريًا والآن 169 في قطر)، وفي الكويت 14.25 دينار (كان 16.75)، وفي البحرين 17.25 دينار (كان 20.50)، وفي عُمان 17.75 ريال (كان 21)، وتغليف الهدية مشمول دائمًا، وعند الطلب للإخوة يحصل كتابان على خصم 10% لكل كتاب مع توصيل مجاني، و3 كتب أو أكثر على خصم 15%"
+  "en": "Books are on offer: was AED 199, now AED 169 in the UAE (was SAR 199, now SAR 169 in Saudi Arabia and was QAR 199, now QAR 169 in Qatar). In Kuwait it is KWD 14.25 (was KWD 16.75), in Bahrain BHD 17.25 (was BHD 20.50) and in Oman OMR 17.75 (was OMR 21). Gift packaging is always included. Ordering for siblings? 2 books get 10% off each, and 3 or more get 15% off.",
+  "ar": "الكتب بسعر العرض: كان 199 درهمًا والآن 169 درهمًا في الإمارات (كان 199 ريالًا والآن 169 ريالًا في السعودية، وكان 199 ريالًا قطريًا والآن 169 في قطر)، وفي الكويت 14.25 دينار (كان 16.75)، وفي البحرين 17.25 دينار (كان 20.50)، وفي عُمان 17.75 ريال (كان 21)، وتغليف الهدية مشمول دائمًا، وعند الطلب للإخوة يحصل كتابان على خصم 10% لكل كتاب، و3 كتب أو أكثر على خصم 15%"
  },
  "q11": {
   "en": "Is gift packaging included?",
@@ -624,16 +624,16 @@
   "ar": "كم يستغرق التوصيل إلى السعودية؟"
  },
  "a13": {
-  "en": "About 7 working days. Delivery is SAR 30, or free when you order 2 or more books. <a href=\"personalised-books-saudi-arabia.html\">More about Saudi delivery</a>.",
-  "ar": "نحو 7 أيام عمل، ورسوم التوصيل 30 ريالًا، أو مجانًا عند طلب كتابين أو أكثر <a href=\"personalised-books-saudi-arabia.html\">المزيد عن التوصيل في السعودية</a>"
+  "en": "About 7 working days. Delivery is SAR 30. <a href=\"personalised-books-saudi-arabia.html\">More about Saudi delivery</a>.",
+  "ar": "نحو 7 أيام عمل، ورسوم التوصيل 30 ريالًا <a href=\"personalised-books-saudi-arabia.html\">المزيد عن التوصيل في السعودية</a>"
  },
  "q14": {
   "en": "Do you deliver to other GCC countries?",
   "ar": "هل توصلون إلى بقية دول الخليج؟"
  },
  "a14": {
-  "en": "Yes, to <a href=\"personalised-books-qatar.html\">Qatar</a>, <a href=\"personalised-books-kuwait.html\">Kuwait</a>, <a href=\"personalised-books-bahrain.html\">Bahrain</a> and <a href=\"personalised-books-oman.html\">Oman</a>, in about 7 working days. Delivery is the equivalent of AED 30 in your local currency, or free on 2 or more books.",
-  "ar": "نعم، إلى <a href=\"personalised-books-qatar.html\">قطر</a> و<a href=\"personalised-books-kuwait.html\">الكويت</a> و<a href=\"personalised-books-bahrain.html\">البحرين</a> و<a href=\"personalised-books-oman.html\">عُمان</a> خلال نحو 7 أيام عمل، ورسوم التوصيل تعادل 30 درهمًا بعملتك المحلية، أو مجانًا عند طلب كتابين أو أكثر"
+  "en": "Yes, to <a href=\"personalised-books-qatar.html\">Qatar</a>, <a href=\"personalised-books-kuwait.html\">Kuwait</a>, <a href=\"personalised-books-bahrain.html\">Bahrain</a> and <a href=\"personalised-books-oman.html\">Oman</a>, in about 7 working days. Delivery is the equivalent of AED 30 in your local currency.",
+  "ar": "نعم، إلى <a href=\"personalised-books-qatar.html\">قطر</a> و<a href=\"personalised-books-kuwait.html\">الكويت</a> و<a href=\"personalised-books-bahrain.html\">البحرين</a> و<a href=\"personalised-books-oman.html\">عُمان</a> خلال نحو 7 أيام عمل، ورسوم التوصيل تعادل 30 درهمًا بعملتك المحلية"
  },
  "q15": {
   "en": "How do I track my order?",
@@ -907,7 +907,7 @@
     three: { en: '3 books', ar: '3 كتب' },
     save: { en: 'You save {amount}', ar: 'توفّر {amount}' },
     each: { en: 'Each child gets their own story, name, photo and message.', ar: 'لكل طفل قصته واسمه وصورته ورسالته الخاصة' },
-    free_del: { en: 'Free delivery on 2 or more books.', ar: 'توصيل مجاني عند طلب كتابين أو أكثر' },
+    free_del: { en: 'Free delivery across the UAE.', ar: 'توصيل مجاني داخل الإمارات' },
     cta: { en: 'Create a Story for Each Child', ar: 'اصنع قصة لكل طفل' },
     pz_hint: { en: 'Ordering for siblings too? 2 books {two} in total, 3 books {three}. Add the next child after this one.', ar: 'تطلب للإخوة أيضًا؟ كتابان بـ {two} إجمالًا و3 كتب بـ {three}، أضف الطفل التالي بعد هذا الكتاب' },
     pz_next: { en: 'Book {n} for your family: the bundle saving is applied in your cart.', ar:'الكتاب رقم {n} لعائلتك: يُطبّق خصم الباقة في سلتك' },

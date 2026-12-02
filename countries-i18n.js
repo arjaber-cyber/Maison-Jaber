@@ -50,13 +50,9 @@
   "en": "About {n} working days",
   "ar": "نحو {n} أيام عمل"
  },
- "f_bundle": {
-  "en": "Free on 2 or more books",
-  "ar": "مجاني عند طلب كتابين أو أكثر"
- },
  "bundles": {
-  "en": "2 books save 10% and 3 or more save 15%, with free delivery.",
-  "ar": "وفّر 10% على كتابين و15% على ثلاثة كتب أو أكثر، مع توصيل مجاني"
+  "en": "2 books save 10% and 3 or more save 15%.",
+  "ar": "وفّر 10% على كتابين و15% على ثلاثة كتب أو أكثر"
  },
  "shelf": {
   "en": "Stories you can personalise",
@@ -191,8 +187,8 @@
   "ar": "كم تكلفة التوصيل؟"
  },
  "saudi_a1": {
-  "en": "SAR 30, or free when you order 2 or more books.",
-  "ar": "30 ريال سعودي، أو مجانًا عند طلب كتابين أو أكثر"
+  "en": "SAR 30.",
+  "ar": "30 ريال سعودي"
  },
  "saudi_q2": {
   "en": "How do I pay?",
@@ -247,8 +243,8 @@
   "ar": "كم تكلفة التوصيل؟"
  },
  "qatar_a1": {
-  "en": "QAR 30, or free when you order 2 or more books.",
-  "ar": "30 ريال قطري، أو مجانًا عند طلب كتابين أو أكثر"
+  "en": "QAR 30.",
+  "ar": "30 ريال قطري"
  },
  "qatar_q2": {
   "en": "How do I pay?",
@@ -303,8 +299,8 @@
   "ar": "كم تكلفة التوصيل؟"
  },
  "kuwait_a1": {
-  "en": "KWD 2.5, or free when you order 2 or more books.",
-  "ar": "2.5 دينار كويتي، أو مجانًا عند طلب كتابين أو أكثر"
+  "en": "KWD 2.5.",
+  "ar": "2.5 دينار كويتي"
  },
  "kuwait_q2": {
   "en": "How do I pay?",
@@ -359,8 +355,8 @@
   "ar": "كم تكلفة التوصيل؟"
  },
  "bahrain_a1": {
-  "en": "BHD 3, or free when you order 2 or more books.",
-  "ar": "3 دينار بحريني، أو مجانًا عند طلب كتابين أو أكثر"
+  "en": "BHD 3.",
+  "ar": "3 دينار بحريني"
  },
  "bahrain_q2": {
   "en": "How do I pay?",
@@ -415,8 +411,8 @@
   "ar": "كم تكلفة التوصيل؟"
  },
  "oman_a1": {
-  "en": "OMR 3, or free when you order 2 or more books.",
-  "ar": "3 ريال عماني، أو مجانًا عند طلب كتابين أو أكثر"
+  "en": "OMR 3.",
+  "ar": "3 ريال عماني"
  },
  "oman_q2": {
   "en": "How do I pay?",

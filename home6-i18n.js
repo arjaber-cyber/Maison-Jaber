@@ -9,7 +9,7 @@
     // Utility bar ({country} and {fee} are filled in by home6.js)
     del_uae: { en: 'Free delivery across the UAE', ar: 'توصيل مجاني لجميع أنحاء الإمارات' },
     del_uae_short: { en: 'Free UAE delivery', ar: 'توصيل مجاني بالإمارات' },
-    del_gcc: { en: 'Delivery to {country}: {fee}. Free on 2 or more books', ar: 'التوصيل إلى {country}: {fee}، مجاني عند طلب كتابين أو أكثر' },
+    del_gcc: { en: 'Delivery to {country}: {fee}', ar: 'التوصيل إلى {country}: {fee}' },
 
     nav_stories: { en: 'Stories', ar: 'القصص' },
     nav_ages: { en: 'Age Groups', ar: 'الفئات العمرية' },
@@ -280,7 +280,7 @@
     arrive_long: { en: 'Order today, estimated delivery {date}', ar: 'اطلب اليوم، والتوصيل المتوقع {date}' },
     arrive_short: { en: 'Estimated delivery {date} if you order today', ar: 'التوصيل المتوقع {date} إذا طلبت اليوم' },
     sib: { en: 'Two little ones?', ar: 'عندك طفلان؟' },
-    sib_link: { en: '2 books 10% off + free delivery', ar: 'كتابان بخصم 10% مع توصيل مجاني' },
+    sib_link: { en: '2 books 10% off', ar: 'كتابان بخصم 10%' },
     help_q: { en: 'Questions before you order?', ar: 'عندك سؤال قبل الطلب؟' },
     help_wa: { en: 'We reply on WhatsApp within a few hours', ar: 'نرد عليك على واتساب خلال ساعات قليلة' },
     wa_msg: { en: 'Hi Hikaya, I have a question before I order', ar: 'مرحبًا حكاية، عندي سؤال قبل الطلب' },

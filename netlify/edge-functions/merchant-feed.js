@@ -13,7 +13,7 @@ const SUPABASE_URL = "https://zxzlarlpoctpnnnvzced.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4emxhcmxwb2N0cG5ubnZ6Y2VkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg0NTIwODUsImV4cCI6MjEwNDAyODA4NX0.NURv-OB9GIU23fsMAlsMFD59oxuKqc1hDHNuoUHQ21E";
 const BASE = "https://maison-jaber.com/hikaya/";
 
-// price = one book; ship = delivery for a single book (2+ books ship free, not expressible per item);
+// price = one book; ship = delivery for a single book (charged per order outside the UAE, whatever the number of books);
 // days = delivery estimate in working days (handling 1-3 is the make-to-order time).
 const COUNTRIES = {
   AE: { cur: "AED", price: "169.00", ship: "0.00", days: [3, 5] },

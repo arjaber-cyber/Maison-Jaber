@@ -30,7 +30,8 @@ function invoiceFigures(row, items) {
   const regular = items.filter(i => !fixedLocal(i)).length;
   const perRegular = regular ? r2((booksList - fixedSum) / regular) : 0;
   const lines = items.map(i => fixedLocal(i) || perRegular);
-  const delivery = items.length >= 2 ? 0 : deliveryList;
+  // Orders before 2 Dec 2026 had free delivery on 2+ books; since then delivery is always charged outside the UAE.
+  const delivery = (items.length >= 2 && Date.parse(row.created_at) < Date.parse('2026-12-02T09:00:00Z')) ? 0 : deliveryList;
   const discount = r2(booksList + delivery - amount);
   return { lines, subtotal: booksList, delivery, discount: discount > 0.004 ? discount : 0 };
 }

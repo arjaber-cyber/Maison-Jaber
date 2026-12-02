@@ -91,8 +91,8 @@
   "ar": "هل يمكنني الطلب لأكثر من طفل؟"
  },
  "a_multi": {
-  "en": "Yes, each child gets their own personalised book. Two books save 10% and three or more save 15%, with free delivery.",
-  "ar": "نعم، يحصل كل طفل على كتابه المخصص، ووفّر 10% على كتابين و15% على ثلاثة كتب أو أكثر مع توصيل مجاني"
+  "en": "Yes, each child gets their own personalised book. Two books save 10% and three or more save 15%.",
+  "ar": "نعم، يحصل كل طفل على كتابه المخصص، ووفّر 10% على كتابين و15% على ثلاثة كتب أو أكثر"
  },
  "q_age": {
   "en": "Which ages are the books for?",

@@ -54,8 +54,8 @@ def k(name, en, ar):
 COMMON = dict(crumb_home=('Home', 'الرئيسية'), crumb=('Delivery', 'التوصيل'),
   facts=('At a glance', 'باختصار'), f_price=('Price per book', 'سعر الكتاب'), f_del=('Delivery', 'التوصيل'), f_time=('Delivery time', 'مدة التوصيل'),
   f_lang=('Book language', 'لغة الكتاب'), f_lang_v=('Arabic, English, German, Mandarin Chinese or Russian', 'العربية أو الإنجليزية أو الألمانية أو الصينية (الماندرين) أو الروسية'), f_pack=('Packaging', 'التغليف'), f_pack_v=('Gift-boxed, ready to give', 'في علبة هدية جاهزة للإهداء'),
-  f_free=('Free', 'مجاني'), f_days=('About {n} working days', 'نحو {n} أيام عمل'), f_bundle=('Free on 2 or more books', 'مجاني عند طلب كتابين أو أكثر'),
-  bundles=('2 books save 10% and 3 or more save 15%, with free delivery.', 'وفّر 10% على كتابين و15% على ثلاثة كتب أو أكثر، مع توصيل مجاني'),
+  f_free=('Free', 'مجاني'), f_days=('About {n} working days', 'نحو {n} أيام عمل'),
+  bundles=('2 books save 10% and 3 or more save 15%.', 'وفّر 10% على كتابين و15% على ثلاثة كتب أو أكثر'),
   shelf=('Stories you can personalise', 'قصص يمكنك تخصيصها'), browse=('Browse all stories', 'تصفّح جميع القصص'),
   occ=('Gift ideas', 'أفكار هدايا'), faq=('Questions about delivery to {country}', 'أسئلة عن التوصيل إلى {country}'),
   also=('We also deliver to', 'نوصل أيضًا إلى'), show=('Show prices in {cur}', 'اعرض الأسعار بعملة {cur_ar}'))
@@ -72,8 +72,8 @@ def faqs(c):
        f"About {c['eta']} working days from your order. Each book is made to order, so for birthdays and Eid we suggest ordering at least a week ahead.",
        f"نحو {c['eta']} أيام عمل من تاريخ الطلب، وكل كتاب يُصنع حسب الطلب، لذلك ننصح بالطلب قبل أعياد الميلاد والعيد بأسبوع على الأقل"),
       ("How much is delivery?", "كم تكلفة التوصيل؟",
-       "Delivery is free anywhere in the UAE." if uae else f"{c['cur']} {c['fee']}, or free when you order 2 or more books.",
-       "التوصيل مجاني في أي مكان داخل الإمارات" if uae else f"{c['fee']} {c['cur_ar']}، أو مجانًا عند طلب كتابين أو أكثر"),
+       "Delivery is free anywhere in the UAE." if uae else f"{c['cur']} {c['fee']}.",
+       "التوصيل مجاني في أي مكان داخل الإمارات" if uae else f"{c['fee']} {c['cur_ar']}"),
       ("How do I pay?", "كيف أدفع؟",
        "Pay securely by card, or split the price into 4 interest-free payments with Tabby or Tamara." if uae else
        f"Prices are shown in {c['cur']}. Card payments are processed in UAE dirhams (AED) at the equivalent amount, so your bank statement may show the charge in AED.",
@@ -142,7 +142,7 @@ for c in C:
 <meta property="og:description" content="{e(c['seo']['en'][1])}" />
 {assets}
 ''' + ''.join(f'<script type="application/ld+json">{json.dumps(o, ensure_ascii=False)}</script>\n' for o in [product, faq_ld, bc]) + '</head>'
-    fee_html = f'<span data-i18n="ctry.f_free">Free</span>' if c['fee'] == 0 else f'<bdi dir="ltr">{c["cur"]} {c["fee"]}</bdi> · <span data-i18n="ctry.f_bundle">Free on 2 or more books</span>'
+    fee_html = f'<span data-i18n="ctry.f_free">Free</span>' if c['fee'] == 0 else f'<bdi dir="ltr">{c["cur"]} {c["fee"]}</bdi>'
     facts = f'''<dl class="ctry-facts">
       <div><dt data-i18n="ctry.f_price">Price per book</dt><dd><s><bdi dir="ltr">{c['cur']} {c['was']}</bdi></s> <strong><bdi dir="ltr">{c['cur']} {c['now']}</bdi></strong></dd></div>
       <div><dt data-i18n="ctry.f_del">Delivery</dt><dd>{fee_html}</dd></div>
@@ -150,7 +150,7 @@ for c in C:
       <div><dt data-i18n="ctry.f_lang">Book language</dt><dd data-i18n="ctry.f_lang_v">Arabic, English, German, Mandarin Chinese or Russian</dd></div>
       <div><dt data-i18n="ctry.f_pack">Packaging</dt><dd data-i18n="ctry.f_pack_v">Gift-boxed, ready to give</dd></div>
     </dl>
-    <p class="ctry-note" data-i18n="ctry.bundles">2 books save 10% and 3 or more save 15%, with free delivery.</p>'''
+    <p class="ctry-note" data-i18n="ctry.bundles">2 books save 10% and 3 or more save 15%.</p>'''
     faq_html = ''.join(f'<details><summary><span data-i18n="ctry.{kk}_q{i}">{e(q[0])}</span></summary><div class="faq-a"><p data-i18n="ctry.{kk}_a{i}">{e(q[2])}</p></div></details>' for i, q in enumerate(fq))
     others = ''.join(f'<a class="pill" href="{o["file"]}" data-i18n="ctry.{o["key"].lower()}_name">{e(o["name"][0][4:] if o["name"][0].startswith("the ") else o["name"][0])}</a>' for o in C if o['key'] != key)
     occ = ''.join(f'<a class="pill" href="{f}" data-i18n="ctry.o_{f[:-5].replace("-", "_")}">{e(en)}</a>' for f, en, ar in OCC)

@@ -18,8 +18,8 @@ const REGIONS = {
 
 const BUNDLE_TIERS = [
   { minItems: 1, discountPct: 0,  freeDelivery: false },
-  { minItems: 2, discountPct: 10, freeDelivery: true },
-  { minItems: 3, discountPct: 15, freeDelivery: true },
+  { minItems: 2, discountPct: 10, freeDelivery: false },
+  { minItems: 3, discountPct: 15, freeDelivery: false },
 ];
 
 // Ziina charges in AED. Customers see their local price; we charge the AED
@@ -198,8 +198,8 @@ async function priceOrder({ regionKey, items, promoCode, email, auth }) {
 
   // Option A: the bundle discount.
   let booksTotal = fullBooks * (1 - tier.discountPct / 100);
-  // Delivery (29 Nov 2026): free for any 2+ books in the order, Customised Stories included (UAE is always free).
-  const freeDel = tier.freeDelivery || items.length >= 2;
+  // Delivery (2 Dec 2026): UAE always free; other GCC countries always pay delivery, no free delivery for 2+ books.
+  const freeDel = false;
   let deliveryFee = freeDel ? 0 : region.deliveryFee;
   let extra = extraFee;
   let bundleDiscountPct = tier.discountPct;

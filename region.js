@@ -11,7 +11,7 @@
 
 /* DELIVERY (Oct 2026 launch): UAE free; every other GCC country pays roughly
    AED 30, rounded to a clean local amount (KWD 2.5, BHD 3, OMR 3)
-   (AED 30 at the AED rates below; KSA/Qatar use the same number, 30). 2+ book bundles still ship free (cart.js). */
+   (AED 30 at the AED rates below; KSA/Qatar use the same number, 30). No free delivery outside the UAE, whatever the number of books (2 Dec 2026). */
 /* Ziina charges in AED: local price x rate (keep in sync with netlify/functions/_pricing.js). */
 window.HIKAYA_AED_RATES = { AED: 1, SAR: 0.97933, QAR: 1.00893, BHD: 9.76729, OMR: 9.55137, KWD: 11.95 };
 window.HIKAYA_REGIONS = {

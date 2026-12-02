@@ -258,11 +258,11 @@
     if (rc === 0) {
       upsellHtml = '';
     } else if (rc === 1) {
-      upsellHtml = `<div class="upsell-banner"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.4h7.6z"/></svg><span>${cart.length > rc ? t('cs.upsell_1_cs', 'Add one more story and get 10% off each of your 2 stories. The Customised Story keeps its own price.') : region.deliveryFee && cart.length < 2 ? t('cart.upsell_1', 'Add one more book and save 10% + free delivery.') : t('qa.upsell_1_free', 'Add one more book and save 10% on each.')}</span></div>`;
+      upsellHtml = `<div class="upsell-banner"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.4h7.6z"/></svg><span>${cart.length > rc ? t('cs.upsell_1_cs', 'Add one more story and get 10% off each of your 2 stories. The Customised Story keeps its own price.') : region.deliveryFee && cart.length < 2 ? t('cart.upsell_1', 'Add one more book and save 10% on each.') : t('qa.upsell_1_free', 'Add one more book and save 10% on each.')}</span></div>`;
     } else if (rc === 2) {
       upsellHtml = `<div class="upsell-banner"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.4h7.6z"/></svg><span>${t('cart.upsell_2', '10% off applied! Add one more to unlock 15% off.')}</span></div>`;
     } else {
-      upsellHtml = `<div class="upsell-banner maxed"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M4 12l5 5L20 6"/></svg><span>${t('cart.upsell_max', '15% off + free delivery applied — our best price!')}</span></div>`;
+      upsellHtml = `<div class="upsell-banner maxed"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M4 12l5 5L20 6"/></svg><span>${t('cart.upsell_max', '15% off applied — our best price!')}</span></div>`;
     }
     upsellSlot.innerHTML = upsellHtml;
 
@@ -301,7 +301,7 @@
         <div class="summary-row"><span>${t('cart.subtotal', 'Subtotal')}</span><span>${fmt(pricing.fullSubtotal != null ? pricing.fullSubtotal : pricing.perBookFull * pricing.itemCount, region)}</span></div>
         ${pricing.tier.discountPct > 0 ? `<div class="summary-row"><span>${t('checkout.bundle_discount', 'Bundle discount')}</span><span>-${pricing.tier.discountPct}%</span></div>` : ''}
         ${pricing.extraCharacterFee > 0 ? `<div class="summary-row"><span>${t('cart.extra_character_fee', 'Extra character photo')}</span><span>${fmt(pricing.extraCharacterFee, region)}</span></div>` : ''}
-        <div class="summary-row"><span>${t('checkout.delivery', 'Delivery')}</span><span>${(pricing.tier.freeDelivery || !pricing.deliveryFee) ? t('checkout.free', 'Free') : fmt(pricing.deliveryFee, region)}</span></div>
+        <div class="summary-row"><span>${t('checkout.delivery', 'Delivery')}</span><span>${(!pricing.deliveryFee) ? t('checkout.free', 'Free') : fmt(pricing.deliveryFee, region)}</span></div>
         <p class="summary-eta">${window.Hikaya ? window.Hikaya.etaText() : ''}</p>
         <div class="summary-row total"><span>${t('checkout.est_total', 'Estimated total')}</span><span>${fmt(pricing.total, region)}</span></div>
         ${window.hikayaAedHtml ? window.hikayaAedHtml(pricing.total, region) : ''}

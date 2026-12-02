@@ -303,8 +303,8 @@ function welcome({ name, lang }) {
       ${step(3, tr(lang, 'We create, print and gift-box it', 'نصنعه ونطبعه ونغلّفه'), tr(lang, 'A keepsake hardcover, delivered across the UAE and GCC.', 'كتاب بغلاف مقوّى للذكرى، يصل إلى الإمارات ودول الخليج'))}
     </table>`),
     ui.p(tr(lang,
-      'Ordering for siblings? Two books get 10% off each and free delivery, three or more get 15% off.',
-      'تطلب للإخوة؟ كتابان بخصم 10% لكل كتاب وتوصيل مجاني، و3 كتب أو أكثر بخصم 15%'), lang, true),
+      'Ordering for siblings? Two books get 10% off each, three or more get 15% off.',
+      'تطلب للإخوة؟ كتابان بخصم 10% لكل كتاب، و3 كتب أو أكثر بخصم 15%'), lang, true),
     ui.button(`${SITE_URL}stories.html`, tr(lang, 'Explore the stories &rarr;', 'تصفّح القصص &larr;'), lang),
     ui.sign(lang),
   ].join('');

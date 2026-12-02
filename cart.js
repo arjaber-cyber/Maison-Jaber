@@ -7,16 +7,16 @@
 
    BUNDLE TIERS (placeholder — adjust to whatever margin makes sense):
      1 book  -> full price, standard delivery fee
-     2 books -> 10% off each book + free delivery
-     3+ books -> 15% off each book + free delivery
+     2 books -> 10% off each book (delivery still charged outside the UAE)
+     3+ books -> 15% off each book (delivery still charged outside the UAE)
    These percentages are a starting guess, not something the business
    confirmed — treat as a placeholder to tune once real numbers exist.
 */
 
 window.HIKAYA_BUNDLE_TIERS = [
   { minItems: 1, discountPct: 0, freeDelivery: false },
-  { minItems: 2, discountPct: 10, freeDelivery: true },
-  { minItems: 3, discountPct: 15, freeDelivery: true },
+  { minItems: 2, discountPct: 10, freeDelivery: false },
+  { minItems: 3, discountPct: 15, freeDelivery: false },
 ];
 
 (function () {
@@ -107,8 +107,8 @@ window.HIKAYA_BUNDLE_TIERS = [
     const perBookFull = region.bookNow;
     const perBookDiscounted = perBookFull * (1 - tier.discountPct / 100);
     const booksTotal = perBookDiscounted * regularCount + fixedTotal;
-    // Free delivery for any 2+ books, Customised Stories included (the % discount stays on normal books only).
-    const deliveryFee = (tier.freeDelivery || items.length >= 2) ? 0 : (region.deliveryFee || 0);
+    // Delivery (2 Dec 2026): UAE always free; every other GCC country always pays its delivery fee, however many books.
+    const deliveryFee = region.deliveryFee || 0;
     // Extra-character fees (e.g. a real photo of a story's optional parent
     // character) are a separate customization charge, not part of the base
     // book price -- they're added on top, not discounted by the bundle tier.

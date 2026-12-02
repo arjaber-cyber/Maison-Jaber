@@ -26,9 +26,9 @@ function gaSummary(order) {
   const kind = type === 'test' ? 'none'
     : (type !== 'sale' || value <= 0 || order.payment_status === 'waived') ? 'complimentary'
     : 'purchase';
-  // Delivery isn't stored on the order: same rule as _pricing.js (free in the UAE and for 2+ books).
+  // Delivery isn't stored on the order: same rule as _pricing.js (free in the UAE; free for 2+ books only before 2 Dec 2026).
   // The browser's own figure from checkout (which also knows delivery-waiving codes) is preferred.
-  const shipping = kind !== 'purchase' || !region || items.length >= 2 ? 0 : Math.min(region.deliveryFee || 0, value);
+  const shipping = kind !== 'purchase' || !region || (items.length >= 2 && Date.parse(order.created_at) < Date.parse('2026-12-02T09:00:00Z')) ? 0 : Math.min(region.deliveryFee || 0, value);
   // Each book's share of the paid amount (after discounts, before delivery), so item revenue adds up to the order.
   const n = items.length || 1;
   const each = kind === 'purchase' ? Math.round(((value - shipping) / n) * 100) / 100 : 0;
