@@ -646,7 +646,7 @@
         <div id="review-summary"></div>
         <div class="field full book-lang">
           <label class="field-label" for="book-language" data-i18n="lx.book_lang">Book language</label>
-          <select id="book-language" name="book_language"><option value="en" lang="en" data-i18n="lx.lang_en">English</option><option value="ar" lang="ar" data-i18n="lx.lang_ar">Arabic</option><option value="de" lang="de" data-i18n="lx.lang_de">German · Deutsch</option><option value="zh" lang="zh" data-i18n="lx.lang_zh">Mandarin Chinese · 中文</option><option value="ru" lang="ru" data-i18n="lx.lang_ru">Russian · Русский</option></select>
+          <select id="book-language" name="book_language"><option value="en" lang="en" data-i18n="lx.lang_en">English</option><option value="ar" lang="ar" data-i18n="lx.lang_ar">Arabic</option><option value="de" lang="de" data-i18n="lx.lang_de">German · Deutsch</option><option value="fr" lang="fr" data-i18n="lx.lang_fr">French · Français</option><option value="zh" lang="zh" data-i18n="lx.lang_zh">Mandarin Chinese · 中文</option><option value="ru" lang="ru" data-i18n="lx.lang_ru">Russian · Русский</option></select>
           <p class="book-lang-note" id="book-lang-note"></p>
           <div class="book-name-line" id="book-name-line" hidden>
             <span><span data-i18n="bl.name_in_book">Name printed in the book:</span> <bdi id="book-name-shown" data-i18n-skip></bdi></span>
@@ -1082,7 +1082,7 @@
      The parent types the name once (any script). If the book is in the other language, a pop-up
      suggests the name in that language and the parent confirms or corrects it. That confirmed
      name is the one saved on the order and printed in the book. */
-  /* Nov 2026: five book languages (English, Arabic, German, Mandarin Chinese, Russian). The rules live in
+  /* Nov 2026: six book languages (English, Arabic, German, French, Mandarin Chinese, Russian). The rules live in
      /book-langs.js: the name and the message must use the book language's own letters. */
   const BL = window.HikayaBookLangs;
   const bookLangSel = document.getElementById('book-language');

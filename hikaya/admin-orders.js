@@ -335,8 +335,8 @@
     </div>`;
   }
 
-  // Nov 2026: books can be English, Arabic, German, Mandarin Chinese or Russian.
-  const BOOK_LANG_NAME = l => ({ en: 'English', ar: 'Arabic', de: 'German', zh: 'Mandarin', ru: 'Russian' }[l] || 'English');
+  // Nov 2026: books can be English, Arabic, German, French, Mandarin Chinese or Russian.
+  const BOOK_LANG_NAME = l => ({ en: 'English', ar: 'Arabic', de: 'German', fr: 'French', zh: 'Mandarin', ru: 'Russian' }[l] || 'English');
   function card(o) {
     const st = stageOf(o); const its = o._items;
     const [payL, payC] = PAY[o.payment_status] || [o.payment_status || '—', ''];

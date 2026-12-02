@@ -1767,7 +1767,7 @@
     }
 
     // Every book must have photo permission, and its name and message must be in the book's language.
-    // Same rules as the server (/book-langs.js and netlify/functions/_bookLangs.js), for all five book languages.
+    // Same rules as the server (/book-langs.js and netlify/functions/_bookLangs.js), for all six book languages.
     const BL = window.HikayaBookLangs;
     const badItem = order.items.find(i => {
       if (!i.photoConsent && !i.photoLater) return true;

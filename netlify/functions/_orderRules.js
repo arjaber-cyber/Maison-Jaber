@@ -7,7 +7,7 @@
 //    parent chose to add the photo after ordering (photoLater): permission is then asked on upload
 //  - the name printed in the book and the first-page message are in the book's language:
 //    an Arabic book is never accepted with an English name or an English message, and vice versa.
-//    Since Nov 2026 the same goes for German, Mandarin Chinese and Russian books (see _bookLangs.js).
+//    Since Nov 2026 the same goes for German, French, Mandarin Chinese and Russian books (see _bookLangs.js).
 
 const { normBookLang, bookLangName, nameInBookLang, msgInBookLang } = require('./_bookLangs');
 
