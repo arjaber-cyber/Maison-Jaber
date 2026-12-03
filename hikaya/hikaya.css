@@ -1848,3 +1848,10 @@ html.vx-social #track-new > li:nth-child(n+4) { display: none; }
 .hk-wb-tx b { font-size: 14px; color: var(--ink, #3B2A1E); }
 .hk-wb-go { flex: none; background: var(--brand-dark, #5A3A24); color: #fff; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; text-decoration: none; }
 .hk-wb-x { flex: none; background: none; border: 0; font-size: 20px; line-height: 1; color: #A8988A; cursor: pointer; padding: 2px 4px; }
+
+/* Dec 2026 (next batch): Arabic offer for Arabic-language phones (chrome.js) */
+.hk-ar-offer { background: #FFF8EC; border-bottom: 1px solid #E6CFA8; color: var(--brand-dark, #5A3A24); font-family: 'Amiri', 'Manrope', sans-serif; position: relative; z-index: 62; }
+.hk-ar-offer .wrap { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; min-height: 40px; padding-block: 6px; font-size: 14px; }
+.hk-ar-offer button { border-radius: 999px; padding: 4px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.hk-ar-offer .hk-ar-yes { background: var(--brand-dark, #5A3A24); color: #fff; border: 0; }
+.hk-ar-offer .hk-ar-no { background: none; border: 0; text-decoration: underline; color: inherit; }

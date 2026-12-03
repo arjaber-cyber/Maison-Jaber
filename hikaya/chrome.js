@@ -881,6 +881,38 @@
   }
   document.addEventListener('hikaya:langchange', renderWelcomeBack);
 
+  /* ---------------- Arabic offer (Dec 2026, next batch) ----------------
+     A phone whose main language is Arabic, opening the site in English without ever having picked a language,
+     gets one slim line at the very top, in Arabic: "Browse the site in Arabic? Yes / No thanks".
+     Yes switches the whole site (same as the ع button); either answer is remembered, so it never asks twice.
+     Google sees the same page (nothing changes for search). Never on checkout or the admin. */
+  function renderArabicOffer() {
+    try {
+      if (['checkout', 'admin', 'invoice'].indexOf(PAGE) > -1) return;
+      if (document.documentElement.lang !== 'en') return;
+      if (localStorage.getItem('hikaya_lang') || localStorage.getItem('hk_ar_offer')) return;
+      const first = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+      if (first.indexOf('ar') !== 0) return;
+      if (document.getElementById('hk-ar-offer')) return;
+      const el = document.createElement('div');
+      el.id = 'hk-ar-offer'; el.className = 'hk-ar-offer'; el.dir = 'rtl'; el.lang = 'ar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'العربية');
+      el.innerHTML = '<div class="wrap"><span>هل تفضّل تصفّح الموقع بالعربية؟</span><button type="button" class="hk-ar-yes" data-ar="yes">نعم</button><button type="button" class="hk-ar-no" data-ar="no">لا، شكرًا</button></div>';
+      document.body.insertBefore(el, document.body.firstChild);
+      if (window.hikayaTrackEvent) window.hikayaTrackEvent('ar_offer_view', {});
+      el.addEventListener('click', e => {
+        const b = e.target.closest('[data-ar]'); if (!b) return;
+        const yes = b.getAttribute('data-ar') === 'yes';
+        try { localStorage.setItem('hk_ar_offer', yes ? 'yes' : 'no'); } catch (_) {}
+        if (window.hikayaTrackEvent) window.hikayaTrackEvent(yes ? 'ar_offer_yes' : 'ar_offer_no', {});
+        el.remove();
+        if (yes) {
+          if (window.hikayaSetLang) window.hikayaSetLang('ar');
+          else { try { localStorage.setItem('hikaya_lang', 'ar'); } catch (_) {} location.reload(); }
+        } else { try { localStorage.setItem('hikaya_lang', 'en'); } catch (_) {} }
+      });
+    } catch (_) {}
+  }
+
   /* ---------------- Boot ---------------- */
   mount();
   function boot() {
@@ -888,7 +920,7 @@
     if (PROD_BASE && window.MutationObserver) new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { const r = n.matches('a[href]') ? n.parentNode : n; keepNamespace(r); keepLang(r); } }))).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('hikaya:langchange', () => keepLang());
     initRegion(); initLang(); initNav(); initSticky(); initCarousels();
-    renderLang(); renderRegion(); renderWhatsApp(); renderWelcome(); renderWelcomeBack();
+    renderLang(); renderRegion(); renderWhatsApp(); renderWelcome(); renderWelcomeBack(); renderArabicOffer();
     document.addEventListener('hikaya:langchange', renderWhatsApp);
     if (window.hikayaApplyRegion) window.hikayaApplyRegion();
     /* Arabic visitors: translations are now applied, so reveal the page (instead of waiting for the 2.5 s safety timeout). */
