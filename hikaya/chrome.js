@@ -218,9 +218,7 @@
     document.querySelectorAll('[data-hk-delivery]').forEach(el => { el.textContent = deliveryText(k); });
     document.querySelectorAll('[data-hk-eta]').forEach(el => { el.textContent = etaText(k); });
     document.querySelectorAll('[data-hk-eta-short]').forEach(el => { el.textContent = etaShort(k); });
-    document.querySelectorAll('[data-hk-arrive-by]').forEach(el => { el.textContent = arriveText(k); });
     /* Christmas / New Year card on seasonal pages: <div data-hk-season></div> (hidden outside December). */
-    renderSeason(k);
     document.querySelectorAll('[data-hk-price-now]').forEach(el => { el.innerHTML = priceHtml(el.dataset.hkFixed ? { fixed_price_aed: Number(el.dataset.hkFixed) } : null); });
     /* Ad landing-page offer facts (Nov 2026): <ul class="hk-offer" data-hk-offer="price box delivery eta privacy">.
        Region-aware (price, delivery, timing follow the chosen GCC country) and in the page language. */
@@ -816,18 +814,6 @@
       /* No first-order code next to books that never take discounts (30 Nov 2026): a story page marks its card
          data-hk-off (Completely Customised Story), and the cart card hides when every book in it is fixed-price.
          On story.html the card waits for browse.js to mark it data-hk-ready once the story is known (no flash). */
-      /* Dec 2026: in December the top bar carries the Christmas / New Year order-by date instead of the
-         first-order code (which stays on story pages and in the cart); the code comes back after the cut-off. */
-      if (kind === 'bar' && PAGE !== 'checkout') {
-        const s = seasonInfo();
-        if (s) {
-          const fill = key => esc(t('ux.' + key, '').replace('{country}', countryName(regionKey())).replace('{date}', s.date));
-          el.hidden = false;
-          el.setAttribute('aria-label', t(s.kind === 'xmas' ? 'ux.xm_t' : 'ux.ny_t', 'Christmas delivery'));
-          el.innerHTML = `<div class="wrap">${SPARK}<span class="hk-w-full">${fill(s.kind === 'xmas' ? 'xm_bar' : 'ny_bar')}</span><span class="hk-w-short">${fill(s.kind === 'xmas' ? 'xm_bar_short' : 'ny_bar_short')}</span></div>`;
-          return;
-        }
-      }
       const cartAllFixed = kind === 'cart' && (() => { try { const c = window.hikayaCart; const items = c ? c.getCart() : []; return items.length > 0 && items.every(i => Number(i && i.fixedPriceAed) > 0); } catch (_) { return false; } })();
       if (!WELCOME.on || (kind === 'bar' && (PAGE === 'checkout' || noCodePage)) || el.hasAttribute('data-hk-off') || cartAllFixed || (kind === 'card' && PAGE === 'story' && !el.hasAttribute('data-hk-ready'))) { el.hidden = true; el.innerHTML = ''; return; }
       el.hidden = false;

@@ -2023,16 +2023,13 @@
     const fmt = n => window.hikayaFormatPrice && r ? window.hikayaFormatPrice(n, r) : 'AED ' + n;
     const price = H.storyPriceValue(info);
     const fee = r && r.deliveryFee ? r.deliveryFee : 0;
-    let eta = H.arriveText ? H.arriveText() : '';
-    const season = H.seasonInfo ? H.seasonInfo() : null;
-    if (eta && season) eta += ' · ' + t(season.kind === 'xmas' ? 'ux.co_xmas' : 'ux.co_ny', 'in time for Christmas');
     const uae = H.regionKey() === 'UAE';
     const pay = ['visa', 'master', 'apple_pay', 'google_pay'].map(n => `<img src="images/pay/${n}.svg" width="38" height="24" alt="">`).join('')
       + (uae && window.hikayaTabbyOn && window.hikayaTabbyOn() ? '<img src="images/pay/tabby.svg" height="22" alt="Tabby">' : '')
       + (uae && window.hikayaTamaraOn && window.hikayaTamaraOn() ? `<img src="https://cdn.tamara.co/assets/svg/tamara-logo-badge-${(window.hikayaLang && window.hikayaLang() === 'ar') ? 'ar' : 'en'}.svg" height="22" alt="Tamara" onerror="this.onerror=null;this.src='images/pay/tamara.svg'">` : '');
     box.innerHTML = `<div class="rv-row"><span>${escHtml(t('ux.co_delivery', 'Delivery'))}</span><span>${fee ? escHtml(fmt(fee)) : escHtml(t('ux.co_free', 'Free'))}</span></div>
       <div class="rv-row rv-sum"><span>${escHtml(t('ux.co_total', 'Total'))}</span><span dir="ltr">${escHtml(fmt(Math.round((price + fee) * 100) / 100))}</span></div>
-      ${eta ? `<p class="rv-eta">${escHtml(eta)}</p>` : ''}<div class="rv-pay" aria-hidden="true">${pay}</div>`;
+      <div class="rv-pay" aria-hidden="true">${pay}</div>`;
   }
 
   function renderReviewSummary() {

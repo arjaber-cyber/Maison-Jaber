@@ -534,7 +534,6 @@
       <div class="price-row total"><span data-i18n="checkout.est_total">Estimated total</span><span class="note" id="price-total">Confirmed at checkout</span></div>
       <div id="pay-aed-slot" aria-live="polite"></div>
       <p class="summary-eta" data-hk-eta>Delivery to UAE: about 5 working days</p>
-      <p class="summary-eta co-arrive" data-hk-arrive-by style="color:#1D6E50;font-weight:600"></p>
       <ul class="summary-trust">
         <li data-i18n="lx.tr_secure">Secure payment</li>
         <li><a href="privacy.html" data-photo-privacy data-i18n="lx.tr_private">Your child's photo stays private</a></li>
@@ -1169,8 +1168,9 @@
     if (paymentArea && paymentArea.dataset.free !== undefined && paymentArea.dataset.free !== String(final.total === 0)) setTimeout(renderPaymentSection, 0);
   }
 
-  /* Dec 2026: step 1 shows the order first (book, child, total incl. delivery, arrival date, ways to pay),
-     so nobody is asked how to sign in before they know what they are paying. Same numbers as the summary. */
+  /* Dec 2026: step 1 shows the order first (book, child, total incl. delivery, ways to pay),
+     so nobody is asked how to sign in before they know what they are paying. Same numbers as the summary.
+     No delivery dates or promises here (owner's rule, 3 Dec 2026). */
   function renderPeek() {
     const el = document.getElementById('co-peek'); if (!el) return;
     const cart = window.hikayaCart ? window.hikayaCart.getCart() : [];
@@ -1183,9 +1183,6 @@
     const first = cart.slice(0, 2);
     const items = first.map(item => `<div class="pk-item"><div class="cover-mini ${esc(item.theme)}" data-item-id="${esc(item.id)}"></div><div><p class="pk-t">${esc(item.story)}</p><p class="pk-s">${item.childName ? esc(t('ux.co_for', 'For {name}').replace('{name}', item.childName)) + ' · ' : ''}${esc(t('ux.co_box', 'Gift box included'))}</p></div></div>`).join('')
       + (cart.length > 2 ? `<p class="pk-s" style="margin-top:6px">${esc(t('ux.co_more', '+ {n} more').replace('{n}', cart.length - 2))}</p>` : '');
-    let eta = H.arriveText ? H.arriveText(currentRegionKey) : '';
-    const season = H.seasonInfo ? H.seasonInfo(currentRegionKey) : null;
-    if (eta && season) eta += ' · ' + t(season.kind === 'xmas' ? 'ux.co_xmas' : 'ux.co_ny', 'in time for Christmas');
     const uae = currentRegionKey === 'UAE';
     const pay = ['visa', 'master', 'apple_pay', 'google_pay'].map(n => `<img src="images/pay/${n}.svg" width="38" height="24" alt="">`).join('')
       + (uae && window.hikayaTabbyOn && window.hikayaTabbyOn() ? '<img src="images/pay/tabby.svg" height="22" alt="Tabby">' : '')
@@ -1195,7 +1192,6 @@
         <div class="pk-row"><span>${esc(t('ux.co_delivery', 'Delivery'))}</span><span>${final.deliveryFee === 0 ? esc(t('ux.co_free', 'Free')) : esc(fmt(final.deliveryFee))}</span></div>
         <div class="pk-row total"><span>${esc(t('ux.co_total', 'Total'))}</span><span dir="ltr">${esc(fmt(final.total))}</span></div>
       </div>
-      ${eta ? `<p class="pk-eta">${esc(eta)}</p>` : ''}
       <div class="pk-pay" aria-hidden="true">${pay}</div>`;
     el.hidden = false;
     if (window.hikayaCart && window.hikayaCart.paintCovers) window.hikayaCart.paintCovers(el, '.cover-mini[data-item-id]');

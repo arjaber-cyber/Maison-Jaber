@@ -230,9 +230,6 @@
       document.getElementById('st-cta').href = styleHref();
       document.querySelectorAll('[data-st-cta]').forEach(a => { a.href = styleHref(); });
       renderStylePicker();
-      /* Dec 2026: the Christmas order-by card shows only on Christmas stories */
-      document.querySelectorAll('.buy [data-hk-season-need]').forEach(el => { el.dataset.hkSeasonOk = !s.custom_story && Array.isArray(s.occasions) && s.occasions.includes('christmas') ? '1' : ''; }); // not the Customised Story (written to order, its timing differs)
-      if (H.renderSeason) H.renderSeason();
       /* Gallery (Nov 2026): when the story has its designed product photos (admin: "Story page photos",
          e.g. the cover with a background, on a table, in the gift box) they are shown here with thumbnails,
          in the visitor's language (Arabic photos fall back to the English ones). Without them: the flat front
