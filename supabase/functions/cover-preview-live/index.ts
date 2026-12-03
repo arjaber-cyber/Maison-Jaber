@@ -3,6 +3,8 @@
 //   POST { action:"start", request_id, story_slug, lang, child_name, child_age, child_gender, photo_b64, device_id, consent:true, consent_version }
 //   POST { action:"status", id } or { action:"status", request_id }
 //   POST { action:"quota" }
+// Completely Customised Story (Dec 2026): story_slug "completely-customised-story" + look ("real" | "cartoon3d") makes a
+// character of the child (no cover, no text, no watermark) instead of a cover. Same limits, checks, consent and 48h deletion.
 // Signed-in customers send their Supabase JWT; guests send body.guest_token (no sign-in needed, Nov 2026).
 // Settings live in app_flags: cover_preview_mode (off|test|live), cover_preview_testers (comma emails),
 // cover_preview_per_day (default 5), cover_preview_daily_cap_aed (default 100).
@@ -395,6 +397,149 @@ Check image C and reply with JSON only:
 }
 
 
+// ======================= Completely Customised Story: character preview (Dec 2026) =======================
+// This story has no fixed artwork, so instead of a cover the parent gets their child as a story character:
+// real look (painterly, like the product's "Real look" cover) or 3D cartoon. No title, no text, no watermark.
+// The child keeps their own clothes from the photo (tidied); the gender, hijab and headwear rules still apply.
+const CHAR_SLUG = "completely-customised-story";
+const isChar = (v: any) => v === "char-real" || v === "char-3d";
+const lookOf = (v: any) => v === "char-3d" ? "cartoon3d" : v === "char-real" ? "real" : null;
+
+function promptCharacter(job: any) {
+  const a = job.analysis ?? {};
+  const girl = /girl|female/i.test(job.child_gender ?? "");
+  const toon = job.variant === "char-3d";
+  const style = toon
+    ? `STYLE: a high-quality 3D animated family-film character render: soft rounded stylised forms, slightly larger expressive eyes, smooth skin with a gentle glow, soft cinematic studio lighting, rich but warm colours. Stylised, yet the child must still be clearly recognisable as the child in the photo.`
+    : `STYLE: a warm, painterly-realistic storybook illustration, like the cover of a luxury children's book: true-to-life proportions and features, soft golden-hour light, gentle painted brush texture, rich warm colours. It must look hand-painted, never like an edited photo, and never like a cartoon.`;
+  const head = girl
+    ? `HEAD: if she wears a hijab in the photo, keep a simple, neat hijab in a soft colour. Remove every other kind of headwear (caps, hats, hoods, headbands, sunglasses on the head) and show her natural hair as in the photo.`
+    : `HEAD: the boy wears nothing on his head: remove any cap, hat, ghutra, agal, kufi, hood, headband or sunglasses on the head, and show his natural hair; where the photo hides it, paint short, neat hair matching his hair colour, eyebrows and skin tone.`;
+  const clothes = girl
+    ? `CLOTHES: keep her own outfit from the photo (same kind of garment, colours and patterns), neat and tidy. If the photo does not show her clothes clearly, give her a simple, pretty everyday outfit. Modest and age-appropriate.`
+    : `CLOTHES: keep his own outfit from the photo (same kind of garment, colours and patterns), neat and tidy, as long as it is a boy's outfit. If the photo shows a dress, skirt, frills or anything girly, or the clothes are not clearly visible, give him a simple boy's everyday outfit (for example a plain T-shirt or polo with trousers). Never a dress or skirt.`;
+  const look = girl
+    ? `GIRL LOOK: she must read clearly and naturally as a girl of ${job.child_age}: soft, girlish features and expression, her own hairstyle from the photo. Never boyish.`
+    : `BOY LOOK: he must read clearly and naturally as a boy of ${job.child_age}: boyish face, jaw and build, no makeup look, no hair accessories. Keep his own hairstyle from the photo. Never girly.`;
+  return `TASK: turn the child in the photo into the hero character of a personalised children's storybook. The photo is a real ${job.child_age}-year-old ${job.child_gender}; use it ONLY as the reference for who this child is.
+
+${style}
+
+COMPOSITION: one single child, nobody else. Waist-up portrait, centred, body turned slightly, face toward the viewer with a warm, happy, confident smile, as if ready to start an adventure. Background: a soft, warm cream and sand studio backdrop with a gentle golden glow and a few faint floating sparkles; nothing else in the background. No props, no frame, no border.
+
+EXACT DESCRIPTION OF THIS CHILD (from the photo; follow it precisely):
+- Skin: ${a.skin_tone_words ?? "as in the photo"} (Fitzpatrick type ${a.skin_tone_fitzpatrick ?? "?"}, ${a.undertone ?? ""} undertone). Paint exactly this skin colour on face, neck, ears and hands. Do NOT lighten, whiten, darken or change the undertone.
+- Hair: ${a.hair ?? "as in the photo"}.
+- Eyes: ${a.eyes ?? ""}; eyebrows: ${a.eyebrows ?? ""}; face shape: ${a.face_shape ?? ""}; nose: ${a.nose ?? ""}; mouth: ${a.mouth ?? ""}.
+- Freckles/marks: ${a.freckles_or_marks ?? "none"}. Glasses: ${a.glasses ?? "none"}.
+
+LIKENESS (most important): a parent must instantly recognise their child. Match face shape, eye shape and colour, eyebrows, nose, mouth, ears, skin tone, marks, hair colour, texture, length and style, and glasses if worn. The child looks ${job.child_age} years old.
+
+${look}
+
+${clothes}
+
+${head}
+
+NO TEXT: no words, letters, names, numbers, logos or watermarks anywhere in the image.
+
+OUTPUT: one square image.`;
+}
+
+async function genCharacter(job: any, photo: Uint8Array) {
+  const fd = new FormData();
+  fd.append("model", "gpt-image-2");
+  fd.append("prompt", promptCharacter(job) + (job.extra ? `\n\nEXTRA RULES:\n${job.extra}` : ""));
+  fd.append("image[]", new Blob([photo], { type: "image/jpeg" }), "child.jpg");
+  fd.append("size", "1024x1024"); fd.append("quality", "medium"); fd.append("n", "1");
+  fd.append("output_format", "jpeg"); fd.append("output_compression", "88");
+  const { j, ms } = await openai("images/edits", { method: "POST", body: fd });
+  return { bytes: b64ToBytes(j.data[0].b64_json), ms, cost: cost(j.usage) ?? 0 };
+}
+
+async function qaCharacter(job: any, photo: Uint8Array, result: Uint8Array) {
+  const boy = !/girl|female/i.test(job.child_gender ?? "");
+  const toon = job.variant === "char-3d";
+  const text = `You are a strict quality checker for a personalised children's storybook character. Image A = a photo of the customer's child (${job.child_age}-year-old ${job.child_gender}). Image B = the generated character, meant to be ${toon ? "a 3D animated cartoon character" : "a painterly-realistic storybook illustration (not a cartoon, not an edited photo)"}.
+Reply with JSON only:
+{"likeness": <1-5, would a parent instantly recognise the child in A as the character in B>,
+ "one_person": <true if B shows exactly one person>,
+ "style_ok": <true if B clearly is ${toon ? "a 3D animated cartoon character" : "a painterly-realistic illustration"}>,
+ "headwear_ok": <true if ${boy ? "the boy wears nothing on his head" : "the girl wears no headwear except possibly a hijab"}>,
+ "outfit_ok": <true if the outfit is neat and ${boy ? "is a boy's outfit (no dress, skirt, frills or girly details)" : "is appropriate and modest"}>,
+ "gender_ok": <true if the character clearly reads as a ${boy ? "boy" : "girl"}>,
+ "gender_look": <1-5, how clearly and naturally the character reads as a ${boy ? "boy" : "girl"}>,
+ "skin_tone_photo": <1-6 Fitzpatrick type of the child's face in A>,
+ "skin_tone_char": <1-6 Fitzpatrick type of the character's face in B, under neutral light>,
+ "hair_match": <true if hair colour and texture in B match A (headwear removal allowed)>,
+ "age_ok": <true if the character looks roughly the same age as the child in A>,
+ "text_or_logo": <true if any text, letters, logo or watermark appears in B>,
+ "artifacts": <true if there are visible defects: extra fingers, distorted face or hands>,
+ "issues": ["<short notes on every problem>"]}`;
+  try {
+    const r = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { Authorization: `Bearer ${OPENAI}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: QA_MODEL, text: { format: { type: "json_object" } }, input: [{ role: "user", content: [
+        { type: "input_text", text },
+        { type: "input_image", image_url: toDataUrl(photo), detail: "low" },
+        { type: "input_image", image_url: toDataUrl(result), detail: "high" },
+      ] }] }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j?.error?.message ?? `HTTP ${r.status}`);
+    const out = j.output_text ?? (j.output ?? []).flatMap((o: any) => o.content ?? []).map((c: any) => c.text ?? "").join("");
+    const q = JSON.parse(out);
+    q.tone_diff = (q.skin_tone_photo != null && q.skin_tone_char != null) ? Math.abs(q.skin_tone_photo - q.skin_tone_char) : null;
+    q.pass = !!(q.likeness >= 4 && q.one_person !== false && q.style_ok !== false && q.headwear_ok && q.outfit_ok && q.gender_ok !== false
+      && (q.gender_look == null || q.gender_look >= 4) && (q.tone_diff == null || q.tone_diff <= 1) && q.hair_match !== false && q.age_ok !== false && !q.text_or_logo && !q.artifacts);
+    const u = j.usage ?? {};
+    return { q, status: q.pass ? "pass" : "fail", cost: ((u.input_tokens ?? 0) * 2 + (u.output_tokens ?? 0) * 8) / 1e6 };
+  } catch (e: any) {
+    return { q: { error: String(e?.message ?? e).slice(0, 400) }, status: "error", cost: 0 };
+  }
+}
+const charScore = (q: any) => (q?.pass ? 100 : 0) + (q?.likeness ?? 0) + (q?.gender_look ?? 0) + (q?.style_ok ? 2 : 0) - (q?.tone_diff ?? 0);
+
+// The customer copy: a clean 768px JPEG (no watermark for characters, 3 Dec 2026).
+async function charPreview(bytes: Uint8Array) {
+  const img = await Image.decode(bytes) as Image;
+  img.resize(768, 768);
+  return await img.encodeJPEG(82);
+}
+
+async function processCharacter(row: any) {
+  const t0 = Date.now();
+  let spend = 0, qaSpend = 0;
+  const dir = row.source === "lab" ? "lab" : "site";
+  try {
+    await sb.from("cover_previews").update({ status: "running", started_at: new Date().toISOString(), attempts: 1 }).eq("id", row.id);
+    const photo = await download(row.photo_path);
+    const job: any = { ...row };
+    try { job.analysis = await analyzePhoto(row.photo_path, photo); } catch { /* paint without the description */ }
+    try { job.extra = await storyExtra(`cover_extra_${row.variant}`); } catch { /* none */ }
+    const g1 = await genCharacter(job, photo); spend += g1.cost;
+    const p1 = `${dir}/results/${row.id}.jpg`;
+    await upload(p1, g1.bytes);
+    const c1 = await qaCharacter(job, photo, g1.bytes); qaSpend += c1.cost;
+    let best = { bytes: g1.bytes, path: p1, qa: c1.q, status: c1.status };
+    let retried = false;
+    if (c1.status === "fail") {
+      retried = true;
+      const g2 = await genCharacter(job, photo); spend += g2.cost;
+      const p2 = `${dir}/results/${row.id}-2.jpg`;
+      await upload(p2, g2.bytes);
+      const c2 = await qaCharacter(job, photo, g2.bytes); qaSpend += c2.cost;
+      if (charScore(c2.q) >= charScore(c1.q)) best = { bytes: g2.bytes, path: p2, qa: c2.q, status: c2.status };
+    }
+    const prevPath = `${dir}/previews/${row.id}.jpg`;
+    await upload(prevPath, await charPreview(best.bytes));
+    await sb.from("cover_previews").update({ status: "ok", preview_path: prevPath, result_path: best.path, qa: best.qa, qa_status: best.status, ms: Date.now() - t0,
+      cost_usd: spend, qa_cost_usd: qaSpend, finished_at: new Date().toISOString(), review_notes: retried ? "retried once" : null, error: null }).eq("id", row.id);
+  } catch (e: any) {
+    const msg = String(e?.message ?? e).slice(0, 500);
+    const blocked = e?.code === "moderation_blocked" || /safety|moderation|policy/i.test(msg);
+    await sb.from("cover_previews").update({ status: blocked ? "blocked" : "error", error: msg, ms: Date.now() - t0, cost_usd: spend, qa_cost_usd: qaSpend, finished_at: new Date().toISOString() }).eq("id", row.id);
+  }
+}
+
 // ======================= live flow =======================
 async function flags() {
   const { data } = await sb.from("app_flags").select("key,value").like("key", "cover_preview_%");
@@ -576,8 +721,8 @@ async function processPreview(row: any) {
   }
 }
 
-const ROW_COLS = "id,user_id,status,preview_path,error,story_slug,lang,child_name,child_age,child_gender,created_at,request_id";
-const childOf = (row: any) => ({ story: row.story_slug, lang: row.lang, name: row.child_name, age: row.child_age, gender: row.child_gender });
+const ROW_COLS = "id,user_id,status,preview_path,error,story_slug,lang,child_name,child_age,child_gender,created_at,request_id,variant";
+const childOf = (row: any) => ({ story: row.story_slug, lang: row.lang, name: row.child_name, age: row.child_age, gender: row.child_gender, ...(isChar(row.variant) ? { look: lookOf(row.variant) } : {}) });
 const remainingOf = (f: any, u: any, deviceId: string) => Math.max(0, f.perDay - Math.max(u?.user_today ?? 0, deviceId ? (u?.device_today ?? 0) : 0));
 async function rowByRequest(userId: string, rid: string) {
   const { data } = await sb.from("cover_previews").select(ROW_COLS).eq("user_id", userId).eq("request_id", rid).maybeSingle();
@@ -645,8 +790,18 @@ Deno.serve(async (req) => {
     const tok = await labToken();
     if (!tok || body.lab_token !== tok) return json(401, { error: "unauthorised" });
     const slug = String(body.story_slug || ""); const lang = body.lang === "ar" ? "ar" : "en"; const batch = String(body.batch || "lab");
-    if (!COVERS[slug]) return json(400, { error: "story" });
+    if (!COVERS[slug] && slug !== CHAR_SLUG) return json(400, { error: "story" });
     const id = crypto.randomUUID();
+    if (body.action === "lab-char") {
+      const row = { id, source: "lab", batch, story_slug: CHAR_SLUG, lang, child_name: String(body.child_name || "Test"), child_age: Math.round(Number(body.child_age)), child_gender: body.child_gender === "girl" ? "girl" : "boy",
+        model: "gpt-image-2", quality: "medium", variant: body.look === "cartoon3d" ? "char-3d" : "char-real", photo_path: String(body.photo_path || "") };
+      if (!/^lab\/kids\/[0-9a-f-]{36}\.jpg$/.test(row.photo_path)) return json(400, { error: "photo" });
+      const { error } = await sb.from("cover_previews").insert({ ...row, status: "queued" });
+      if (error) return json(500, { error: error.message });
+      EdgeRuntime.waitUntil(processCharacter(row));
+      return json(202, { id });
+    }
+    if (!COVERS[slug] && body.action !== "lab-synth") return json(400, { error: "story" });
     if (body.action === "lab-synth") {
       // A synthetic test photo (no real person), e.g. a father for covers with an adult.
       const desc = String(body.description || "").slice(0, 400);
@@ -727,14 +882,15 @@ Deno.serve(async (req) => {
     const name = String(body.child_name || "").trim().replace(/\s+/g, " ");
     const age = Math.round(Number(body.child_age));
     const gender = body.child_gender === "girl" ? "girl" : body.child_gender === "boy" ? "boy" : "";
-    if (!COVERS[slug]) return json(400, { code: "story" });
+    const charLook = slug === CHAR_SLUG ? (body.look === "cartoon3d" ? "cartoon3d" : "real") : null;
+    if (!COVERS[slug] && !charLook) return json(400, { code: "story" });
     if (!name || name.length > 20 || !(lang === "ar" ? AR_RE : EN_RE).test(name)) return json(400, { code: "name" });
     if (!(age >= 1 && age <= 12)) return json(400, { code: "age" });
     if (!gender) return json(400, { code: "gender" });
     const b64 = String(body.photo_b64 || "").replace(/^data:image\/\w+;base64,/, "");
     if (!b64 || b64.length > 3_500_000) return json(400, { code: "photo" });
     // Optional photo of the adult on the cover (uae-national-day, my-dad-my-hero: Dad; leave-it-to-me: Mum). Same checks and privacy as the child's photo.
-    const adultB64 = COVERS[slug].adult ? String(body.adult_photo_b64 || "").replace(/^data:image\/\w+;base64,/, "") : "";
+    const adultB64 = COVERS[slug]?.adult ? String(body.adult_photo_b64 || "").replace(/^data:image\/\w+;base64,/, "") : "";
     if (adultB64.length > 3_500_000) return json(400, { code: "adult_photo" });
 
     const u = await usage(user.id, deviceId, ipHash);
@@ -752,7 +908,7 @@ Deno.serve(async (req) => {
     const [ok, people, adultOk, adultPeople] = await Promise.all([moderate(photo), countPeople(photo),
       adultPhoto ? moderate(adultPhoto) : Promise.resolve(true), adultPhoto ? countPeople(adultPhoto) : Promise.resolve(null)]);
     const base = { id, source: "site", user_id: user.id, email, device_id: deviceId || null, ip_hash: ipHash || null, request_id: rid || null,
-      story_slug: slug, lang, child_name: name, child_age: age, child_gender: gender, model: "gpt-image-2", quality: "medium", variant: "v4r",
+      story_slug: slug, lang, child_name: name, child_age: age, child_gender: gender, model: "gpt-image-2", quality: "medium", variant: charLook ? (charLook === "cartoon3d" ? "char-3d" : "char-real") : "v4r",
       consent_version: CONSENT_VERSION, consent_at: new Date().toISOString(), batch: "site-" + f.mode };
     const refuse = async (error: string, code: string) => {
       const { error: insErr } = await sb.from("cover_previews").insert({ ...base, status: "rejected", error, review_notes: people ? `people check: ${people.people} people, ${people.faces} faces` : null });
@@ -767,7 +923,7 @@ Deno.serve(async (req) => {
     await upload(photoPath, photo);
     const adultPath = adultPhoto ? `site/photos/${id}-adult.jpg` : null;
     if (adultPhoto) await upload(adultPath!, adultPhoto);
-    const adultRole = adultPhoto ? COVERS[slug].adult!.role : null;
+    const adultRole = adultPhoto ? COVERS[slug]!.adult!.role : null;
     const { error } = await sb.from("cover_previews").insert({ ...base, status: "queued", photo_path: photoPath, adult_photo_path: adultPath, adult_role: adultRole });
     if (error) {
       // Two copies of the same submission arrived together: the first one won, answer with it.
@@ -777,7 +933,8 @@ Deno.serve(async (req) => {
       }
       return json(500, { code: "error" });
     }
-    EdgeRuntime.waitUntil(processPreview({ ...base, photo_path: photoPath, adult_photo_path: adultPath, adult_role: adultRole }));
+    const queued = { ...base, photo_path: photoPath, adult_photo_path: adultPath, adult_role: adultRole };
+    EdgeRuntime.waitUntil(charLook ? processCharacter(queued) : processPreview(queued));
     return json(200, { id, remaining: Math.max(0, f.perDay - ((u?.user_today ?? 0) + 1)) });
   }
 
