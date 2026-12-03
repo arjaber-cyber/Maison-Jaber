@@ -19,6 +19,9 @@
     if (c.gender === 'boy' || c.gender === 'girl') o.gender = c.gender;
     if (c.lang === 'en' || c.lang === 'ar') o.lang = c.lang;
     if (c.story && /^[a-z0-9-]{1,80}$/.test(String(c.story))) o.story = String(c.story);
+    // Completely Customised Story (Dec 2026): the character look and the id of the character preview they chose.
+    if (c.look === 'real' || c.look === 'cartoon3d') o.look = c.look;
+    if (c.cid && /^[0-9a-f-]{36}$/.test(String(c.cid))) o.cid = String(c.cid);
     return (o.name || o.gender || o.age || o.lang) ? o : null;
   }
 

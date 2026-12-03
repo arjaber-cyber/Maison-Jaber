@@ -123,9 +123,11 @@
   const csOf = it => (Array.isArray(it.customCharacters) ? it.customCharacters : []);
   const csHas = c => Array.isArray(c.photoPaths) && c.photoPaths.length > 0;
   function customBox(it) {
-    if (!it.storyBrief && !csOf(it).length && it.storyStyle !== 'cartoon3d') return '';
+    if (!it.storyBrief && !csOf(it).length && it.storyStyle !== 'cartoon3d' && !it.characterPreviewId) return '';
     return `<div class="op-fam" style="border-color:#C8643C;"><small>Completely Customised Story · write and illustrate from this brief</small>`
       + (lookOf(it) ? `<div><b>Look:</b> ${lookOf(it) === 'cartoon3d' ? '<b style="color:#3C3489">3D cartoon</b> (all characters as 3D cartoon characters)' : 'Real look'}</div>` : '')
+      // The character the parent made with the free preview and chose for this book (Dec 2026); kept 15 days.
+      + (it.characterPreviewId ? `<div><b>Character from the free preview:</b> <button type="button" class="btn btn-secondary" style="padding:3px 10px;font-size:12px" data-char-preview="${esc(it.characterPreviewId)}">Open character</button> <span class="op-muted">(kept 15 days)</span></div>` : '')
       + (it.storyBrief ? `<div class="op-quote" style="white-space:pre-wrap;">“${esc(it.storyBrief)}”</div>` : '')
       + (csOf(it).length ? `<div><b>Characters (${csOf(it).length}):</b></div>` + csOf(it).map(c => `<div>${esc(c.name || '—')}${c.relation ? ' · ' + esc(c.relation) : ''}: ${csHas(c) ? '<b>customer photo</b> <span class="op-muted">(below)</span>' : 'AI-illustrated <span class="op-muted">(no photo)</span>'}</div>`).join('') : '<div class="op-muted">No extra characters, just the child.</div>')
       + `</div>`;
@@ -597,6 +599,17 @@
   }
 
   // "Copy tracking link": the order's private link, to send a customer on WhatsApp if they ask.
+  // Open the character the parent chose in the free preview (full quality, 10-minute link).
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('[data-char-preview]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const w = window.open('', '_blank'); const old = b.textContent; b.textContent = 'Opening…';
+    try {
+      const r = await api('admin-cover-previews', { method: 'POST', body: JSON.stringify({ action: 'character', id: b.dataset.charPreview }) });
+      if (w) w.location = r.url; else location.href = r.url;
+    } catch (err) { if (w) w.close(); alert(err.message || 'Could not open the character.'); }
+    finally { b.textContent = old; }
+  }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-copy-track]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();

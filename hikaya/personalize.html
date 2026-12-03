@@ -865,6 +865,8 @@
   // Show a story's cover photo (uploaded in the admin dashboard) instead of the gradient.
   // The photo already carries the title, so the text overlay is hidden.
   /* 3D cartoon (3 Dec 2026): the Completely Customised Story can be made as a real-look or a 3D cartoon book. */
+  // Id of the free character preview chosen on cover-preview.html (Customised Story only), from this tab's session.
+  let cpCharacterId = null;
   let customStyle = /^(cartoon|cartoon3d|3d)$/i.test(new URLSearchParams(location.search).get('style') || '') ? 'cartoon3d' : 'real';
   const storyHasCartoon = story => !!(story && story.custom_story && story.cartoon_option);
   const cartoonCoverOf = story => (window.Hikaya && window.Hikaya.cartoonCover) ? window.Hikaya.cartoonCover(story) : ((story && story.cartoon_cover_url) || 'https://maison-jaber.com/story-assets/completely-customised-story/cover-3d.jpg');
@@ -2021,6 +2023,11 @@
     const H = window.hikayaCpHandoff; if (!H || EDIT) return;
     const c = H.fromLegacyUrl() || H.read();
     if (!c || !/^(preview|legacy-url)$/.test(c.from || '')) return; // only details from a finished preview
+    // Customised Story (Dec 2026): the character they chose comes with its look.
+    if (c.story === 'completely-customised-story') {
+      if (c.cid) cpCharacterId = c.cid;
+      if (c.look === 'real' || c.look === 'cartoon3d') { customStyle = c.look; try { paintCustomStyle(); } catch (_) {} }
+    }
     const fire = (el, ev) => el && el.dispatchEvent(new Event(ev, { bubbles: true }));
     const langEl = document.getElementById('book-language');
     if (langEl && c.lang && [...langEl.options].some(o => o.value === c.lang)) { langEl.value = c.lang; fire(langEl, 'change'); }
@@ -2115,6 +2122,7 @@
       if (editSameStory()) {
         if (isCustomStory()) {
           if (c.storyStyle) { customStyle = c.storyStyle === 'cartoon3d' ? 'cartoon3d' : 'real'; paintCustomStyle(); }
+          if (c.characterPreviewId && /^[0-9a-f-]{36}$/.test(c.characterPreviewId)) cpCharacterId = c.characterPreviewId;
           const br = document.getElementById('cs-brief'); if (br && c.storyBrief) { br.value = c.storyBrief; fire(br, 'input'); }
           customChars = (Array.isArray(c.customCharacters) ? c.customCharacters : []).map(cc => ({ key: ++customKey, name: cc.name || '', relation: cc.relation || '', entry: null, kept: Array.isArray(cc.photoPaths) ? cc.photoPaths.slice() : [] }));
           if (c.customPhotoConsent) document.getElementById('cs-consent').checked = true;
@@ -2275,6 +2283,8 @@
       coverUrl: (storyInfo && (styleFor(storyInfo) === 'cartoon3d' ? cartoonCoverOf(storyInfo) : ((bookLang() === 'ar' && storyInfo.cover_image_url_ar) || storyInfo.cover_image_url_en || storyInfo.cover_image_url))) || null,
       // Completely Customised Story look (3 Dec 2026): 'real' | 'cartoon3d'; null for every other story.
       storyStyle: styleFor(storyInfo),
+      // The free character preview the parent chose for this book (Dec 2026); kept with the order for the team.
+      characterPreviewId: (storyInfo && storyInfo.custom_story && cpCharacterId) || null,
       theme: STORY_THEMES[document.getElementById('story-input').value] || 'courage',
       childName: bookName(), // the name exactly as printed, in the book language
       childNameTyped: nameInput.value.trim(),
@@ -2478,7 +2488,7 @@
 (function(){try{
   var H=window.hikayaCpHandoff, c=H&&(H.fromLegacyUrl()||H.read()); if(c&&/^(preview|legacy-url)$/.test(c.from||''))return;
   var q=new URLSearchParams(location.search);
-  var ok=["christmas-star","christmas-tree-door","door-of-a-thousand-stars","grandpas-wild-safari","house-of-missing-things","just-one-more","silver-wing-mission","storm-above-the-city","teddys-night-adventure","the-christmas-list","the-cracked-blue-vase","the-last-box","to-the-rescue","uae-national-day","leave-it-to-me","my-dad-my-hero","royal-garden-gathering","why-is-baby-looking-at-me"];
+  var ok=["completely-customised-story","christmas-star","christmas-tree-door","door-of-a-thousand-stars","grandpas-wild-safari","house-of-missing-things","just-one-more","silver-wing-mission","storm-above-the-city","teddys-night-adventure","the-christmas-list","the-cracked-blue-vase","the-last-box","to-the-rescue","uae-national-day","leave-it-to-me","my-dad-my-hero","royal-garden-gathering","why-is-baby-looking-at-me"];
   var box=document.getElementById('cp-nudge'),a=document.getElementById('cp-nudge-link'); if(!box||!a)return; box.hidden=false;
   a.addEventListener('click',function(ev){try{
     var slug=q.get('story')||''; var cat=window.STORY_CATALOG||{}; var si=document.getElementById('story-input'); var info=si&&cat[si.value]; if(info&&info.slug)slug=info.slug;

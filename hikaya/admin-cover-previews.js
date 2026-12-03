@@ -79,7 +79,7 @@
           return `<article style="border:1px solid var(--line,#e6d9c7);border-radius:12px;padding:10px;background:#fff;font-size:12.5px;line-height:1.45">
             ${r.preview_url ? `<a href="${esc(r.preview_url)}" target="_blank" rel="noopener"><img src="${esc(r.preview_url)}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;margin-bottom:8px"></a>` : `<div style="aspect-ratio:1;border-radius:8px;background:#f3ead8;display:flex;align-items:center;justify-content:center;color:#8a7766;margin-bottom:8px;text-align:center;padding:10px">${r.purged_at ? 'Deleted after 48 hours' : r.status === 'ok' ? 'Preview link not loaded' : esc(st[0])}</div>`}
             <b>${esc(r.child_name)}</b> · ${esc(r.child_gender)} · ${esc(r.child_age)} · ${r.lang === 'ar' ? 'AR' : 'EN'}<br>
-            ${esc(r.story_slug)}<br>
+            ${esc(r.story_slug)}${r.variant === 'char-3d' ? ' · <b>character, 3D cartoon</b>' : r.variant === 'char-real' ? ' · <b>character, real look</b>' : ''}${r.ordered ? ` · <b style="color:#2f6b3a">kept with order ${esc(r.order_id || '')}</b>` : ''}<br>
             <span style="color:#8a7766">${when(r.created_at)} · ${esc(r.email || 'Guest')}</span><br>
             <span class="${st[1] === 'ok' ? '' : ''}" style="font-weight:700;color:${st[1] === 'ok' ? '#2f6b3a' : st[1] === 'warn' ? '#a2612a' : '#555'}">${esc(st[0])}</span>${r.review_notes ? ` · ${esc(r.review_notes)}` : ''}${r.error ? ` · ${esc(r.error)}` : ''}${r.ms ? ` · ${Math.round(r.ms / 1000)}s` : ''} · AED ${(cost(r) * USD_AED).toFixed(2)}
           </article>`; }).join('')}</div>` : '<p class="vz-empty">No previews yet.</p>'}

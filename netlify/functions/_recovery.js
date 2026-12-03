@@ -70,6 +70,7 @@ function sanitizeItem(i) {
       .map(c => ({ role: str(c && c.role, 30), photoPaths: paths(c && c.photoPaths).slice(0, 2) })),
     supportingPhotoConsent: i.supportingPhotoConsent === true,
     storyStyle: i.storyStyle === 'cartoon3d' ? 'cartoon3d' : (i.storyStyle === 'real' ? 'real' : null),
+    characterPreviewId: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(i.characterPreviewId || '')) ? String(i.characterPreviewId) : null,
   };
 }
 function sanitizeCart(items) {

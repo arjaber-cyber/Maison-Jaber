@@ -38,7 +38,7 @@ exports.handler = async (event) => {
   try {
     if (event.httpMethod === 'GET') {
       const [rows, flags] = await Promise.all([
-        sb('cover_previews?source=eq.site&select=id,created_at,status,email,story_slug,lang,child_name,child_age,child_gender,error,ms,cost_usd,qa_cost_usd,qa_status,review_notes,preview_path,purged_at&order=created_at.desc&limit=300'),
+        sb('cover_previews?source=eq.site&select=id,created_at,status,email,story_slug,lang,child_name,child_age,child_gender,error,ms,cost_usd,qa_cost_usd,qa_status,review_notes,preview_path,purged_at,variant,ordered,order_id&order=created_at.desc&limit=300'),
         sb(`app_flags?key=in.(${Object.values(FLAG).join(',')})&select=key,value`),
       ]);
       const f = Object.fromEntries(flags.map(x => [x.key, x.value]));
@@ -64,6 +64,19 @@ exports.handler = async (event) => {
       if (!up.length) return json(400, { error: 'Nothing to change.' });
       await sb('app_flags?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(up.map(([key, value]) => ({ key, value, updated_at: new Date().toISOString() }))) });
       return json(200, { ok: true });
+    }
+    // Customised Story character chosen on an order (Dec 2026): a 10-minute link to the full-quality character.
+    if (p.action === 'character') {
+      const id = String(p.id || '');
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return json(400, { error: 'Invalid character id.' });
+      const rows = await sb(`cover_previews?id=eq.${id}&select=result_path,preview_path,purged_at`);
+      const r = rows && rows[0];
+      if (!r) return json(404, { error: 'Character not found.' });
+      if (r.purged_at || !(r.result_path || r.preview_path)) return json(410, { error: 'This character has already been deleted (characters are kept 15 days after the order).' });
+      const path = r.result_path || r.preview_path;
+      const urls = await signMany([path]);
+      if (!urls[path]) return json(500, { error: 'Could not open the character.' });
+      return json(200, { url: urls[path] });
     }
     return json(400, { error: 'Unknown action.' });
   } catch (e) {

@@ -80,6 +80,15 @@
   .cp-badge { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2; background: rgba(38,28,23,.78); color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; padding: 5px 10px; border-radius: 20px; }
   .cp-disc { font-size: 12.5px; color: var(--ink-soft); max-width: 520px; margin: 14px auto 0; line-height: 1.55; }
   .cp-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  /* Completely Customised Story (Dec 2026): pick the character's look */
+  .cp-looks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cp-look { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid var(--taupe); border-radius: 14px; background: #fff; cursor: pointer; font: inherit; color: var(--ink); text-align: center; }
+  .cp-look .cp-look-pic { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 10px; background: var(--sand); }
+  .cp-look img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.9); transform-origin: 40% 62%; }
+  .cp-look b { font-size: 14px; } .cp-look small { font-size: 12px; color: var(--ink-soft); line-height: 1.35; }
+  .cp-look[aria-pressed="true"] { border-color: var(--brand); background: var(--card); }
+  .cp-res.is-char .cp-badge { display: none; }
+  .cp-char-name { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--ink); margin: 12px 0 0; }
   @media (max-width: 560px) { .cp-row { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -119,10 +128,20 @@
       <div class="cp-stories" id="stories" role="group"></div>
     </div>
 
+    <!-- Completely Customised Story (Dec 2026): no fixed artwork, so the preview makes the child's character instead of a cover. -->
+    <div class="cp-card" id="look-card" hidden>
+      <h2 data-i18n="cp.look_t">Choose the look</h2>
+      <div class="cp-looks" id="look-seg" role="group">
+        <button type="button" class="cp-look" data-v="real" aria-pressed="true"><span class="cp-look-pic"><img src="/story-assets/completely-customised-story/cover-300.webp" alt="" width="300" height="300" loading="lazy" /></span><b data-i18n="cp.look_real">Real look</b><small data-i18n="cp.look_real_d">Painted, true to life</small></button>
+        <button type="button" class="cp-look" data-v="cartoon3d" aria-pressed="false"><span class="cp-look-pic"><img src="/story-assets/completely-customised-story/cover-3d-300.webp" alt="" width="300" height="300" loading="lazy" /></span><b data-i18n="cp.look_toon">3D cartoon</b><small data-i18n="cp.look_toon_d">Like an animated film</small></button>
+      </div>
+      <p class="cp-tips" data-i18n="cp.look_note">We create your child as the hero character, wearing the clothes in the photo.</p>
+    </div>
+
     <div class="cp-card">
       <h2 data-i18n="cp.step_child">2. Tell us about your child</h2>
       <div class="cp-field">
-        <span class="cp-lbl" data-i18n="cp.book_lang">Cover language</span>
+        <span class="cp-lbl" id="lang-lbl" data-i18n="cp.book_lang">Cover language</span>
         <div class="cp-seg" id="lang-seg">
           <button type="button" data-v="en" aria-pressed="true" data-i18n="cp.lang_en">English</button>
           <button type="button" data-v="ar" aria-pressed="false" data-i18n="cp.lang_ar">Arabic</button>
@@ -200,9 +219,10 @@
   <div id="v-result" class="cp-card cp-res" hidden>
     <h2 id="r-title"></h2>
     <div class="cp-frame" id="r-frame" role="img"><span class="cp-badge" data-i18n="cp.r_label">AI preview</span></div>
-    <p class="cp-disc" data-i18n="cp.r_disclaimer">This is an AI-generated preview for illustration only.</p>
+    <p class="cp-char-name" id="r-cname" hidden></p>
+    <p class="cp-disc" id="r-disc" data-i18n="cp.r_disclaimer">This is an AI-generated preview for illustration only.</p>
     <div class="cp-actions">
-      <a class="btn btn-primary" id="r-order" href="personalize.html"><span data-i18n="cp.r_order">Create their book</span> <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn btn-primary" id="r-order" href="personalize.html"><span id="r-order-t" data-i18n="cp.r_order">Create their book</span> <span class="arr" aria-hidden="true">→</span></a>
       <button type="button" class="btn btn-secondary" id="r-again" data-i18n="cp.r_again">Try another story</button>
     </div>
     <p class="cp-left" id="r-left"></p>
@@ -235,7 +255,9 @@
   const FN = SB_URL + '/functions/v1/cover-preview-live';
   const CONSENT_VERSION = 'cp-2026-11-07';
   // Stories the preview engine knows (each has its cover facts on the server).
-  const SUPPORTED = ['christmas-star','christmas-tree-door','door-of-a-thousand-stars','grandpas-wild-safari','house-of-missing-things','just-one-more','silver-wing-mission','storm-above-the-city','teddys-night-adventure','the-christmas-list','the-cracked-blue-vase','the-last-box','to-the-rescue','uae-national-day','leave-it-to-me','my-dad-my-hero','royal-garden-gathering','why-is-baby-looking-at-me'];
+  // Completely Customised Story (Dec 2026): makes the child's character (real look or 3D cartoon) instead of a cover.
+  const CHAR = 'completely-customised-story';
+  const SUPPORTED = [CHAR, 'christmas-star','christmas-tree-door','door-of-a-thousand-stars','grandpas-wild-safari','house-of-missing-things','just-one-more','silver-wing-mission','storm-above-the-city','teddys-night-adventure','the-christmas-list','the-cracked-blue-vase','the-last-box','to-the-rescue','uae-national-day','leave-it-to-me','my-dad-my-hero','royal-garden-gathering','why-is-baby-looking-at-me'];
   // Covers that also show a parent, who can be personalised from an optional photo (the server knows the same list).
   const ADULT = { 'uae-national-day': 'father', 'leave-it-to-me': 'mother', 'my-dad-my-hero': 'father' };
   // Text keys for the parent card: Dad's wording, or Mum's for covers that show the mother.
@@ -268,7 +290,7 @@
   let pendingSlug = params.get('s') || (carried && carried.story) || '';
   try { if (!pendingSlug) pendingSlug = localStorage.getItem('hk_cp_story') || ''; if (params.get('s')) localStorage.setItem('hk_cp_story', params.get('s')); } catch (e) {}
 
-  const state = { slug: SUPPORTED.includes(pendingSlug) ? pendingSlug : '', lang: uiLang() === 'ar' ? 'ar' : 'en', gender: '', photo: '', photoTried: false, checking: false, adult: '', adultChecking: false, busy: false, remaining: null, stories: [] };
+  const state = { look: /^(cartoon|cartoon3d|3d)$/i.test(params.get('style') || '') ? 'cartoon3d' : 'real', slug: SUPPORTED.includes(pendingSlug) ? pendingSlug : '', lang: uiLang() === 'ar' ? 'ar' : 'en', gender: '', photo: '', photoTried: false, checking: false, adult: '', adultChecking: false, busy: false, remaining: null, stories: [] };
   let session = null;
 
   // Nov 2026: on some phones the connection to the Supabase server drops mid-wait while maison-jaber.com still works,
@@ -342,7 +364,7 @@
 
   // ---------- stories ----------
   function storyTitle(s) { return state.lang === 'ar' ? (s.title_ar || s.title) : s.title; }
-  function storyCover(s) { return '/story-assets/' + s.slug + '/cover' + (state.lang === 'ar' ? '-ar' : '') + '.jpg'; }
+  function storyCover(s) { return '/story-assets/' + s.slug + '/cover' + (state.lang === 'ar' && s.slug !== CHAR ? '-ar' : '') + '.jpg'; }
   function renderStories() {
     const box = $('stories'); box.innerHTML = '';
     state.stories.forEach(s => {
@@ -354,7 +376,7 @@
       const full = storyCover(s); img.src = full.replace(/\.jpg$/, '-300.webp'); img.onerror = () => { img.onerror = () => { img.onerror = null; img.src = full; }; img.src = full.replace(/\.jpg$/, '-600.jpg'); };
       const sp = document.createElement('span'); sp.textContent = storyTitle(s);
       b.append(img, sp);
-      b.addEventListener('click', () => { state.slug = s.slug; try { localStorage.setItem('hk_cp_story', s.slug); } catch (e) {} renderStories(); syncAdult(); });
+      b.addEventListener('click', () => { state.slug = s.slug; try { localStorage.setItem('hk_cp_story', s.slug); } catch (e) {} renderStories(); syncAdult(); syncChar(); });
       box.appendChild(b);
     });
     const sel = box.querySelector('[aria-pressed="true"]');
@@ -365,7 +387,22 @@
     try { const r = await fetch('/.netlify/functions/get-stories', { headers: { Accept: 'application/json' } }); const j = await r.json(); list = (j.stories || []).filter(s => SUPPORTED.includes(s.slug) && s.active !== false); } catch (e) {}
     if (!list.length) list = SUPPORTED.map(slug => ({ slug, title: slug.replace(/-/g, ' ') }));
     if (state.slug) list.sort((a, b) => (b.slug === state.slug) - (a.slug === state.slug));
-    state.stories = list; renderStories(); syncAdult();
+    state.stories = list; renderStories(); syncAdult(); syncChar();
+  }
+
+  // ---------- character mode (Completely Customised Story) ----------
+  const isCharMode = () => state.slug === CHAR;
+  const setTxt = (el, k) => { if (!el) return; el.setAttribute('data-i18n', 'cp.' + k); el.textContent = T(k); };
+  function paintLook() { $('look-seg').querySelectorAll('.cp-look').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.look))); }
+  $('look-seg').querySelectorAll('.cp-look').forEach(b => b.addEventListener('click', () => { state.look = b.dataset.v; paintLook(); track('cover_preview_look', { look: state.look }); }));
+  function syncChar() {
+    const on = isCharMode();
+    $('look-card').hidden = !on; paintLook();
+    setTxt(document.querySelector('.cp-hero h1'), on ? 'char_title' : 'title');
+    setTxt(document.querySelector('.cp-hero p:not(.eyebrow-line)'), on ? 'char_sub' : 'sub');
+    setTxt($('lang-lbl'), on ? 'char_lang' : 'book_lang');
+    setTxt($('go'), on ? 'char_go' : 'go');
+    setTxt(document.querySelector('.cp-priv'), on ? 'char_privacy' : 'privacy_note');
   }
 
   // ---------- child ----------
@@ -527,18 +564,19 @@
     if (!state.slug || !nameOk || !state.gender || !$('cp-consent').checked) { err('missing'); return; }
     if (state.remaining !== null && state.remaining <= 0) { err('left_none'); return; }
     const name = $('cp-name').value.trim().replace(/\s+/g, ' ');
-    const child = { name, age: Number($('cp-age').value), gender: state.gender, lang: state.lang, story: state.slug };
+    const child = { name, age: Number($('cp-age').value), gender: state.gender, lang: state.lang, story: state.slug, ...(isCharMode() ? { look: state.look } : {}) };
     HK.save(child, 'preview-form');
     track('cover_preview_started', { story: state.slug, book_lang: state.lang });
     state.busy = true; updateGo();
     // Show the waiting screen straight away: uploading and checking the photo takes a few seconds.
-    show('v-wait'); resetWait(); $('w-title').textContent = T('w_title', { name }); $('w-step').textContent = T('w_1'); $('w-bar').style.width = '3%';
+    show('v-wait'); resetWait(); $('w-title').textContent = T(isCharMode() ? 'w_title_char' : 'w_title', { name }); $('w-step').textContent = T('w_1'); $('w-bar').style.width = '3%';
     // One request id per submission, saved before sending. Retries reuse it, so if the server accepted the first
     // attempt but its answer never arrived, the retry gets that same preview back and no second preview is used.
     const p = { rid: newRid(), t: Date.now(), uid: ownerId() };
     pendingSet(p);
     const req = { action: 'start', request_id: p.rid, story_slug: state.slug, lang: state.lang, child_name: name, child_age: child.age, child_gender: state.gender, photo_b64: photo, consent: true, consent_version: CONSENT_VERSION };
     if (ADULT[state.slug] && state.adult) req.adult_photo_b64 = state.adult;
+    if (isCharMode()) req.look = state.look;
     let r = null;
     for (let attempt = 0; attempt < 3 && !r; attempt++) {
       try {
@@ -584,7 +622,7 @@
     const run = ++waitRun;
     let child = knownChild || null;
     show('v-wait'); resetWait();
-    const setTitle = () => { $('w-title').textContent = child && child.name ? T('w_title', { name: child.name }) : T('w_title_x'); };
+    const setTitle = () => { const ch = !!(child && (child.look || child.story === CHAR)); $('w-title').textContent = child && child.name ? T(ch ? 'w_title_char' : 'w_title', { name: child.name }) : T(ch ? 'w_title_char_x' : 'w_title_x'); };
     setTitle();
     const steps = ['w_1', 'w_2', 'w_3', 'w_4', 'w_5'];
     const t0 = p.t; let lastOk = Date.now(), fails = 0, missing = 0, done = false, slowShown = false;
@@ -626,7 +664,7 @@
         if (r.id && !p.id) { p.id = r.id; pendingSet(p); }
         if (r.child && r.child.name) { child = r.child; if (child.story) state.slug = child.story; setTitle(); }
         if (typeof r.remaining === 'number') setLeft(r.remaining);
-        if (r.status === 'ok' && r.preview_url) { stop(); pendingClear(); showResult(r.preview_url, child || {}); track('cover_preview_ok', { story: child && child.story, resumed: !!resumed, secs: Math.round((Date.now() - t0) / 1000) }); track('cover_preview_completed', { story: child && child.story, resumed: !!resumed }); markDone(child && child.story); return; }
+        if (r.status === 'ok' && r.preview_url) { stop(); pendingClear(); showResult(r.preview_url, child || {}, p.id); track('cover_preview_ok', { story: child && child.story, resumed: !!resumed, secs: Math.round((Date.now() - t0) / 1000) }); track('cover_preview_completed', { story: child && child.story, resumed: !!resumed }); markDone(child && child.story); return; }
         if (r.status === 'failed') { finish('e_failed'); return; }
         if (r.status === 'rejected') {
           finish(r.reason === 'group' ? 'photo_many' : r.reason === 'noface' ? 'photo_noface' : 'e_rejected');
@@ -657,9 +695,17 @@
     if (child) { if (child.story) state.slug = child.story; applyChild(child); }
     updateGo();
   }
-  function showResult(url, child) {
+  function showResult(url, child, previewId) {
     child = child || {}; state.gender = child.gender || state.gender;
-    $('r-title').textContent = T(child.gender === 'girl' ? 'r_title_f' : 'r_title', { name: child.name });
+    const ch = !!child.look;
+    $('v-result').classList.toggle('is-char', ch);
+    $('r-title').textContent = T(ch ? (child.gender === 'girl' ? 'r_char_title_f' : 'r_char_title') : child.gender === 'girl' ? 'r_title_f' : 'r_title', { name: child.name });
+    $('r-cname').hidden = !ch; $('r-cname').textContent = ch ? T(child.look === 'cartoon3d' ? 'r_char_toon' : 'r_char_real') : '';
+    setTxt($('r-disc'), ch ? 'r_char_disc' : 'r_disclaimer');
+    setTxt($('r-order-t'), ch ? 'r_char_use' : 'r_order');
+    setTxt($('r-again'), ch ? 'r_char_again' : 'r_again');
+    // The character they liked travels to the order form (this tab only), so it is saved with the book.
+    if (ch && previewId) child.cid = previewId;
     const fr = $('r-frame');
     fr.style.backgroundImage = 'url("' + url + '")';
     fr.setAttribute('aria-label', T('r_label'));
@@ -667,7 +713,7 @@
     HK.save(child, 'preview');
     // The photo goes too (this tab only), when this cover was made from a photo chosen on this page.
     if (submitted.hi && HK.savePhoto && !HK.savePhoto(submitted.hi) && submitted.lo !== submitted.hi) HK.savePhoto(submitted.lo);
-    $('r-order').href = 'personalize.html' + (child.story ? '?story=' + encodeURIComponent(child.story) : '');
+    $('r-order').href = 'personalize.html' + (child.story ? '?story=' + encodeURIComponent(child.story) : '') + (ch ? '&style=' + (child.look === 'cartoon3d' ? 'cartoon3d' : 'real') : '');
     show('v-result');
   }
   $('r-again').addEventListener('click', () => { err(''); show('v-form'); updateGo(); });
@@ -681,10 +727,11 @@
   function applyChild(c) {
     if (!c) return;
     if (c.lang === 'en' || c.lang === 'ar') state.lang = c.lang;
+    if (c.look === 'real' || c.look === 'cartoon3d') state.look = c.look;
     if (c.gender === 'boy' || c.gender === 'girl') { state.gender = c.gender; $('gender-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === c.gender))); }
     const a = Number(c.age); if (a >= 1 && a <= 12) $('cp-age').value = String(Math.round(a));
     if (c.name && !$('cp-name').value) $('cp-name').value = String(c.name).slice(0, 20);
-    syncLang(); syncAdult();
+    syncLang(); syncAdult(); syncChar();
   }
   async function start() {
     /* Speed (Nov 2026): the form opens straight away. The free-preview count is checked in the background and only
