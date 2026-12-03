@@ -81,10 +81,10 @@
   .cp-disc { font-size: 12.5px; color: var(--ink-soft); max-width: 520px; margin: 14px auto 0; line-height: 1.55; }
   .cp-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
   /* Completely Customised Story (Dec 2026): pick the character's look */
-  .cp-looks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cp-looks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 560px; }
   .cp-look { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid var(--taupe); border-radius: 14px; background: #fff; cursor: pointer; font: inherit; color: var(--ink); text-align: center; }
   .cp-look .cp-look-pic { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 10px; background: var(--sand); }
-  .cp-look img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.9); transform-origin: 40% 62%; }
+  .cp-look img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cp-look b { font-size: 14px; } .cp-look small { font-size: 12px; color: var(--ink-soft); line-height: 1.35; }
   .cp-look[aria-pressed="true"] { border-color: var(--brand); background: var(--card); }
   .cp-res.is-char .cp-badge { display: none; }
@@ -132,8 +132,8 @@
     <div class="cp-card" id="look-card" hidden>
       <h2 data-i18n="cp.look_t">Choose the look</h2>
       <div class="cp-looks" id="look-seg" role="group">
-        <button type="button" class="cp-look" data-v="real" aria-pressed="true"><span class="cp-look-pic"><img src="/story-assets/completely-customised-story/cover-300.webp" alt="" width="300" height="300" loading="lazy" /></span><b data-i18n="cp.look_real">Real look</b><small data-i18n="cp.look_real_d">Painted, true to life</small></button>
-        <button type="button" class="cp-look" data-v="cartoon3d" aria-pressed="false"><span class="cp-look-pic"><img src="/story-assets/completely-customised-story/cover-3d-300.webp" alt="" width="300" height="300" loading="lazy" /></span><b data-i18n="cp.look_toon">3D cartoon</b><small data-i18n="cp.look_toon_d">Like an animated film</small></button>
+        <button type="button" class="cp-look" data-v="real" aria-pressed="true"><span class="cp-look-pic"><img src="/story-assets/completely-customised-story/look-real.webp" alt="" width="640" height="640" loading="lazy" /></span><b data-i18n="cp.look_real">Real look</b><small data-i18n="cp.look_real_d">Painted, true to life</small></button>
+        <button type="button" class="cp-look" data-v="cartoon3d" aria-pressed="false"><span class="cp-look-pic"><img src="/story-assets/completely-customised-story/look-3d.webp" alt="" width="640" height="640" loading="lazy" /></span><b data-i18n="cp.look_toon">3D cartoon</b><small data-i18n="cp.look_toon_d">Like an animated film</small></button>
       </div>
       <p class="cp-tips" data-i18n="cp.look_note">We create your child as the hero character, wearing the clothes in the photo.</p>
     </div>
