@@ -19,7 +19,7 @@ if(f){v=f[1]==="value"?"value":(social?"price_ad":"price");s={ch:social?"social"
 else if(social){v=(s&&s.ch==="social"&&s.v==="value")?s.v:(Math.random()<SPLIT?"value":"price_ad");s={ch:"social",v:v,t:(s&&s.ch==="social")?s.t:now}}
 else if(s&&s.ch==="social"){v=SPLIT>=1?"value":s.v;s.v=v}
 else{v="price";s={ch:"other",v:v,t:now}}
-localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="value")d.className+=" vx-value"}catch(e){}})();</script>
+localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="value")d.className+=" vx-value";if(s.ch==="social")d.className+=" vx-social"}catch(e){}})();</script>
 
 <link rel="canonical" href="https://maison-jaber.com/hikaya/" />
 <meta property="og:url" content="https://maison-jaber.com/hikaya/" />
@@ -86,6 +86,7 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
         <a class="btn btn-primary hx-cta-primary" href="cover-preview.html" data-cp-entry="home_hero" data-hero-cta="cover"><span data-i18n="home6.cta_cover_free">Try Your Child’s Cover FREE</span> <span class="arr" aria-hidden="true">→</span></a>
         <a class="btn btn-secondary hx-cta-secondary" href="#inside-the-box" data-hero-cta="box" data-i18n="vx.see_box">See what’s inside the box</a>
       </div>
+      <p class="hk-rating hx-rating" data-hk-rating="link" hidden></p>
       <p class="hx-bnpl vx-pay" data-hk-bnpl><span data-i18n="vx.pay_from">Pay in 4 from</span> <bdi class="hx-bnpl-amt" dir="ltr">AED 42.25</bdi> <span data-i18n="home6.bnpl_with">with</span> <span class="hx-bnpl-logos"><span class="hx-chip-tabby" data-bnpl="tabby" role="img" aria-label="Tabby"><img src="images/pay/tabby-wordmark.svg" width="209" height="57" alt="" /></span><span class="hx-or" data-i18n="home6.bnpl_or">or</span><img class="hx-logo hx-logo-tamara" data-bnpl="tamara" src="https://cdn.tamara.co/assets/svg/tamara-logo-badge-en.svg" height="22" alt="Tamara" onerror="this.onerror=null;this.src='images/pay/tamara.svg';this.classList.remove('hx-logo-tamara')" /></span></p>
       <span class="hand" data-i18n="home6.hero_hand">Little stories. Big memories.</span>
     </div>

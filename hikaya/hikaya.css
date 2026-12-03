@@ -1805,3 +1805,46 @@ html.rl-lock { overflow: hidden; }
 .st-style-opt.on { border-color: var(--brand-dark); background: var(--card); color: var(--brand-dark); box-shadow: inset 0 0 0 1px var(--brand-dark); }
 .st-style-opt:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .st-style-d { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+
+/* Dec 2026 design batch: Christmas / New Year cut-off card (story pages, personalise) */
+.hk-season { display: flex; flex-direction: column; gap: 2px; background: #FBEDE9; color: #8A2E22; border-radius: 10px; padding: 9px 12px; margin: 10px 0; font-size: 13px; line-height: 1.4; }
+.hk-season[hidden] { display: none; }
+.hk-season b { font-weight: 700; }
+
+/* Dec 2026: rating line (story pages, homepage first screen) + free cover card under the story cover */
+.hk-rating { margin: 8px 0 10px; font-size: 13px; color: var(--ink-soft, #6B5A4E); line-height: 1.45; }
+.hk-rating[hidden] { display: none; }
+.hk-rating .hk-rt-stars { color: #C98B2B; letter-spacing: 1px; }
+.hk-rating b { color: var(--ink, #3B2A1E); }
+.hk-rating a { color: inherit; text-decoration: underline; }
+.hk-rating .hk-rt-q { display: block; font-style: italic; margin-top: 2px; }
+.st-cp-top { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #FFF8EC; border: 1px solid #E6CFA8; color: var(--ink, #3B2A1E); text-decoration: none; }
+.st-cp-top[hidden] { display: none; }
+.st-cp-top .st-cp-txt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.st-cp-top .st-cp-txt b { font-size: 14px; }
+.st-cp-top .st-cp-txt small { font-size: 12.5px; color: var(--ink-soft, #6B5A4E); }
+.st-cp-top .st-cp-go { flex: none; background: var(--brand-dark, #5A3A24); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; }
+.pdp .thumbs img { background: #EADFCF; }
+
+/* Dec 2026: homepage rating in the first screen, and a shorter page for social / ad visitors (html.vx-social):
+   photo-to-book reveal, reviews (moved up by home6.js), what arrives + price, 3 stories, free cover try, final CTA.
+   Google and other visitors keep the full page. */
+.hero.hx .hx-rating { margin: 8px 0 0; text-align: center; font-size: 12.5px; }
+@media (max-width: 767px) {
+  .hero.hx { --hx-below: 347px; }
+  html[lang="ar"] .hero.hx { --hx-below: 328px; }
+  html.vx-value .hero.hx { --hx-below: 285px; }
+  html.vx-value[lang="ar"] .hero.hx { --hx-below: 266px; }
+}
+html.vx-social #hk-reels, html.vx-social #real-moments, html.vx-social #how-it-works, html.vx-social #occasions,
+html.vx-social #packaging, html.vx-social #siblings, html.vx-social .why, html.vx-social .trust-quiet { display: none !important; }
+html.vx-social #track-new > li:nth-child(n+4) { display: none; }
+
+/* Dec 2026: welcome-back card for returning parents (chrome.js) */
+.hk-wb { padding: 10px 0 0; }
+.hk-wb-in { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--taupe, #E4D8C6); border-radius: 14px; padding: 10px 12px; }
+.hk-wb-cv { width: 46px; height: 46px; border-radius: 8px; flex: none; background: var(--sand, #F3EADC) center/cover no-repeat; overflow: hidden; }
+.hk-wb-tx { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-soft, #6B5A4E); }
+.hk-wb-tx b { font-size: 14px; color: var(--ink, #3B2A1E); }
+.hk-wb-go { flex: none; background: var(--brand-dark, #5A3A24); color: #fff; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; text-decoration: none; }
+.hk-wb-x { flex: none; background: none; border: 0; font-size: 20px; line-height: 1; color: #A8988A; cursor: pointer; padding: 2px 4px; }

@@ -589,22 +589,35 @@ window.HIKAYA_ANALYTICS_CONFIG = {
 
   /* Engagement time, cookie-free (Nov 2026): seconds this page was actually visible, sent once when the
      visitor leaves or hides the page. Nothing identifying; feeds "average engagement time" per campaign. */
+  /* Dec 2026: in-app browsers (Instagram, TikTok) often kill the page before 'pagehide' fires, so 51-60% of
+     visits recorded no time at all. The page now also saves its on-screen seconds while it is open: at 15s,
+     30s, 60s and then every 60s (few calls, few Netlify credits). Each save sends only the NEW seconds since
+     the last save, so every report that sums page_time per visitor stays correct. Capped at 1800s a page. */
   (function pageTime() {
     if (untracked) return;
-    let visibleMs = 0, since = document.visibilityState === 'hidden' ? 0 : Date.now(), sent = false;
+    const CAP = 1800, MARKS = [15, 30, 60];
+    let visibleMs = 0, since = document.visibilityState === 'hidden' ? 0 : Date.now(), sentSecs = 0, timer = 0;
+    function onScreenSecs() { return Math.min(CAP, Math.floor((visibleMs + (since ? Date.now() - since : 0)) / 1000)); }
     function pause() { if (since) { visibleMs += Date.now() - since; since = 0; } }
-    function send() {
-      pause();
-      if (sent) return;
-      const secs = Math.round(visibleMs / 1000);
-      if (secs < 1) return;
-      sent = true;
-      countEvent('page_time', { value: Math.min(secs, 1800) });
+    function flush() {
+      const secs = onScreenSecs(), add = secs - sentSecs;
+      if (add < 1) return;
+      sentSecs = secs;
+      countEvent('page_time', { value: add });
+    }
+    function nextMark() { for (let i = 0; i < MARKS.length; i++) if (sentSecs < MARKS[i]) return MARKS[i]; return (Math.floor(sentSecs / 60) + 1) * 60; }
+    function schedule() {
+      clearTimeout(timer);
+      if (!since || sentSecs >= CAP) return;
+      const wait = Math.max(1, nextMark() - onScreenSecs());
+      timer = setTimeout(function () { flush(); schedule(); }, wait * 1000);
     }
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') send(); else if (!since) since = Date.now();
+      if (document.visibilityState === 'hidden') { pause(); flush(); clearTimeout(timer); }
+      else { if (!since) since = Date.now(); schedule(); }
     });
-    window.addEventListener('pagehide', send);
+    window.addEventListener('pagehide', function () { pause(); flush(); clearTimeout(timer); });
+    schedule();
   })();
 
   function cookie(name) {

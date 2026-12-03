@@ -156,7 +156,7 @@
       main.innerHTML = `<div class="st-gal"><img class="st-gal-img" src="${esc(gal[galIdx])}"${sizedAttrs(gal[galIdx])} alt="${esc(altOf(galIdx))}" width="1000" height="1000" fetchpriority="high" decoding="async" />`
         + (gal.length > 1 ? `<span class="st-gal-count" aria-hidden="true" dir="ltr">${galIdx + 1} / ${gal.length}</span>` : '') + `</div>`;
       thumbs.hidden = gal.length < 2;
-      thumbs.innerHTML = gal.length < 2 ? '' : gal.map((u, i) => `<li><button type="button" aria-pressed="${i === galIdx}" aria-label="${esc(tpl(t('lx.photo_show', 'Show photo {n}'), { n: i + 1 }))}"><img src="${esc(thumbOf(u))}" alt="" loading="lazy" decoding="async" width="200" height="200" onerror="this.onerror=null;this.src='${esc(u)}'" /></button></li>`).join('');
+      thumbs.innerHTML = gal.length < 2 ? '' : gal.map((u, i) => `<li><button type="button" aria-pressed="${i === galIdx}" aria-label="${esc(tpl(t('lx.photo_show', 'Show photo {n}'), { n: i + 1 }))}"><img src="${esc(thumbOf(u))}" alt="" decoding="async" width="200" height="200" onerror="this.onerror=null;this.src='${esc(u)}'" /></button></li>`).join('');
       thumbs.querySelectorAll('button').forEach((b, i) => {
         b.onclick = () => show(i, 'thumb');
         b.onkeydown = e => {
@@ -230,6 +230,9 @@
       document.getElementById('st-cta').href = styleHref();
       document.querySelectorAll('[data-st-cta]').forEach(a => { a.href = styleHref(); });
       renderStylePicker();
+      /* Dec 2026: the Christmas order-by card shows only on Christmas stories */
+      document.querySelectorAll('.buy [data-hk-season-need]').forEach(el => { el.dataset.hkSeasonOk = !s.custom_story && Array.isArray(s.occasions) && s.occasions.includes('christmas') ? '1' : ''; }); // not the Customised Story (written to order, its timing differs)
+      if (H.renderSeason) H.renderSeason();
       /* Gallery (Nov 2026): when the story has its designed product photos (admin: "Story page photos",
          e.g. the cover with a background, on a table, in the gift box) they are shown here with thumbnails,
          in the visitor's language (Arabic photos fall back to the English ones). Without them: the flat front

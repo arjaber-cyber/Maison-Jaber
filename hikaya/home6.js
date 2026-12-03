@@ -112,7 +112,13 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
   }
 
-  function boot() { fitHero(); render(); renderOccasions(); initReveal(); renderSiblings(); }
+  /* Dec 2026: social / ad visitors get the short page, with the reviews moved up right after the photo reveal. */
+  function socialOrder() {
+    if (!document.documentElement.classList.contains('vx-social')) return;
+    const rv = document.getElementById('hk-reviews'), box = document.getElementById('inside-the-box');
+    if (rv && box && box.parentNode) box.parentNode.insertBefore(rv, box);
+  }
+  function boot() { socialOrder(); fitHero(); render(); renderOccasions(); initReveal(); renderSiblings(); }
   document.addEventListener('hikaya:regionchange', renderSiblings);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   document.addEventListener('hikaya:langchange', () => { render(); renderOccasions(); renderSiblings(); });

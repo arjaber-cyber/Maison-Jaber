@@ -40,6 +40,28 @@
   .signin-buttons .btn-guest:hover { background: var(--ink); border-color: var(--ink); }
   .guest-box { background: #fff; border: 1px solid var(--line-soft); border-radius: var(--radius-lg); padding: 18px 22px 20px; max-width: 460px; display: flex; flex-direction: column; gap: 12px; }
   .guest-box[hidden], #guest-bar[hidden] { display: none; }
+  /* Dec 2026: order summary on step 1 + guest box open by default */
+  #account-step { display: flex; flex-direction: column; gap: 12px; max-width: 560px !important; }
+  .co-peek { background: #fff; border: 1px solid var(--line-soft); border-radius: var(--radius-lg); padding: 14px 18px; }
+  .co-peek[hidden] { display: none; }
+  .co-peek h2 { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-on-light-soft); margin: 0 0 10px; }
+  .co-peek .pk-item { display: flex; gap: 12px; align-items: center; }
+  .co-peek .pk-item + .pk-item { margin-top: 8px; }
+  .co-peek .cover-mini { width: 54px; height: 54px; border-radius: 8px; flex: none; background: var(--parchment) center/cover no-repeat; }
+  .co-peek .pk-t { font-size: 14px; font-weight: 700; margin: 0; color: var(--ink); }
+  .co-peek .pk-s { font-size: 12px; color: var(--text-on-light-soft); margin: 2px 0 0; }
+  .co-peek .pk-rows { border-top: 1px solid var(--line-soft); margin-top: 12px; padding-top: 10px; display: grid; gap: 4px; font-size: 13px; }
+  .co-peek .pk-row { display: flex; justify-content: space-between; gap: 10px; }
+  .co-peek .pk-row.total { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .co-peek .pk-eta { margin: 8px 0 0; font-size: 13px; color: #1D6E50; font-weight: 600; }
+  .co-peek .pk-pay { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .co-peek .pk-pay img { height: 22px; width: auto; }
+  .co-signin-alt { flex-direction: column; align-items: stretch !important; text-align: center; padding: 12px 18px !important; }
+  .co-signin-alt .co-or { font-size: 12.5px; color: var(--text-on-light-soft); }
+  .co-signin-alt .signin-buttons { justify-content: center; }
+  .co-upd-title { font-size: 20px !important; }
+  #account-step .guest-box { max-width: none; }
+
   .guest-back { align-self: flex-start; background: none; border: 0; padding: 4px 0; font: 600 13px 'Inter', sans-serif; color: var(--text-on-light-soft); cursor: pointer; }
   .guest-title { font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1.15; }
   .guest-sub { margin: -4px 0 0; font-size: 13px; color: var(--text-on-light-soft); line-height: 1.5; }
@@ -361,20 +383,12 @@
 </div>
 
 <div class="wrap" id="account-step" style="max-width: 1080px; margin: 0 auto; padding-top: 20px;">
-  <div class="signin-box">
-    <div>
-      <span style="font-size: 13.5px; font-weight: 700;" data-i18n="checkout.choose_title">How would you like to continue?</span>
-      <span style="display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: var(--text-on-light-soft);" data-i18n="checkout.choose_sub">Sign in to save your details for next time, or check out as a guest in seconds.</span>
-    </div>
-    <div class="signin-buttons">
-      <button class="btn-secondary" id="google-signin" style="padding: 9px 16px; font-size: 12.5px;" data-i18n="checkout.google">Continue with Google</button>
-      <button class="btn-secondary btn-guest" id="guest-continue" style="padding: 9px 16px; font-size: 12.5px;" data-i18n="checkout.guest">Continue as guest</button>
-    </div>
-  </div>
-  <div class="guest-box" id="guest-box" hidden>
-    <button type="button" class="guest-back" id="guest-back" data-i18n="checkout.guest_back">&larr; Back</button>
-    <h2 class="guest-title" data-i18n="checkout.guest">Continue as guest</h2>
-    <p class="guest-sub" data-i18n="checkout.guest_sub">Your email or mobile number, so we can send your order updates.</p>
+  <!-- Dec 2026: the order (book, total, arrival date, ways to pay) comes first, then the guest box already open,
+       then Google / Facebook. Before, step 1 asked how to sign in before showing anything. -->
+  <div class="co-peek" id="co-peek" data-clarity-mask="true" hidden></div>
+  <div class="guest-box" id="guest-box">
+    <button type="button" class="guest-back" id="guest-back" data-i18n="checkout.guest_back" hidden>&larr; Back</button>
+    <h2 class="guest-title co-upd-title" data-i18n="ux.co_upd_t">Where should we send order updates?</h2>
     <div class="guest-toggle" role="tablist">
       <button type="button" role="tab" id="gt-email" aria-selected="true" aria-controls="gf-email" data-i18n="checkout.email">Email</button>
       <button type="button" role="tab" id="gt-phone" aria-selected="false" aria-controls="gf-phone" data-i18n="checkout.mobile">Mobile number</button>
@@ -392,6 +406,13 @@
     </div>
     <p class="guest-err" id="guest-err" role="alert" hidden></p>
     <button type="button" class="btn-primary guest-go" id="guest-go" data-i18n="checkout.guest_go">Continue to delivery</button>
+  </div>
+  <div class="signin-box co-signin-alt">
+    <span class="co-or" data-i18n="ux.co_or_signin">or sign in to save your details for next time</span>
+    <div class="signin-buttons">
+      <button class="btn-secondary" id="google-signin" style="padding: 9px 16px; font-size: 12.5px;" data-i18n="checkout.google">Continue with Google</button>
+      <button class="btn-secondary btn-guest" id="guest-continue" hidden data-i18n="checkout.guest">Continue as guest</button>
+    </div>
   </div>
 </div>
 
@@ -513,6 +534,7 @@
       <div class="price-row total"><span data-i18n="checkout.est_total">Estimated total</span><span class="note" id="price-total">Confirmed at checkout</span></div>
       <div id="pay-aed-slot" aria-live="polite"></div>
       <p class="summary-eta" data-hk-eta>Delivery to UAE: about 5 working days</p>
+      <p class="summary-eta co-arrive" data-hk-arrive-by style="color:#1D6E50;font-weight:600"></p>
       <ul class="summary-trust">
         <li data-i18n="lx.tr_secure">Secure payment</li>
         <li><a href="privacy.html" data-photo-privacy data-i18n="lx.tr_private">Your child's photo stays private</a></li>
@@ -703,11 +725,13 @@
       prefillGuest(false);
       unlockCheckoutLayout();
     } else {
-      accountStep.style.display = 'block';
+      accountStep.style.display = 'flex';
       signedInBar.style.display = 'none';
       guestBar.hidden = true;
+      guestBox.hidden = false;           // Dec 2026: the guest box is open from the start
       checkoutLayout.classList.remove('unlocked');
-      checkoutLockedNote.style.display = 'block';
+      checkoutLockedNote.style.display = 'none';
+      renderPeek();
     }
   }
 
@@ -793,8 +817,7 @@
 
   function openGuestBox() {
     if (applyEmptyGuard()) return;
-    accountStep.style.display = 'block';
-    signinBox.style.display = 'none';
+    accountStep.style.display = 'flex';
     guestBox.hidden = false;
     guestBar.hidden = true;
     checkoutLayout.classList.remove('unlocked');
@@ -807,11 +830,7 @@
     accountStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => document.getElementById(guestMode === 'email' ? 'guest-email' : 'guest-phone').focus({ preventScroll: true }), 50);
   }
-  function closeGuestBox() {
-    guestBox.hidden = true;
-    signinBox.style.display = '';
-    checkoutLockedNote.style.display = 'block';
-  }
+  function closeGuestBox() { /* Dec 2026: the guest box stays open next to the sign-in buttons (no Back step) */ }
   function showGuestBar() {
     if (!guestContact) return;
     document.getElementById('guest-bar-contact').textContent = guestContact.type === 'email' ? guestContact.value : HP.compose(guestContact.iso, guestContact.local);
@@ -1145,8 +1164,41 @@
     document.getElementById('price-total').textContent = fmt(final.total);
     { const slot = document.getElementById('pay-aed-slot'); if (slot && window.hikayaAedHtml) slot.innerHTML = final.total > 0 ? window.hikayaAedHtml(final.total, region) : ''; }
     if (placeOrderBtnEl) placeOrderBtnEl.disabled = false;
+    renderPeek();
     // Keep the payment box in step when the total becomes (or stops being) free.
     if (paymentArea && paymentArea.dataset.free !== undefined && paymentArea.dataset.free !== String(final.total === 0)) setTimeout(renderPaymentSection, 0);
+  }
+
+  /* Dec 2026: step 1 shows the order first (book, child, total incl. delivery, arrival date, ways to pay),
+     so nobody is asked how to sign in before they know what they are paying. Same numbers as the summary. */
+  function renderPeek() {
+    const el = document.getElementById('co-peek'); if (!el) return;
+    const cart = window.hikayaCart ? window.hikayaCart.getCart() : [];
+    if (!cart.length) { el.hidden = true; return; }
+    const region = REGIONS[currentRegionKey];
+    const fmt = (n) => window.hikayaFormatPrice ? window.hikayaFormatPrice(n, region) : `${region.symbol} ${n}`;
+    const final = computeFinalPricing(region);
+    const H = window.Hikaya || {};
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const first = cart.slice(0, 2);
+    const items = first.map(item => `<div class="pk-item"><div class="cover-mini ${esc(item.theme)}" data-item-id="${esc(item.id)}"></div><div><p class="pk-t">${esc(item.story)}</p><p class="pk-s">${item.childName ? esc(t('ux.co_for', 'For {name}').replace('{name}', item.childName)) + ' · ' : ''}${esc(t('ux.co_box', 'Gift box included'))}</p></div></div>`).join('')
+      + (cart.length > 2 ? `<p class="pk-s" style="margin-top:6px">${esc(t('ux.co_more', '+ {n} more').replace('{n}', cart.length - 2))}</p>` : '');
+    let eta = H.arriveText ? H.arriveText(currentRegionKey) : '';
+    const season = H.seasonInfo ? H.seasonInfo(currentRegionKey) : null;
+    if (eta && season) eta += ' · ' + t(season.kind === 'xmas' ? 'ux.co_xmas' : 'ux.co_ny', 'in time for Christmas');
+    const uae = currentRegionKey === 'UAE';
+    const pay = ['visa', 'master', 'apple_pay', 'google_pay'].map(n => `<img src="images/pay/${n}.svg" width="38" height="24" alt="">`).join('')
+      + (uae && window.hikayaTabbyOn && window.hikayaTabbyOn() ? '<img src="images/pay/tabby.svg" height="22" alt="Tabby">' : '')
+      + (uae && window.hikayaTamaraOn && window.hikayaTamaraOn() ? `<img src="https://cdn.tamara.co/assets/svg/tamara-logo-badge-${(window.hikayaLang && window.hikayaLang() === 'ar') ? 'ar' : 'en'}.svg" height="22" alt="Tamara" onerror="this.onerror=null;this.src='images/pay/tamara.svg'">` : '');
+    el.innerHTML = `<h2>${esc(t('ux.co_your_order', 'Your order'))}</h2>${items}
+      <div class="pk-rows">
+        <div class="pk-row"><span>${esc(t('ux.co_delivery', 'Delivery'))}</span><span>${final.deliveryFee === 0 ? esc(t('ux.co_free', 'Free')) : esc(fmt(final.deliveryFee))}</span></div>
+        <div class="pk-row total"><span>${esc(t('ux.co_total', 'Total'))}</span><span dir="ltr">${esc(fmt(final.total))}</span></div>
+      </div>
+      ${eta ? `<p class="pk-eta">${esc(eta)}</p>` : ''}
+      <div class="pk-pay" aria-hidden="true">${pay}</div>`;
+    el.hidden = false;
+    if (window.hikayaCart && window.hikayaCart.paintCovers) window.hikayaCart.paintCovers(el, '.cover-mini[data-item-id]');
   }
 
   function updatePricing() {

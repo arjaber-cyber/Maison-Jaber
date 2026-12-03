@@ -87,6 +87,38 @@ window.HIKAYA_REVIEWS = {
   ],
 };
 
+/* Dec 2026: a one-line rating ("★★★★★ 4.9 · 10 reviews from Hikaya families") on any page that has
+   <p data-hk-rating="quote|link">, from the same list, so the number is always the real average.
+   "quote" adds one short review in the page language; "link" adds "read them" (homepage, to #hk-reviews). */
+(function () {
+  'use strict';
+  const els = document.querySelectorAll('[data-hk-rating]');
+  if (!els.length) return;
+  const cfg = window.HIKAYA_REVIEWS || {};
+  const list = (cfg.reviews || []).filter(r => r && r.text && typeof r.rating === 'number');
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tt = (k, f) => (window.hikayaT && window.hikayaT(k)) || f;
+  const isAr = s => /[\u0600-\u06FF]/.test(s);
+  const clean = s => s.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+  let pickIdx = -1;
+  function render() {
+    if (!cfg.ENABLED || !list.length) { els.forEach(el => { el.hidden = true; }); return; }
+    const ar = document.documentElement.lang === 'ar';
+    const avg = (list.reduce((a, r) => a + r.rating, 0) / list.length).toFixed(1);
+    const shorts = list.filter(r => isAr(r.text) === ar && clean(r.text).length <= 130);
+    if (pickIdx < 0 && shorts.length) pickIdx = Math.floor(Math.random() * shorts.length);
+    const q = shorts.length ? clean(shorts[pickIdx % shorts.length].text) : '';
+    els.forEach(el => {
+      const kind = el.getAttribute('data-hk-rating');
+      el.innerHTML = `<span class="hk-rt-line"><span class="hk-rt-stars" aria-hidden="true" dir="ltr">★★★★★</span> <b dir="ltr">${avg}</b> <span>${esc(tt('ux.sp_rating', '· {n} reviews from Hikaya families').replace('{n}', list.length))}</span>${kind === 'link' ? ` <a href="#hk-reviews">${esc(tt('ux.hp_read', 'read them'))}</a>` : ''}</span>`
+        + (kind === 'quote' && q ? `<span class="hk-rt-q" dir="${ar ? 'rtl' : 'ltr'}">${ar ? '«' + esc(q) + '»' : '“' + esc(q) + '”'}</span>` : '');
+      el.hidden = false;
+    });
+  }
+  render();
+  document.addEventListener('hikaya:langchange', render);
+})();
+
 (function () {
   'use strict';
   const cfg = window.HIKAYA_REVIEWS || {};

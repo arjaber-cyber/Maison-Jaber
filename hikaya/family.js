@@ -52,7 +52,7 @@
     if (!list.length) return '';
     return list.map(c => label(c.role, l) + ': ' + (hasPhoto(c)
       ? (l === 'ar' ? 'تمت إضافة الصورة' : 'photo added')
-      : (l === 'ar' ? 'شخصية مرسومة بالذكاء الاصطناعي' : 'AI-illustrated'))).join(' · ');
+      : (l === 'ar' ? 'مرسومة لك' : 'illustrated for you'))).join(' · ');
   }
 
   window.HikayaFamily = { STORIES, ROLES, rolesFor, label, adminLabel, joinWho, hasPhoto, summary, lang };

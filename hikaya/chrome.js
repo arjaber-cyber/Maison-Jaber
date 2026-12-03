@@ -150,10 +150,62 @@
   function etaDays(k) { return ETA_DAYS[k || regionKey()] || 7; }
   function etaText(k) { return t('lx.eta', 'Estimated delivery to {country}: about {n} working days').replace('{country}', countryName(k || regionKey())).replace('{n}', etaDays(k)); }
   function etaShort(k) { return t('lx.eta_short', 'About {n} working days').replace('{n}', etaDays(k)); }
+  /* Arrival dates (Dec 2026): the same working-day count as the homepage price card (UAE weekend Sat–Sun,
+     other GCC Fri–Sat), shared so checkout, the review step and the Christmas cut-off all agree. */
+  function addWorking(k, from, n) {
+    const off = (k || regionKey()) === 'UAE' ? [0, 6] : [5, 6];
+    const d = new Date(from); d.setHours(12, 0, 0, 0); let c = 0;
+    while (c < n) { d.setDate(d.getDate() + 1); if (off.indexOf(d.getDay()) === -1) c++; }
+    return d;
+  }
+  function arriveDate(k) { return addWorking(k, new Date(), etaDays(k)); }
+  function fmtDay(d) {
+    const ar = lang() === 'ar';
+    return d.toLocaleDateString(ar ? 'ar-AE-u-nu-latn' : 'en-GB', { weekday: ar ? 'long' : 'short', day: 'numeric', month: ar ? 'long' : 'short' }).replace(',', '');
+  }
+  function arriveText(k) { return t('ux.arrive_by', 'Arrives by {date}').replace('{date}', fmtDay(arriveDate(k))); }
+  /* Christmas / New Year cut-off (Dec 2026): the last day an order still arrives by 24 Dec (or by 31 Dec),
+     worked out from the same delivery days, so it moves by itself if the delivery estimate changes.
+     December only; null once the New Year cut-off has passed. */
+  function lastOrderDay(k, deadline) {
+    const today = new Date(); today.setHours(12, 0, 0, 0); let last = null;
+    for (let i = 0; i < 40; i++) {
+      const day = new Date(today); day.setDate(today.getDate() + i);
+      if (addWorking(k, day, etaDays(k)) <= deadline) last = day; else break;
+    }
+    return last;
+  }
+  function seasonInfo(k) {
+    const now = new Date(); if (now.getMonth() !== 11) return null;
+    const y = now.getFullYear(); k = k || regionKey();
+    const mk = (kind, last) => {
+      const t0 = new Date(); t0.setHours(12, 0, 0, 0);
+      return { kind, last, date: fmtDay(last), days: Math.round((last - t0) / 864e5) };
+    };
+    const lx = lastOrderDay(k, new Date(y, 11, 24, 23, 59)); if (lx) return mk('xmas', lx);
+    const ln = lastOrderDay(k, new Date(y, 11, 31, 23, 59)); if (ln) return mk('ny', ln);
+    return null;
+  }
+  function seasonLeft(s) {
+    if (!s) return '';
+    if (s.days <= 0) return t('ux.left_0', 'Last day to order: today');
+    return t(s.days === 1 ? 'ux.left_1' : 'ux.left_n', 'Order by {date} · {n} days left').replace('{date}', s.date).replace('{n}', s.days);
+  }
   function deliveryText(k) {
     const r = regionObj(k);
     if ((k || regionKey()) === 'UAE' || !r || !r.deliveryFee) return t('home6.del_uae', 'Free delivery across the UAE');
     return t('home6.del_gcc', 'Delivery to {country}: {fee}').replace('{country}', countryName(k || regionKey())).replace('{fee}', fmt(r.deliveryFee, r));
+  }
+  /* Christmas / New Year card: <div data-hk-season></div>. With data-hk-season-need it waits until the page
+     marks it data-hk-season-ok="1" (story.html: only on Christmas stories, set by browse.js). */
+  function renderSeason(k) {
+    k = k || regionKey();
+    document.querySelectorAll('[data-hk-season]').forEach(el => {
+      const s = seasonInfo(k);
+      if (!s || (el.hasAttribute('data-hk-season-need') && el.dataset.hkSeasonOk !== '1')) { el.hidden = true; el.innerHTML = ''; return; }
+      el.hidden = false; el.classList.add('hk-season');
+      el.innerHTML = `<b>${esc(t(s.kind === 'xmas' ? 'ux.xm_t' : 'ux.ny_t', 'Under the tree by Christmas'))}</b><span>${esc(seasonLeft(s))}</span>`;
+    });
   }
   function renderRegion() {
     const k = regionKey(); const r = regionObj(k);
@@ -166,6 +218,9 @@
     document.querySelectorAll('[data-hk-delivery]').forEach(el => { el.textContent = deliveryText(k); });
     document.querySelectorAll('[data-hk-eta]').forEach(el => { el.textContent = etaText(k); });
     document.querySelectorAll('[data-hk-eta-short]').forEach(el => { el.textContent = etaShort(k); });
+    document.querySelectorAll('[data-hk-arrive-by]').forEach(el => { el.textContent = arriveText(k); });
+    /* Christmas / New Year card on seasonal pages: <div data-hk-season></div> (hidden outside December). */
+    renderSeason(k);
     document.querySelectorAll('[data-hk-price-now]').forEach(el => { el.innerHTML = priceHtml(el.dataset.hkFixed ? { fixed_price_aed: Number(el.dataset.hkFixed) } : null); });
     /* Ad landing-page offer facts (Nov 2026): <ul class="hk-offer" data-hk-offer="price box delivery eta privacy">.
        Region-aware (price, delivery, timing follow the chosen GCC country) and in the page language. */
@@ -661,7 +716,7 @@
     if (lang() === 'ar' && SEO_LANG) { const p = new URLSearchParams(q); p.set('lang', 'ar'); q = '?' + p.toString(); }
     if (window.__PREVIEW_QS != null) { window.__PREVIEW_QS = q; return; } try { history.replaceState(null, '', location.pathname + q); } catch (_) {}
   }
-  window.Hikaya = { shopRank, hasCartoon, cartoonCover, setCanonical, seoLang: () => SEO_LANG, refreshWhatsApp: () => renderWhatsApp(), priceHtml, arPunct, tpl, oneLiner, personaliseHref, skeletonHtml, etaText, etaShort, etaDays, openPhotoPrivacy: () => openPrivacy(), tIn, arTitle, rangeText, title, THEMES, groupOf, groupLabel, qs: () => new URLSearchParams(qsStr()), setQS, t, lang, esc, isRTL, loadCatalog, localizeStory, cardHtml, coverHtml, ageText, themeLabel, familyCopy, titleHtml, titlePlain, premise, localized, storyHref, inBand, initCarousels, deliveryText, priceNow, priceWas, storyPriceValue, regionKey, ARR, OCCASIONS, occasion, occasionLabel, inOccasion, occasionRank, occIcon };
+  window.Hikaya = { shopRank, hasCartoon, cartoonCover, setCanonical, seoLang: () => SEO_LANG, refreshWhatsApp: () => renderWhatsApp(), priceHtml, arPunct, tpl, oneLiner, personaliseHref, skeletonHtml, etaText, etaShort, etaDays, renderSeason, arriveDate, arriveText, fmtDay, seasonInfo, seasonLeft, openPhotoPrivacy: () => openPrivacy(), tIn, arTitle, rangeText, title, THEMES, groupOf, groupLabel, qs: () => new URLSearchParams(qsStr()), setQS, t, lang, esc, isRTL, loadCatalog, localizeStory, cardHtml, coverHtml, ageText, themeLabel, familyCopy, titleHtml, titlePlain, premise, localized, storyHref, inBand, initCarousels, deliveryText, priceNow, priceWas, storyPriceValue, regionKey, ARR, OCCASIONS, occasion, occasionLabel, inOccasion, occasionRank, occIcon };
 
   /* ---------------- Production namespace (QA 19 Oct 2026) ----------------
      The /hikaya/ shop is served from the /test5/ files. Relative links already stay inside
@@ -761,6 +816,18 @@
       /* No first-order code next to books that never take discounts (30 Nov 2026): a story page marks its card
          data-hk-off (Completely Customised Story), and the cart card hides when every book in it is fixed-price.
          On story.html the card waits for browse.js to mark it data-hk-ready once the story is known (no flash). */
+      /* Dec 2026: in December the top bar carries the Christmas / New Year order-by date instead of the
+         first-order code (which stays on story pages and in the cart); the code comes back after the cut-off. */
+      if (kind === 'bar' && PAGE !== 'checkout') {
+        const s = seasonInfo();
+        if (s) {
+          const fill = key => esc(t('ux.' + key, '').replace('{country}', countryName(regionKey())).replace('{date}', s.date));
+          el.hidden = false;
+          el.setAttribute('aria-label', t(s.kind === 'xmas' ? 'ux.xm_t' : 'ux.ny_t', 'Christmas delivery'));
+          el.innerHTML = `<div class="wrap">${SPARK}<span class="hk-w-full">${fill(s.kind === 'xmas' ? 'xm_bar' : 'ny_bar')}</span><span class="hk-w-short">${fill(s.kind === 'xmas' ? 'xm_bar_short' : 'ny_bar_short')}</span></div>`;
+          return;
+        }
+      }
       const cartAllFixed = kind === 'cart' && (() => { try { const c = window.hikayaCart; const items = c ? c.getCart() : []; return items.length > 0 && items.every(i => Number(i && i.fixedPriceAed) > 0); } catch (_) { return false; } })();
       if (!WELCOME.on || (kind === 'bar' && (PAGE === 'checkout' || noCodePage)) || el.hasAttribute('data-hk-off') || cartAllFixed || (kind === 'card' && PAGE === 'story' && !el.hasAttribute('data-hk-ready'))) { el.hidden = true; el.innerHTML = ''; return; }
       el.hidden = false;
@@ -789,6 +856,45 @@
   document.addEventListener('hikaya:regionchange', renderWelcome);
   document.addEventListener('hikaya:langchange', renderWelcome);
 
+  /* ---------------- Welcome back (Dec 2026) ----------------
+     A parent who started a book earlier (it is still in the cart on this phone) and comes back in a NEW visit
+     sees one small card under the header: "Welcome back, Adam's book is waiting", one tap to checkout.
+     Reads only what is already saved on the device (the cart); nothing new is stored except "closed".
+     Never on the order pages themselves. The x hides it for good for that cart. */
+  const WB_SKIP = ['checkout', 'cart', 'personalize', 'book-added', 'login', 'account', 'track-order', 'invoice', 'admin', 'ripe', 'feedback', 'add-photo', 'data-deletion'];
+  let wbNewVisit = false;
+  try { wbNewVisit = !sessionStorage.getItem('hk_visit_on'); sessionStorage.setItem('hk_visit_on', '1'); } catch (_) {}
+  function renderWelcomeBack() {
+    let el = document.getElementById('hk-wb');
+    try {
+      if (!wbNewVisit && !el) return;
+      if (WB_SKIP.indexOf(PAGE) > -1) return;
+      const cart = window.hikayaCart ? window.hikayaCart.getCart() : [];
+      if (!cart.length) { if (el) el.remove(); return; }
+      const sig = cart.map(i => i && i.id).join(',');
+      if (localStorage.getItem('hk_wb_off') === sig) return;
+      const last = cart[cart.length - 1] || {};
+      const name = String(last.childName || '').trim();
+      if (!el) {
+        el = document.createElement('div'); el.id = 'hk-wb'; el.className = 'hk-wb'; el.setAttribute('role', 'region');
+        const main = document.getElementById('main'); if (!main) return;
+        main.insertBefore(el, main.firstChild);
+        el.addEventListener('click', e => {
+          if (e.target.closest('[data-wb-close]')) { try { localStorage.setItem('hk_wb_off', sig); } catch (_) {} el.remove(); return; }
+          if (e.target.closest('[data-wb-go]') && window.hikayaTrackEvent) window.hikayaTrackEvent('welcome_back_click', {});
+        });
+        if (window.hikayaTrackEvent) window.hikayaTrackEvent('welcome_back_view', {});
+      }
+      const title = name ? t('ux.wb_t', 'Welcome back, {name}’s book is waiting').replace('{name}', name) : t('ux.wb_t0', 'Welcome back, your book is waiting');
+      const more = cart.length > 1 ? ' ' + t('ux.co_more', '+ {n} more').replace('{n}', cart.length - 1) : '';
+      el.setAttribute('aria-label', title);
+      el.innerHTML = `<div class="wrap"><div class="hk-wb-in"><span class="hk-wb-cv" data-wb-cv></span><div class="hk-wb-tx"><b>${esc(title)}</b><span>${esc(t('ux.wb_d', '{story} · all details saved').replace('{story}', (last.story || '') + more))}</span></div><a class="hk-wb-go" href="checkout.html" data-wb-go>${esc(t('ux.wb_btn', 'Continue'))}</a><button type="button" class="hk-wb-x" data-wb-close aria-label="${esc(t('ux.wb_close', 'Dismiss'))}">×</button></div></div>`;
+      const cv = el.querySelector('[data-wb-cv]');
+      if (cv && window.hikayaCart && window.hikayaCart.coverFor) window.hikayaCart.coverFor(last).then(u => { if (u && window.hikayaCart.paintCover) window.hikayaCart.paintCover(cv, u); }).catch(() => {});
+    } catch (_) {}
+  }
+  document.addEventListener('hikaya:langchange', renderWelcomeBack);
+
   /* ---------------- Boot ---------------- */
   mount();
   function boot() {
@@ -796,7 +902,7 @@
     if (PROD_BASE && window.MutationObserver) new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { const r = n.matches('a[href]') ? n.parentNode : n; keepNamespace(r); keepLang(r); } }))).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('hikaya:langchange', () => keepLang());
     initRegion(); initLang(); initNav(); initSticky(); initCarousels();
-    renderLang(); renderRegion(); renderWhatsApp(); renderWelcome();
+    renderLang(); renderRegion(); renderWhatsApp(); renderWelcome(); renderWelcomeBack();
     document.addEventListener('hikaya:langchange', renderWhatsApp);
     if (window.hikayaApplyRegion) window.hikayaApplyRegion();
     /* Arabic visitors: translations are now applied, so reveal the page (instead of waiting for the 2.5 s safety timeout). */

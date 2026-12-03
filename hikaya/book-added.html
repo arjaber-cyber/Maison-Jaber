@@ -3,7 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <script>/* set language before first paint: no English flash for Arabic visitors */(function(){try{var q=/[?&]lang=(ar|en)(?:&|#|$)/.exec(location.search);if(q)localStorage.setItem("hikaya_lang",q[1]);if(localStorage.getItem("hikaya_lang")==="ar"){var d=document.documentElement;d.lang="ar";d.dir="rtl";d.className+=" i18n-wait";setTimeout(function(){d.classList.remove("i18n-wait")},2500)}}catch(e){}})();</script>
-<style>html.i18n-wait body{visibility:hidden}</style>
+<style>html.i18n-wait body{visibility:hidden}
+  /* Dec 2026: price on the added book + sibling card */
+  .item-chip .item-price { font-weight: 700; font-size: 14px; margin-top: 2px; }
+  .sib-card { margin-top: 14px; border: 1px solid #E6CFA8; background: #FFF8EC; border-radius: 12px; padding: 12px 14px; text-align: start; }
+  .sib-card[hidden] { display: none; }
+  .sib-card b { display: block; font-size: 14px; }
+  .sib-card p { margin: 3px 0 10px; font-size: 13px; color: var(--text-on-light-soft, #6B5A4E); }
+  .sib-card .btn-secondary { width: 100%; }
+  #add-another-btn[hidden] { display: none; }
+</style>
 <meta name="description" content="Your personalised Hikaya storybook is saved in your cart. Add another child's story or continue to checkout." />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Added to Your Cart — Hikaya by Maison Jaber</title>
@@ -146,6 +155,7 @@
       <div>
         <div class="name" id="item-name">—</div>
         <div class="meta" id="item-meta"></div>
+        <div class="item-price" id="item-price"></div>
         <div class="cart-count" id="cart-count-note"></div>
       </div>
       <span class="edit-hint" id="item-edit-hint" aria-hidden="true">Edit &rsaquo;</span>
@@ -154,6 +164,12 @@
     <div class="added-actions">
       <button type="button" class="btn-secondary" id="add-another-btn" data-i18n="personalize.add_another_btn">+ Add Another Book</button>
       <a class="btn-primary" href="checkout.html" id="checkout-link">Continue to Checkout &rarr;</a>
+    </div>
+    <!-- Dec 2026: the sibling discount spelled out where it matters (hidden for fixed-price books like the Customised Story) -->
+    <div class="sib-card" id="sib-card" hidden>
+      <b id="sib-t">Another little one at home?</b>
+      <p id="sib-d"></p>
+      <button type="button" class="btn-secondary" id="sib-btn">+ Add a book for a sibling</button>
     </div>
     <div class="added-links">
       <a href="cart.html" id="view-cart-link">View cart</a>
@@ -216,6 +232,31 @@
     document.getElementById('add-another-btn').addEventListener('click', () => {
       window.location.href = 'personalize.html?new=1';
     });
+
+    /* Dec 2026: price on the book + the sibling card (2 books 10% off, 3+ 15% off; fixed-price books never count) */
+    const renderSib = () => {
+      const rk = window.hikayaRegionKey ? window.hikayaRegionKey() : 'UAE';
+      const r = (window.HIKAYA_REGIONS || {})[rk];
+      const fmt = n => (window.hikayaFormatPrice && r) ? window.hikayaFormatPrice(n, r) : 'AED ' + n;
+      const fixed = Number(last.fixedPriceAed) > 0;
+      const H = window.Hikaya;
+      document.getElementById('item-price').textContent = H && H.priceNow ? H.priceNow(fixed ? { fixed_price_aed: Number(last.fixedPriceAed) } : null) : '';
+      const eligible = cart.filter(i => !(Number(i && i.fixedPriceAed) > 0)).length;
+      const card = document.getElementById('sib-card'), plain = document.getElementById('add-another-btn');
+      const show = !fixed && r && r.bookNow > 0 && (eligible === 1 || eligible === 2);
+      card.hidden = !show; plain.hidden = !!show;
+      if (!show) return;
+      document.getElementById('sib-t').textContent = tt('ux.sib_t', 'Another little one at home?');
+      document.getElementById('sib-d').textContent = eligible === 1
+        ? tt('ux.sib_d2', 'Add a second book and both get 10% off. You save {save}. Three or more: 15% off.').replace('{save}', fmt(Math.round(r.bookNow * 2 * 0.10 * 100) / 100))
+        : tt('ux.sib_d3', 'Add a third book and all three get 15% off.');
+      document.getElementById('sib-btn').textContent = tt('ux.sib_btn', '+ Add a book for a sibling');
+    };
+    document.getElementById('sib-btn').addEventListener('click', () => { if (window.hikayaTrackEvent) window.hikayaTrackEvent('sibling_card_click', {}); window.location.href = 'personalize.html?new=1'; });
+    renderSib();
+    window.addEventListener('load', renderSib);
+    document.addEventListener('hikaya:langchange', renderSib);
+    document.addEventListener('hikaya:regionchange', renderSib);
 
     // Cross-sell: stories from the live catalogue that aren't already in the cart (with their real covers).
     Promise.all([window.hikayaCart.loadStories(), Promise.all(cart.map(i => window.hikayaCart.storyFor(i)))]).then(([all, cartStories]) => {

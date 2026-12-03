@@ -211,6 +211,32 @@
     display: inline-block; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 3px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  /* Dec 2026 review step */
+  .rv-book { display: flex; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--line-soft, #E4D8C6); border-radius: 14px; padding: 12px; margin: 0 0 12px; }
+  .rv-cover { width: 92px; height: 92px; border-radius: 10px; flex: none; background: var(--bg-soft, #F3EADC) center/cover no-repeat; }
+  .rv-info { min-width: 0; }
+  .rv-t { font-weight: 700; font-size: 16px; margin: 0 0 3px; color: var(--ink); }
+  .rv-s { font-size: 13px; color: var(--ink-soft, #6B5A4E); margin: 0 0 2px; }
+  .rv-edit { margin-top: 4px; margin-inline-end: 10px; }
+  .rv-total { background: #F6EFE4; border-radius: 12px; padding: 12px 14px; margin: 14px 0 10px; font-size: 13.5px; }
+  .rv-total:empty { display: none; }
+  .rv-row { display: flex; justify-content: space-between; gap: 10px; }
+  .rv-row.rv-sum { font-weight: 700; font-size: 16px; margin-top: 4px; color: var(--ink); }
+  .rv-eta { color: #1D6E50; font-weight: 600; margin: 6px 0 0; }
+  .rv-pay { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .rv-pay img { height: 22px; width: auto; }
+  /* Dec 2026: photo step, upload first */
+  #wizard-step-photo #photo-upload { padding: 22px 16px; }
+  #wizard-step-photo #photo-upload .hint-main { font-size: 16px; font-weight: 700; }
+  .ph-priv { display: block; font-size: 13px; line-height: 1.5; color: #1D6E50; font-weight: 600; margin: 12px 0 4px; }
+  .ph-priv svg { display: inline-block; vertical-align: -2px; margin-inline-end: 4px; }
+  .ph-priv-more { margin-inline-start: 4px; }
+  .ph-priv-more { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; cursor: pointer; }
+  #wizard-step-photo .ph-safe { margin: 8px 0 12px; }
+  #wizard-step-photo .ph-later-link, #wizard-step-photo .ph-save-open { display: block; width: 100%; text-align: center; border: 1px solid var(--line-soft, #E4D8C6); background: #fff; border-radius: 999px; padding: 10px 14px; margin: 8px 0 0; font-size: 13px; font-weight: 600; text-decoration: none; }
+  #wizard-step-photo .photo-guidance { margin-top: 12px; }
+  #wizard-step-photo .photo-helper { font-weight: 600; margin: 8px 0 4px; }
+  .cp-nudge-mini { margin-top: 10px; }
   .ph-safe { background:#F6EFE4; border:1px solid #EADCC8; border-radius:14px; padding:14px 16px; margin:0 0 14px; font-size:13.5px; color:var(--ink); }
   .ph-safe-h { display:flex; align-items:center; gap:8px; margin:0 0 6px; font-size:14.5px; }
   .ph-safe-h svg { width:22px; height:22px; stroke:#3d5a26; flex:0 0 22px; }
@@ -503,37 +529,15 @@
 
       <!-- Step: Photo -->
       <div class="wizard-step" data-step="photo" id="wizard-step-photo">
-        <label class="field-label" style="display:block; margin-bottom:8px;"><span data-i18n="personalize.photos_label">Photo(s) of your child</span><span class="req-mark">*</span></label>
-        <div class="ph-safe" id="ph-safe">
-          <div class="ph-safe-h"><svg viewBox="0 0 24 24" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg><b data-i18n="ph.card_t">Your child's photo is safe with us</b></div>
-          <ul>
-            <li data-i18n="ph.c1">Used only to illustrate their book, never for ads or anything else</li>
-            <li data-i18n="ph.c2">Stored privately, never made public or sold</li>
-            <li data-i18n="ph.c3">Deleted automatically within 15 days</li>
-          </ul>
-          <a href="privacy.html" target="_blank" rel="noopener" data-i18n="ph.c_more">Read our privacy policy</a>
-        </div>
-        <p class="photo-helper" data-i18n="personalize.photo_helper">For the best result, use one clear, front-facing photo in good light.</p>
-        <details class="photo-guidance">
-          <summary data-i18n="personalize.photo_more_tips">More photo tips</summary>
-          <ul>
-            <li data-i18n="personalize.photo_g1">Shows their face clearly, looking toward the camera</li>
-            <li data-i18n="personalize.photo_g2">Is well-lit, without harsh shadows</li>
-            <li data-i18n="personalize.photo_g3">Isn't blurry or too far away</li>
-            <li data-i18n="personalize.photo_g4">Has nothing covering their face (no sunglasses, masks, or hands)</li>
-            <li data-i18n="personalize.photo_g5">Isn't a group photo &mdash; just your child</li>
-          </ul>
-        </details>
+        <!-- Dec 2026: upload first, privacy in one line (full card under "Details"), both ways out right under it,
+             tips and the free cover try folded below. Same ids as before. -->
+        <label class="field-label sr-only"><span data-i18n="personalize.photos_label">Photo(s) of your child</span><span class="req-mark">*</span></label>
         <div id="ph-now">
-        <div class="cp-nudge" id="cp-nudge" hidden>
-          <div><b data-i18n="cp.pz_t">Want to see them on the cover first?</b><span data-i18n="cp.pz_d">Try our free AI cover preview in about a minute.</span></div>
-          <a href="cover-preview.html" id="cp-nudge-link" target="_blank" rel="noopener"><span data-i18n="cp.pz_btn">Try it free</span> ✨</a>
-        </div>
         <div class="photo-upload" id="photo-upload">
           <input type="file" id="child-photos" accept="image/*" multiple aria-label="Add a photo of your child" data-i18n-aria="a11y.child_photo" />
           <svg class="up-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.5-2h4l1.5 2"/></svg>
-          <div class="hint-main" data-i18n="lx.photo_tap">Tap to add a photo</div>
-          <div class="hint-sub" data-i18n="lx.photo_more">One clear photo is enough. You can add a second for a better likeness.</div>
+          <div class="hint-main" data-i18n="ux.ph_choose">Choose a photo</div>
+          <div class="hint-sub" data-i18n="ux.ph_from">From your gallery or camera</div>
         </div>
         <div class="photo-thumbs" id="photo-thumbs"></div>
         <div class="photo-retry-note" id="photo-retry-note" style="display:none;"></div>
@@ -542,6 +546,16 @@
           <span data-i18n="bl.photo_consent">I authorise Hikaya by Maison Jaber to use the photo(s) I upload only to create my child's personalised book. They will not be used for any other purpose, and they are automatically deleted from our records within 15 days.</span>
         </label>
         <button type="button" class="ph-later-link" id="ph-later-btn" data-i18n="ph.later_link">No good photo right now? Add it after ordering</button>
+        </div>
+        <p class="ph-priv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> <span data-i18n="ux.ph_private">Used only for this book, never shared, deleted in 15 days.</span> <button type="button" class="ph-priv-more" id="ph-priv-more" aria-expanded="false" aria-controls="ph-safe" data-i18n="ux.ph_details">Details</button></p>
+        <div class="ph-safe" id="ph-safe" hidden>
+          <div class="ph-safe-h"><svg viewBox="0 0 24 24" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg><b data-i18n="ph.card_t">Your child's photo is safe with us</b></div>
+          <ul>
+            <li data-i18n="ph.c1">Used only to illustrate their book, never for ads or anything else</li>
+            <li data-i18n="ph.c2">Stored privately, never made public or sold</li>
+            <li data-i18n="ph.c3">Deleted automatically within 15 days</li>
+          </ul>
+          <a href="privacy.html" target="_blank" rel="noopener" data-i18n="ph.c_more">Read our privacy policy</a>
         </div>
         <div class="ph-later" id="ph-later" hidden>
           <b data-i18n="ph.later_t">You'll add the photo after ordering</b>
@@ -555,6 +569,22 @@
             <p class="ph-save-note" data-i18n="ph.save_note">We'll only use your email to send this link. Photos aren't saved.</p>
             <p class="ph-save-note" id="ph-save-msg" role="status" aria-live="polite" hidden></p>
           </div>
+        </div>
+        <details class="photo-guidance">
+
+          <summary data-i18n="ux.ph_tips_more">Photo tips</summary>
+<p class="photo-helper" data-i18n="personalize.photo_helper">For the best result, use one clear, front-facing photo in good light.</p>
+          <ul>
+            <li data-i18n="personalize.photo_g1">Shows their face clearly, looking toward the camera</li>
+            <li data-i18n="personalize.photo_g2">Is well-lit, without harsh shadows</li>
+            <li data-i18n="personalize.photo_g3">Isn't blurry or too far away</li>
+            <li data-i18n="personalize.photo_g4">Has nothing covering their face (no sunglasses, masks, or hands)</li>
+            <li data-i18n="personalize.photo_g5">Isn't a group photo &mdash; just your child</li>
+          </ul>
+        </details>
+        <div class="cp-nudge cp-nudge-mini" id="cp-nudge" hidden>
+          <div><span data-i18n="ux.ph_cp">Not sure? See them on the cover first, free</span></div>
+          <a href="cover-preview.html" id="cp-nudge-link" target="_blank" rel="noopener"><span data-i18n="cp.pz_btn">Try it free</span> ✨</a>
         </div>
         <div class="wizard-nav">
           <button type="button" class="btn-back" data-step-back="photo">&larr; <span data-i18n="personalize.wizard_back">Back</span></button>
@@ -651,6 +681,8 @@
 
       <!-- Step: Review -->
       <div class="wizard-step" data-step="review" id="wizard-step-review">
+        <!-- Dec 2026: the book first (cover, child, who is in it), then the few choices, then total + arrival date + ways to pay -->
+        <div class="rv-book" id="rv-book" data-clarity-mask="true"></div>
         <div id="review-summary"></div>
         <div class="field full book-lang">
           <label class="field-label" for="book-language" data-i18n="lx.book_lang">Book language</label>
@@ -690,6 +722,7 @@
           </ol>
           <p class="check-note" data-i18n="lx.check_note">You can preview the cover before ordering. Once you order, we create and print the full book, so please check the name, age and photo now. Need a change after ordering? Contact us quickly and we will update it if production has not started.</p>
         </div>
+        <div class="rv-total" id="rv-total"></div>
         <div class="upload-status" id="upload-status" role="status" aria-live="polite" hidden><div class="up-bar"><span id="up-fill"></span></div><p id="up-text"></p></div>
         <div class="wizard-nav">
           <button type="button" class="btn-back" data-step-back="review">&larr; <span data-i18n="personalize.wizard_back">Back</span></button>
@@ -1458,7 +1491,7 @@
           : `لا بأس أبداً، سنصمم ${whoLi} شخصية مرسومة بالذكاء الاصطناعي تنسجم مع أجواء القصة، لتبقى حكاية ${name} دافئة ومكتملة`,
         change: 'غيّرتم رأيكم؟ أضيفوا صورة',
         need: 'أضيفوا صورة واحدة على الأقل، أو اختاروا «ليس هذه المرة»',
-        rowPhoto: 'تمت إضافة الصورة ✓', rowAvatar: 'شخصية مرسومة بالذكاء الاصطناعي',
+        rowPhoto: 'تمت إضافة الصورة ✓', rowAvatar: 'نرسمه لك، بدون حاجة لصورة',
       };
     }
     const R = F.ROLES || {};
@@ -1479,7 +1512,7 @@
       avatar: `That's perfectly okay. We'll create ${two ? '' : 'a '}warm, AI-illustrated ${who} who ${two ? 'fit' : 'fits'} beautifully into the story, so ${name}'s adventure still feels complete.`,
       change: 'Changed your mind? Add a photo',
       need: 'Please add at least one photo, or choose “Not this time”.',
-      rowPhoto: 'Photo added ✓', rowAvatar: 'AI-illustrated character',
+      rowPhoto: 'Photo added ✓', rowAvatar: 'Illustrated for you, no photo needed',
     };
   }
 
@@ -1626,6 +1659,11 @@
     if (typeof checkDetailsComplete === 'function') checkDetailsComplete();
   }
   document.getElementById('ph-later-btn').addEventListener('click', () => setPhotoLater(true));
+  /* Dec 2026: the full photo-privacy card opens under the one-line promise */
+  (function () {
+    const b = document.getElementById('ph-priv-more'), card = document.getElementById('ph-safe'); if (!b || !card) return;
+    b.addEventListener('click', () => { card.hidden = !card.hidden; b.setAttribute('aria-expanded', String(!card.hidden)); });
+  })();
   document.getElementById('ph-now-btn').addEventListener('click', () => { setPhotoLater(false); const i = document.getElementById('child-photos'); if (i) i.focus(); });
 
   /* ---------- Save my progress by email (Nov 2026) ----------
@@ -1727,7 +1765,10 @@
     if (stillChecking) {
       continueBtn.textContent = t('personalize.photo_checking_btn', 'Checking photo…');
     } else {
-      if (ready && window.Hikaya && window.Hikaya.priceHtml) {
+      const nm = nameInput.value.trim();
+      if (ready && nm) {
+        continueBtn.textContent = t('ux.rv_add', 'Add {name}’s book to cart').replace('{name}', nm); // Dec 2026: the price is in the total box above
+      } else if (ready && window.Hikaya && window.Hikaya.priceHtml) {
         continueBtn.innerHTML = t('lx.add_cart', 'Add to cart · {price}').split('{price}').map(window.Hikaya.esc).join(window.Hikaya.priceHtml(STORY_CATALOG[storyChosen]));
       } else {
         const price = window.Hikaya ? window.Hikaya.priceNow(STORY_CATALOG[storyChosen]) : 'AED 169';
@@ -1784,6 +1825,10 @@
     if (step === 'family') { const tx = famText(); return [tx.stepTitle, tx.stepSub]; }
     const h = STEP_HEADINGS[step]; if (!h) return ['', ''];
     const tt = (k, f) => (window.hikayaT && window.hikayaT(k)) || f;
+    /* Dec 2026: the photo and review steps use the child's name once it is known */
+    const nm = ((document.getElementById('child-name') || {}).value || '').trim();
+    if (nm && step === 'photo') return [tt('ux.ph_title', 'Add a photo of {name}').replace('{name}', nm), tt('ux.ph_sub', 'One clear, front-facing photo is all we need.')];
+    if (nm && step === 'review' && !isCustomStory()) return [tt('ux.rv_title', '{name}’s book is ready to order').replace('{name}', nm), tt(h[2], h[3])];
     return [tt(h[0], h[1]), tt(h[2], h[3])];
   }
   function stepSummary(step) {
@@ -1857,6 +1902,10 @@
     const tt = (k, f) => (window.hikayaT && window.hikayaT(k)) || f;
     document.getElementById('wizard-title').textContent = tt(h[0], h[1]);
     const sub = document.getElementById('wizard-sub'); if (sub) sub.textContent = tt(h[2], h[3]);
+    /* Dec 2026: the photo and review steps speak about the child by name once it is known */
+    const nm = (document.getElementById('child-name') || {}).value; const nmT = nm ? nm.trim() : '';
+    if (nmT && stepName === 'photo') { document.getElementById('wizard-title').textContent = tt('ux.ph_title', 'Add a photo of {name}').replace('{name}', nmT); if (sub) sub.textContent = tt('ux.ph_sub', 'One clear, front-facing photo is all we need.'); }
+    if (nmT && stepName === 'review' && !isCustomStory()) document.getElementById('wizard-title').textContent = tt('ux.rv_title', '{name}’s book is ready to order').replace('{name}', nmT);
   }
   const escHtml = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* QA005: everything this page draws itself is redrawn whenever the language changes
@@ -1950,6 +1999,42 @@
     if (b) b.textContent = msgEditLabel();
   });
   ['msg-cancel', 'msg-inspire'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', () => setTimeout(() => document.getElementById('dedication').dispatchEvent(new Event('input')), 0)); });
+  /* Dec 2026 review step: the book card (cover, "Starring Adam, age 5", who else is in it, language) and the
+     total box (price + delivery, arrival date, ways to pay), so parents see what they are buying before they commit. */
+  function renderReviewBook(storyName, name, age) {
+    const H = window.Hikaya; const card = document.getElementById('rv-book'); const box = document.getElementById('rv-total');
+    if (!card || !box || !H) return;
+    const info = STORY_CATALOG[storyName];
+    const who = name || t('lx.st_child', 'your child');
+    const fams = famRoles().map(r => FAM().label(r, famLang()));
+    const langSel = document.getElementById('book-language');
+    const langTxt = langSel && langSel.selectedIndex >= 0 ? langSel.options[langSel.selectedIndex].textContent.split(' · ')[0] : '';
+    const withTxt = fams.length ? (window.hikayaLang && window.hikayaLang() === 'ar' ? fams.join(' و') : fams.join(fams.length === 2 ? ' and ' : ', ')) : '';
+    card.innerHTML = `<div class="rv-cover" id="rv-cover"></div><div class="rv-info">
+      <p class="rv-t">${escHtml(storyDisplayName(storyName) || '')}</p>
+      <p class="rv-s">${escHtml(t('ux.rv_starring', 'Starring {name}, age {age}').replace('{name}', who).replace('{age}', age || '—'))}</p>
+      ${withTxt ? `<p class="rv-s">${escHtml(t('ux.rv_with', 'With {who}').replace('{who}', withTxt))}</p>` : ''}
+      <p class="rv-s">${escHtml(t('ux.rv_meta', '{lang} · 20 pages · gift box').replace('{lang}', langTxt))}</p>
+      <button type="button" class="review-edit rv-edit" data-goto="details">${escHtml(t('personalize.wizard_edit', 'Edit'))}</button>
+      ${storyLocked ? '' : `<button type="button" class="review-edit rv-edit" data-goto="story">${escHtml(t('bl.change', 'Change'))}</button>`}
+    </div>`;
+    applyCoverPhoto(document.getElementById('rv-cover'), info);
+    const r = (window.HIKAYA_REGIONS || {})[H.regionKey()];
+    const fmt = n => window.hikayaFormatPrice && r ? window.hikayaFormatPrice(n, r) : 'AED ' + n;
+    const price = H.storyPriceValue(info);
+    const fee = r && r.deliveryFee ? r.deliveryFee : 0;
+    let eta = H.arriveText ? H.arriveText() : '';
+    const season = H.seasonInfo ? H.seasonInfo() : null;
+    if (eta && season) eta += ' · ' + t(season.kind === 'xmas' ? 'ux.co_xmas' : 'ux.co_ny', 'in time for Christmas');
+    const uae = H.regionKey() === 'UAE';
+    const pay = ['visa', 'master', 'apple_pay', 'google_pay'].map(n => `<img src="images/pay/${n}.svg" width="38" height="24" alt="">`).join('')
+      + (uae && window.hikayaTabbyOn && window.hikayaTabbyOn() ? '<img src="images/pay/tabby.svg" height="22" alt="Tabby">' : '')
+      + (uae && window.hikayaTamaraOn && window.hikayaTamaraOn() ? `<img src="https://cdn.tamara.co/assets/svg/tamara-logo-badge-${(window.hikayaLang && window.hikayaLang() === 'ar') ? 'ar' : 'en'}.svg" height="22" alt="Tamara" onerror="this.onerror=null;this.src='images/pay/tamara.svg'">` : '');
+    box.innerHTML = `<div class="rv-row"><span>${escHtml(t('ux.co_delivery', 'Delivery'))}</span><span>${fee ? escHtml(fmt(fee)) : escHtml(t('ux.co_free', 'Free'))}</span></div>
+      <div class="rv-row rv-sum"><span>${escHtml(t('ux.co_total', 'Total'))}</span><span dir="ltr">${escHtml(fmt(Math.round((price + fee) * 100) / 100))}</span></div>
+      ${eta ? `<p class="rv-eta">${escHtml(eta)}</p>` : ''}<div class="rv-pay" aria-hidden="true">${pay}</div>`;
+  }
+
   function renderReviewSummary() {
     const langSel = document.getElementById('book-language');
     if (langSel && !langSel.dataset.touched) langSel.value = (window.hikayaLang && window.hikayaLang() === 'ar') ? 'ar' : 'en';
@@ -1960,10 +2045,8 @@
     const dedication = document.getElementById('dedication').value.trim();
     if (window.hkMsgSync) window.hkMsgSync();
     const photoCount = keptPhotoActive() ? EDIT.photos.length : photoFiles.filter(p => p.status === 'verified').length;
+    // Dec 2026: story, name and age live in the book card above (renderReviewBook), not as table rows.
     const rows = [
-      { label: t('personalize.summary_story_label', 'Story'), value: storyDisplayName(storyName) || '—', step: 'story' },
-      { label: t('personalize.summary_name', "Child's name"), value: (bookName() && bookName() !== name ? bookName() + ' (' + name + ')' : name) || '—', step: 'details' },
-      { label: t('personalize.summary_age_label', 'Age'), value: age || '—', step: 'details' },
       { label: t('personalize.summary_photos', 'Photos'), value: photoLater ? t('ph.later_row', 'Added after ordering') : photoCount, step: 'photo' },
       { label: t('bl.photo_ok_row', 'Photo use'), value: photoLater ? t('ph.later_use', 'Asked when you upload it') : t('bl.photo_ok_val', 'Authorised for this book only, deleted within 15 days'), step: 'photo' },
     ];
@@ -1977,7 +2060,7 @@
       const tx = famText();
       famRoles().forEach(role => {
         const has = famChoice === 'photos' && ((famFiles[role] || []).some(p => p.status === 'verified') || keptFamFor(role).length > 0);
-        rows.push({ label: FAM().label(role, famLang()), value: has ? tx.rowPhoto : tx.rowAvatar, step: 'family' });
+        rows.push({ label: FAM().label(role, famLang()), value: has ? tx.rowPhoto : t('ux.rv_illus', 'Illustrated for you, no photo needed'), step: 'family' });
       });
     }
 
@@ -1996,6 +2079,7 @@
     document.getElementById('review-summary').innerHTML = rows.map(r => `
       <div class="review-row"><span>${escHtml(r.label)}</span><span>${escHtml(r.value)}<button type="button" class="review-edit" data-goto="${r.step}">${r.step === 'msg' ? escHtml(msgEditLabel()) : t('personalize.wizard_edit', 'Edit')}</button></span></div>
     `).join('');
+    renderReviewBook(storyName, name, age);
     document.querySelectorAll('.review-edit').forEach(btn => {
       btn.addEventListener('click', () => {
         if (btn.dataset.goto === 'msg') { const tg = document.getElementById('msg-toggle'); if (tg && !tg.hidden) tg.click(); else document.getElementById('dedication').focus(); document.getElementById('msg-card').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -2051,7 +2135,7 @@
         renderThumbs(photoFiles, photoThumbs, photoRetryNote, true); checkDetailsComplete();
         const note = document.createElement('p'); note.className = 'ph-resumed'; note.setAttribute('role', 'status');
         note.setAttribute('data-i18n', 'ph.from_preview'); note.textContent = t('ph.from_preview', "We've added the photo you used for the free cover. You can change it if you like.");
-        const safe = document.getElementById('ph-safe'); if (safe) safe.parentNode.insertBefore(note, safe);
+        const anchor = document.getElementById('ph-now'); if (anchor) anchor.parentNode.insertBefore(note, anchor);
         if (window.hikayaTrackEvent) window.hikayaTrackEvent('preview_photo_carried', { story: c.story || '' });
       } catch (_) {}
     }
@@ -2077,7 +2161,7 @@
       if (ded && c.dedication && !ded.value) { ded.value = c.dedication; fire(ded, 'input'); if (window.hkMsgSync) window.hkMsgSync(); }
       const note = document.createElement('p'); note.className = 'ph-resumed'; note.setAttribute('role', 'status');
       note.setAttribute('data-i18n', 'ph.resumed'); note.textContent = t('ph.resumed', "Welcome back! We've filled in what you saved. Add the photo to continue.");
-      const safe = document.getElementById('ph-safe'); if (safe) safe.parentNode.insertBefore(note, safe);
+      const anchor = document.getElementById('ph-now'); if (anchor) anchor.parentNode.insertBefore(note, anchor);
       if (window.hikayaTrackEvent) window.hikayaTrackEvent('save_progress_resumed', { story: c.story || '' });
       const go = () => { if (stepComplete('details') && (storyLocked ? true : stepComplete('story'))) showWizardStep('photo'); };
       setTimeout(go, 300);

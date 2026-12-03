@@ -40,13 +40,21 @@
       <div class="gallery">
         <div class="main" id="st-main"></div>
         <ul class="thumbs" id="st-thumbs" aria-label="Book images" data-i18n-aria="a11y.book_images"></ul>
+        <!-- Dec 2026: the free cover try right under the cover, so Google Shopping visitors see it in the first screen -->
+        <a class="st-cp-top" id="st-cp-top" href="cover-preview.html" data-cp-entry="story_top" hidden>
+          <span class="st-cp-ic" aria-hidden="true">✨</span>
+          <span class="st-cp-txt"><b data-i18n="ux.sp_try_t0">Your child on this cover</b><small data-i18n="ux.sp_try_d">See them on this cover, free, in about a minute</small></span>
+          <span class="st-cp-go" data-i18n="ux.sp_try_btn">Try free</span>
+        </a>
       </div>
       <div class="buy">
         <h1 id="st-title"></h1><p class="sr-only" id="st-loading" role="status" data-i18n="a11y.loading_story">Loading your story</p>
         <p class="ages" id="st-ages"></p>
         <ul class="chips" id="st-chips"></ul>
         <p class="premise" id="st-premise"></p>
+        <p class="hk-rating" data-hk-rating="quote" hidden></p>
         <div class="pdp-price" id="st-price"></div>
+        <div data-hk-season data-hk-season-need hidden></div>
         <div class="hk-welcome-card" data-hk-welcome="card" hidden></div>
         <div id="tabby-promo-product" class="tabby-promo" hidden></div>
         <div id="tamara-promo-product" class="tamara-promo" hidden></div>
@@ -63,7 +71,7 @@
         </ul>
         <a class="btn btn-primary" id="st-cta" href="personalize.html" data-sticky-after><span data-i18n="lx.personalise">Personalise this story</span> <span class="arr" aria-hidden="true">→</span></a>
         <p class="cp-try" style="margin-top:8px"><a href="free-cover-preview.html" data-i18n="home6.cp_learn">How the free cover preview works</a></p>
-        <script>/* Free AI cover preview link, only for stories the preview engine supports */(function(){try{var m=/[?&]s=([a-z0-9-]+)/.exec(location.search);var ok=["christmas-star","christmas-tree-door","door-of-a-thousand-stars","grandpas-wild-safari","house-of-missing-things","just-one-more","silver-wing-mission","storm-above-the-city","teddys-night-adventure","the-christmas-list","the-cracked-blue-vase","the-last-box","to-the-rescue","uae-national-day","leave-it-to-me","my-dad-my-hero","royal-garden-gathering","why-is-baby-looking-at-me"];if(m&&ok.indexOf(m[1])>-1){var a=document.getElementById("st-cp");a.href="cover-preview.html?s="+m[1];a.hidden=false}
+        <script>/* Free AI cover preview link, only for stories the preview engine supports */(function(){try{var m=/[?&]s=([a-z0-9-]+)/.exec(location.search);var ok=["christmas-star","christmas-tree-door","door-of-a-thousand-stars","grandpas-wild-safari","house-of-missing-things","just-one-more","silver-wing-mission","storm-above-the-city","teddys-night-adventure","the-christmas-list","the-cracked-blue-vase","the-last-box","to-the-rescue","uae-national-day","leave-it-to-me","my-dad-my-hero","royal-garden-gathering","why-is-baby-looking-at-me"];if(m&&ok.indexOf(m[1])>-1){var a=document.getElementById("st-cp");a.href="cover-preview.html?s="+m[1];a.hidden=false;var a2=document.getElementById("st-cp-top");if(a2){a2.href=a.href;a2.hidden=false}}
 /* Completely Customised Story (Dec 2026): the free preview makes the child's character in the look picked on this page */
 if(m&&m[1]==="completely-customised-story"){var c=document.getElementById("st-cp");c.hidden=false;var b=c.querySelector("b"),sm=c.querySelector("small");b.setAttribute("data-i18n","cp.cta_char");sm.setAttribute("data-i18n","cp.cta_char_sub");var tr=function(){var T=window.hikayaT;if(T){b.textContent=T("cp.cta_char")||b.textContent;sm.textContent=T("cp.cta_char_sub")||sm.textContent}};tr();document.addEventListener("hikaya:langchange",tr);window.addEventListener("load",tr);
 c.addEventListener("click",function(){var st=/[?&]style=(cartoon3d|cartoon|3d)/i.test(location.search)?"cartoon3d":"real";c.href="cover-preview.html?s=completely-customised-story&style="+st})}}catch(e){}})();</script>
@@ -132,6 +140,7 @@ c.addEventListener("click",function(){var st=/[?&]style=(cartoon3d|cartoon|3d)/i
 <script src="welcome-offer.js" defer></script>
 <script src="story-transcripts.js" defer></script>
 <script src="flipbook.js" defer></script>
+<script src="reviews.js" defer></script>
 <script src="browse.js" defer></script>
 </body>
 </html>
