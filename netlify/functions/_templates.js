@@ -53,13 +53,14 @@ function storyTitle(item, lang, arTitles) {
 function itemsBlock(items, lang, arTitles, covers) {
   return items.map(i => {
     const meta = [i.childName ? tr(lang, 'For ', 'لـ ') + '<strong>' + esc(i.childName) + '</strong>' : '', ageText(i.ageEdition, lang), bookLangText(i.bookLanguage, lang)].filter(Boolean).join(' &middot; ');
-    const cover = (covers && i.slug && ((i.bookLanguage === 'ar' && covers[i.slug + ':ar']) || covers[i.slug])) || i.coverUrl || null;
+    const cover = (i.storyStyle === 'cartoon3d' && i.coverUrl) || (covers && i.slug && ((i.bookLanguage === 'ar' && covers[i.slug + ':ar']) || covers[i.slug])) || i.coverUrl || null; // 3D cartoon look shows its own cover
     const msg = i.dedication ? `<br><span style="font-style:italic;">${tr(lang, 'Your message on the first page', 'رسالتك في الصفحة الأولى')}: “${esc(i.dedication)}”</span>` : '';
     // Completely Customised Story (30 Nov 2026): show the story idea and characters they gave us; with no idea, say we'll be in touch.
     const cs = i.slug === 'completely-customised-story' ? (() => {
       const chars = (Array.isArray(i.customCharacters) ? i.customCharacters : []).filter(c => c && c.name)
         .map(c => esc(c.name) + (c.relation ? ' (' + esc(c.relation) + ')' : '')).join(', ');
-      return '<br>' + (i.storyBrief
+      const look = i.storyStyle === 'cartoon3d' ? `<br>${tr(lang, 'Look', 'شكل القصة')}: <strong>${tr(lang, '3D cartoon', 'كرتون ثلاثي الأبعاد')}</strong>` : (i.storyStyle === 'real' ? `<br>${tr(lang, 'Look', 'شكل القصة')}: ${tr(lang, 'Real look', 'الشكل الواقعي')}` : '');
+      return look + '<br>' + (i.storyBrief
         ? `${tr(lang, 'Your story idea', 'فكرة قصتكم')}: “${esc(String(i.storyBrief).slice(0, 400))}${String(i.storyBrief).length > 400 ? '…' : ''}”`
         : `<strong>${tr(lang, "We'll contact you on WhatsApp or email for your story idea before we start writing.", 'سنتواصل معكم عبر واتساب أو البريد الإلكتروني لمعرفة فكرة القصة قبل أن نبدأ الكتابة')}</strong>`)
         + (chars ? `<br>${tr(lang, 'Characters', 'الشخصيات')}: ${chars}` : '');

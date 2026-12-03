@@ -305,6 +305,13 @@ function inOccasion(s, k) {
 }
 // Occasion merchandising, same rule as the shop (chrome.js occasionRank): other seasons' stories go to the back.
 const SEASONS = { christmas: s => (s.occasions || []).includes("christmas") || /christmas/i.test(s.slug || ""), nationalday: s => /national-day/i.test(s.slug || "") };
+// Shop order (3 Dec 2026), same rule as chrome.js shopRank: Customised Story first, Christmas stories next (until 25 Dec), then the rest.
+const CHRISTMAS_FIRST_UNTIL = "2026-12-26";
+function shopRank(s) {
+  if (s && s.custom_story) return 0;
+  if (new Date().toISOString().slice(0, 10) < CHRISTMAS_FIRST_UNTIL && SEASONS.christmas(s)) return 1;
+  return 2;
+}
 function occasionRank(list, k) {
   if (!k) return list;
   const other = s => Object.keys(SEASONS).some(season => season !== k && SEASONS[season](s));
@@ -478,7 +485,7 @@ function agePageFill(html, band, all, l) {
   html = html.replace(/<h1 id="age-title">[^<]*<\/h1>/, `<h1 id="age-title">${esc(String(tAr("pg.age_title")).replace("{band}", lbl))}</h1>`);
   html = html.replace(/<p class="lede" id="age-sub">[^<]*<\/p>/, `<p class="lede" id="age-sub">${esc(tAr("pg.age_sub_" + key) || "")}</p>`);
   html = html.replace('<ul class="tiles" id="tiles"></ul>', `<ul class="tiles" id="tiles">${Object.keys(THEME_GROUPS).map(g => `<li><a class="tile" href="stories.html?age=${band}&amp;theme=${g}"><span>${esc(tAr("pg.w_" + g))}</span><small>${esc(tAr("pg.w_" + g + "_d") || "")}</small></a></li>`).join("")}</ul>`);
-  if (all && all.length) html = html.replace('<ul class="sgrid" id="popular"></ul>', `<ul class="sgrid" id="popular">${cardsHtml(all.filter(inBand).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0)).slice(0, 8), l)}</ul>`);
+  if (all && all.length) html = html.replace('<ul class="sgrid" id="popular"></ul>', `<ul class="sgrid" id="popular">${cardsHtml(all.filter(inBand).sort((a, b) => shopRank(a) - shopRank(b) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0)).slice(0, 8), l)}</ul>`);
   html = html.replace('<blockquote id="age-quote"></blockquote>', `<blockquote id="age-quote">${esc(tAr("pg.age_quote_" + key) || "")}</blockquote>`);
   html = html.replace(/(<a class="btn btn-primary" id="age-cta" href=")stories\.html\?age=[0-9-]+("><span>)[^<]*(<\/span>)/, (m, a, b, c) => `${a}stories.html?age=${band}${b}${esc(String(tAr("pg.age_browse")).replace("{band}", lbl))}${c}`);
   return html;
@@ -524,7 +531,7 @@ function storyPageFill(html, s, all, l) {
     : (localized(s.synopsis, "en") || (s.description && s.description !== storyPremise(s, "en") ? s.description : storyPremise(s, "en")));
   const band = bands[0];
   const inBand = x => { if (!band) return true; const [lo, hi] = band.split("-").map(Number); const bs = (x.age_bands && x.age_bands.length) ? x.age_bands : ["2-8"]; return bs.some(b => { const [a, z] = String(b).split("-").map(Number); return a < hi && z > lo; }); };
-  const more = (all || []).filter(x => x.slug !== s.slug && inBand(x)).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0)).slice(0, 10);
+  const more = (all || []).filter(x => x.slug !== s.slug && inBand(x)).sort((a, b) => shopRank(a) - shopRank(b) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0)).slice(0, 10);
   html = html.replace('<li aria-current="page" id="crumb-title"></li>', `<li aria-current="page" id="crumb-title">${esc(title)}</li>`);
   html = html.replace('<p class="ages" id="st-ages"></p>', `<p class="ages" id="st-ages">${esc(ages)}</p>`);
   if (chips.length) html = html.replace('<ul class="chips" id="st-chips"></ul>', `<ul class="chips" id="st-chips">${chips.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`);
@@ -543,7 +550,7 @@ function homeAr(html, all) { return homeFill(html, all, "ar"); }
 function homeFill(html, all, l) {
   const tAr = key => tx(l, key);
   if (all && all.length) {
-    const newest = [...all].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")) || (b.sort_order || 0) - (a.sort_order || 0)).slice(0, 6);
+    const newest = [...all].sort((a, b) => shopRank(a) - shopRank(b) || String(b.created_at || "").localeCompare(String(a.created_at || "")) || (b.sort_order || 0) - (a.sort_order || 0)).slice(0, 6);
     html = html.replace('<ul class="track" id="track-new" tabindex="0" aria-labelledby="new-title"></ul>', `<ul class="track" id="track-new" tabindex="0" aria-labelledby="new-title">${cardsHtml(newest, l)}</ul>`);
   }
   html = html.replace('<ul class="occ-grid" id="occ-grid"></ul>', `<ul class="occ-grid" id="occ-grid">${OCC_TILES.map(([k, href]) => `<li><a class="occ-tile" href="${href}"><span class="occ-t">${esc(tAr("occ." + k) || k)}</span><small>${esc(tAr("occ." + k + "_d") || "")}</small></a></li>`).join("")}</ul>`);
@@ -710,7 +717,8 @@ async function seoPage(request, context, state) {
 
   const isCountry = file.startsWith("personalised-books-");
   if (file === "stories.html" || file === "gifts.html" || GIFT_OCC[file] || isCountry) {
-    const all = await loadStories();
+    const loaded = await loadStories();
+    const all = loaded && loaded.length ? [...loaded].sort((a, b) => shopRank(a) - shopRank(b) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0)) : loaded;
     if (all && all.length) {
       if (file === "stories.html") {
         html = html.replace(/(<ul class="sgrid" id="grid" aria-busy="true">)[\s\S]*?(<\/ul>)/, (m, a, b) => a + cardsHtml(all, lang) + b);

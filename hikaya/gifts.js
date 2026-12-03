@@ -12,6 +12,7 @@
     if (!shelf || !all) return;
     let list = occ ? all.filter(s => H.inOccasion(s, occ)) : all.slice();
     if (!list.length) list = all.slice();
+    if (H.shopRank) list = list.map((s, i) => ({ s, i })).sort((a, b) => H.shopRank(a.s) - H.shopRank(b.s) || a.i - b.i).map(x => x.s); // Customised Story first, then Christmas (3 Dec 2026)
     if (occ && H.occasionRank) list = H.occasionRank(list, occ); // other seasons' stories go to the back
     shelf.innerHTML = list.slice(0, occ || document.body.dataset.country ? 8 : 24).map(s => H.cardHtml(s)).join('');
     shelf.removeAttribute('aria-busy');

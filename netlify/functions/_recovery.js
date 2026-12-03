@@ -69,6 +69,7 @@ function sanitizeItem(i) {
     supportingCharacters: (Array.isArray(i.supportingCharacters) ? i.supportingCharacters : []).slice(0, 4)
       .map(c => ({ role: str(c && c.role, 30), photoPaths: paths(c && c.photoPaths).slice(0, 2) })),
     supportingPhotoConsent: i.supportingPhotoConsent === true,
+    storyStyle: i.storyStyle === 'cartoon3d' ? 'cartoon3d' : (i.storyStyle === 'real' ? 'real' : null),
   };
 }
 function sanitizeCart(items) {

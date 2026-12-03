@@ -9,9 +9,9 @@
     const all = await H.loadCatalog();
     const byOrder = (a, b) => (a.sort_order || 0) - (b.sort_order || 0);
     // "Their Next Adventure": newest stories first.
-    const newest = [...all].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')) || byOrder(b, a));
+    const newest = [...all].sort((a, b) => H.shopRank(a) - H.shopRank(b) || String(b.created_at || '').localeCompare(String(a.created_at || '')) || byOrder(b, a));
     // "Best Sellers": stories marked Featured in the dashboard first, then the dashboard order.
-    const best = [...all].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || byOrder(a, b));
+    const best = [...all].sort((a, b) => H.shopRank(a) - H.shopRank(b) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || byOrder(a, b));
     // The homepage shows a short shelf (6) with "View all"; the full collection lives on stories.html.
     [['track-new', newest.slice(0, 6)], ['track-best', best]].forEach(([id, list]) => {
       const tr = document.getElementById(id); if (!tr) return;

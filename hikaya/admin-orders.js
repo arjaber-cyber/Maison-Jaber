@@ -110,12 +110,22 @@
     const declined = it.supportingChoice === 'avatar';
     return `<div class="op-fam"><small>Family in the story${declined ? ' · customer chose AI avatars' : ''}</small>${list.map(c => `<div>${esc(famRole(c.role))}: ${famHas(c) ? '<b>customer photo</b> <span class="op-muted">(below)</span>' : 'AI avatar' + (declined ? '' : ' <span class="op-muted">(no photo added)</span>')}</div>`).join('')}</div>`;
   }
+  /* Completely Customised Story look (3 Dec 2026): real look or 3D cartoon. Older orders (before the choice) were real look. */
+  const lookOf = it => it.storyStyle === 'cartoon3d' ? 'cartoon3d' : ((it.storyStyle === 'real' || it.slug === 'completely-customised-story') ? 'real' : null);
+  function lookBadge(o) {
+    const looks = items(o).map(lookOf).filter(Boolean);
+    if (!looks.length) return '';
+    return looks.includes('cartoon3d')
+      ? '<span class="op-badge" style="background:#EEEDFE;color:#3C3489;border-color:#AFA9EC;" title="Completely Customised Story in the 3D cartoon look">🧸 3D cartoon</span>'
+      : '<span class="op-badge" title="Completely Customised Story in the real look">📖 Real look</span>';
+  }
   /* Completely Customised Story (Nov 2026): the customer's story brief and the characters they added. */
   const csOf = it => (Array.isArray(it.customCharacters) ? it.customCharacters : []);
   const csHas = c => Array.isArray(c.photoPaths) && c.photoPaths.length > 0;
   function customBox(it) {
-    if (!it.storyBrief && !csOf(it).length) return '';
+    if (!it.storyBrief && !csOf(it).length && it.storyStyle !== 'cartoon3d') return '';
     return `<div class="op-fam" style="border-color:#C8643C;"><small>Completely Customised Story · write and illustrate from this brief</small>`
+      + (lookOf(it) ? `<div><b>Look:</b> ${lookOf(it) === 'cartoon3d' ? '<b style="color:#3C3489">3D cartoon</b> (all characters as 3D cartoon characters)' : 'Real look'}</div>` : '')
       + (it.storyBrief ? `<div class="op-quote" style="white-space:pre-wrap;">“${esc(it.storyBrief)}”</div>` : '')
       + (csOf(it).length ? `<div><b>Characters (${csOf(it).length}):</b></div>` + csOf(it).map(c => `<div>${esc(c.name || '—')}${c.relation ? ' · ' + esc(c.relation) : ''}: ${csHas(c) ? '<b>customer photo</b> <span class="op-muted">(below)</span>' : 'AI-illustrated <span class="op-muted">(no photo)</span>'}</div>`).join('') : '<div class="op-muted">No extra characters, just the child.</div>')
       + `</div>`;
@@ -126,7 +136,7 @@
   /* ---------- State ---------- */
   let pw = null, orders = [];
   const open = new Set(), full = new Map();
-  const f = { q: '', stage: 'active', pay: 'all', type: 'all', fam: 'all', view: (function () { try { return localStorage.getItem('hk_admin_view') || 'list'; } catch (_) { return 'list'; } })() };
+  const f = { q: '', stage: 'active', pay: 'all', type: 'all', fam: 'all', look: 'all', view: (function () { try { return localStorage.getItem('hk_admin_view') || 'list'; } catch (_) { return 'list'; } })() };
   const $ = id => document.getElementById(id);
 
   async function api(path, opts) {
@@ -193,12 +203,14 @@
         <select id="op-pay" aria-label="Payment"><option value="all">All payments</option>${Object.entries(PAY).filter(([k]) => k !== 'awaiting_payment').map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}</select>
         <select id="op-type" aria-label="Order type"><option value="all">All order types</option><option value="sale">Sales only</option><option value="free">Free &amp; internal only</option>${Object.entries(TYPES).filter(([k]) => k !== 'sale').map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('')}</select>
         <select id="op-fam" aria-label="Family photos"><option value="all">Family: all</option><option value="photos">Has family photos</option><option value="avatar">AI avatars only</option></select>
+        <select id="op-look" aria-label="Story look"><option value="all">Look: all</option><option value="cartoon3d">3D cartoon</option><option value="real">Real look</option></select>
         <div class="op-seg" role="group" aria-label="View"><button data-view="list">List</button><button data-view="board">Board</button></div>
         <button class="op-btn ghost" id="op-refresh" title="Refresh">${svg('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>')}<span>Refresh</span></button>
         <button class="op-btn ghost" id="op-export">${svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}<span>Export CSV</span></button>
       </div>
       <div id="op-main"></div>`;
-    $('op-pay').value = f.pay; $('op-type').value = f.type; $('op-fam').value = f.fam;
+    $('op-pay').value = f.pay; $('op-type').value = f.type; $('op-fam').value = f.fam; $('op-look').value = f.look;
+    $('op-look').onchange = e => { f.look = e.target.value; renderMain(); renderFlow(); };
     $('op-fam').onchange = e => { f.fam = e.target.value; renderMain(); renderFlow(); };
     $('op-type').onchange = e => { f.type = e.target.value; renderMain(); renderFlow(); };
     $('op-q').oninput = e => { f.q = e.target.value; renderMain(); renderFlow(); };
@@ -221,6 +233,8 @@
     if (f.type === 'sale' && !isSale(o)) return false;
     if (f.type === 'free' && isSale(o)) return false;
     if (!['all', 'sale', 'free'].includes(f.type) && typeOf(o) !== f.type) return false;
+    // Story look (3 Dec 2026): 'real' matches only Customised Story books made in the real look.
+    if (f.look !== 'all' && !items(o).some(i => i && lookOf(i) === f.look)) return false;
     if (f.fam !== 'all') {
       const fam = items(o).flatMap(famOf); const n = fam.filter(famHas).length;
       if (f.fam === 'photos' && !n) return false;
@@ -349,7 +363,7 @@
         <div class="op-head-main">
           <div class="op-title">${kidsLine(o)}</div>
           <div class="op-sub"><span class="no">${esc(o.order_number || '')}</span> · ${esc(o.full_name || o.email || o.phone || '')}${o.city ? ' · ' + esc(o.city) : ''}${o.country ? ', ' + esc(o.country) : ''}</div>
-          <div class="op-badges">${stBadge}<span class="op-badge ${payC}">${payL}</span>${its.length > 1 ? `<span class="op-badge">${its.length} books</span>` : ''}${lang.length ? `<span class="op-badge">${lang.map(l => BOOK_LANG_NAME(l)).filter((v, i, a) => a.indexOf(v) === i).join(' + ')} book</span>` : ''}${famBadge(o)}${its.some(i => i && i.photoLater && !(i.photoPaths || []).length) ? '<span class="op-badge warn">Photo to come</span>' : ''}${isSale(o) ? '' : `<span class="op-badge type">${esc(TYPES[typeOf(o)].label)}</span>`}${o.is_gift ? '<span class="op-badge info">Sent as a gift</span>' : ''}${o.promo_code ? `<span class="op-badge">Code ${esc(o.promo_code)}</span>` : ''}${isLate(o) ? `<span class="op-badge warn">${esc(ago(sinceStage(o)))} in this step</span>` : ''}</div>
+          <div class="op-badges">${stBadge}<span class="op-badge ${payC}">${payL}</span>${its.length > 1 ? `<span class="op-badge">${its.length} books</span>` : ''}${lang.length ? `<span class="op-badge">${lang.map(l => BOOK_LANG_NAME(l)).filter((v, i, a) => a.indexOf(v) === i).join(' + ')} book</span>` : ''}${lookBadge(o)}${famBadge(o)}${its.some(i => i && i.photoLater && !(i.photoPaths || []).length) ? '<span class="op-badge warn">Photo to come</span>' : ''}${isSale(o) ? '' : `<span class="op-badge type">${esc(TYPES[typeOf(o)].label)}</span>`}${o.is_gift ? '<span class="op-badge info">Sent as a gift</span>' : ''}${o.promo_code ? `<span class="op-badge">Code ${esc(o.promo_code)}</span>` : ''}${isLate(o) ? `<span class="op-badge warn">${esc(ago(sinceStage(o)))} in this step</span>` : ''}</div>
         </div>
         <div class="op-head-side">
           <div class="op-amt">${isSale(o) ? fmtAED(aed(o)) : `<span class="op-free">Free</span>`}</div>${isSale(o) ? '' : `<div class="op-date">value ${fmtAED(Math.round(retail(o)))}</div>`}
@@ -566,7 +580,7 @@
     const cell = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const head = ['order_number', 'placed', 'order_type', 'counts_as_revenue', 'step', 'step_since', 'payment_status', 'payment_method', 'total_aed', 'list_value_aed', 'code_discount_aed', 'paid_currency', 'paid_amount', 'full_name', 'email', 'phone', 'address', 'city', 'country', 'courier', 'tracking_number', 'is_gift', 'gift_message', 'promo_code', 'bundle_discount_pct', 'books', 'admin_notes', 'came_from', 'came_from_detail', 'first_found_us'];
     const rows = orders.filter(o => match(o)).map(o => [o.order_number, o.created_at, TYPES[typeOf(o)].label, earned(o) ? 'yes' : 'no', stageOf(o) === 'cancelled' ? 'Cancelled' : S(stageOf(o)).label, sinceStage(o), o.payment_status, o.payment_method, aed(o) == null ? '' : aed(o).toFixed(2), o.list_value_aed ?? '', o.promo_discount_aed ?? '', o.currency, o.amount, o.full_name, o.email, o.phone, o.address, o.city, o.country, o.courier, o.tracking_number, o.is_gift, o.gift_message, o.promo_code, o.bundle_discount_pct,
-      o._items.map(i => `${i.story} for ${i.childName}${i.bookLanguage ? ' (' + i.bookLanguage + ')' : ''}${famOf(i).length ? ' [family: ' + famOf(i).map(c => famRole(c.role) + ' ' + (famHas(c) ? 'photo' : 'AI avatar')).join(', ') + ']' : ''}${i.storyBrief ? ' [brief: ' + i.storyBrief + ']' : ''}${csOf(i).length ? ' [characters: ' + csOf(i).map(c => (c.name || '') + (c.relation ? ' (' + c.relation + ')' : '') + (csHas(c) ? ' photo' : '')).join(', ') + ']' : ''}`).join('; '), o.admin_notes, (o.attribution && o.attribution.source) || '', (o.attribution && o.attribution.detail) || '', (o.attribution && o.attribution.first_source) || ''].map(cell).join(','));
+      o._items.map(i => `${i.story} for ${i.childName}${i.bookLanguage ? ' (' + i.bookLanguage + ')' : ''}${famOf(i).length ? ' [family: ' + famOf(i).map(c => famRole(c.role) + ' ' + (famHas(c) ? 'photo' : 'AI avatar')).join(', ') + ']' : ''}${i.storyStyle === 'cartoon3d' ? ' [look: 3D cartoon]' : ''}${i.storyBrief ? ' [brief: ' + i.storyBrief + ']' : ''}${csOf(i).length ? ' [characters: ' + csOf(i).map(c => (c.name || '') + (c.relation ? ' (' + c.relation + ')' : '') + (csHas(c) ? ' photo' : '')).join(', ') + ']' : ''}`).join('; '), o.admin_notes, (o.attribution && o.attribution.source) || '', (o.attribution && o.attribution.detail) || '', (o.attribution && o.attribution.first_source) || ''].map(cell).join(','));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + [head.join(','), ...rows].join('\n')], { type: 'text/csv' }));
     a.download = `hikaya-orders-${new Date().toISOString().slice(0, 10)}.csv`; a.click();

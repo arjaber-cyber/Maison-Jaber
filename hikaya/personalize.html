@@ -616,6 +616,14 @@
 
       <!-- Step: Completely Customised Story (Nov 2026): story brief + optional characters -->
       <div class="wizard-step" data-step="custom" id="wizard-step-custom">
+        <div class="cs-card st-style" id="cs-style" hidden>
+          <h4 id="cs-style-t" data-i18n="cs.st_t">Choose the look</h4>
+          <div class="st-style-row" role="group" aria-labelledby="cs-style-t">
+            <button type="button" class="st-style-opt" data-cs-style="real" aria-pressed="true" data-i18n="cs.st_real">Real look</button>
+            <button type="button" class="st-style-opt" data-cs-style="cartoon3d" aria-pressed="false" data-i18n="cs.st_toon">3D cartoon</button>
+          </div>
+          <p class="st-style-d" id="cs-style-d" aria-live="polite"></p>
+        </div>
         <div class="cs-card">
           <label class="field-label" for="cs-brief"><span data-i18n="cs.brief_t">Brief of the story (optional)</span></label>
           <p data-i18n="cs.brief_d">Tell us what the story should be about: the idea, the places, a special moment or a lesson. A few sentences is enough, we write and illustrate the full book from it. Not sure yet? Leave it empty and we will reach out to you on WhatsApp or email for the details.</p>
@@ -856,9 +864,15 @@
 
   // Show a story's cover photo (uploaded in the admin dashboard) instead of the gradient.
   // The photo already carries the title, so the text overlay is hidden.
+  /* 3D cartoon (3 Dec 2026): the Completely Customised Story can be made as a real-look or a 3D cartoon book. */
+  let customStyle = /^(cartoon|cartoon3d|3d)$/i.test(new URLSearchParams(location.search).get('style') || '') ? 'cartoon3d' : 'real';
+  const storyHasCartoon = story => !!(story && story.custom_story && story.cartoon_option);
+  const cartoonCoverOf = story => (window.Hikaya && window.Hikaya.cartoonCover) ? window.Hikaya.cartoonCover(story) : ((story && story.cartoon_cover_url) || 'https://maison-jaber.com/story-assets/completely-customised-story/cover-3d.jpg');
+  function styleFor(story) { return storyHasCartoon(story) ? customStyle : null; }
   function applyCoverPhoto(el, story) {
     if (!el || !story || !story.cover_image_url) return;
-    el.style.backgroundImage = `url('${story.cover_image_url.replace(/'/g, '%27')}')`;
+    const url = styleFor(story) === 'cartoon3d' ? cartoonCoverOf(story) : story.cover_image_url;
+    el.style.backgroundImage = `url('${url.replace(/'/g, '%27')}')`;
     el.style.backgroundSize = 'cover';
     el.style.backgroundPosition = 'center';
     el.querySelectorAll('.t').forEach(t => { t.style.display = 'none'; });
@@ -1780,7 +1794,7 @@
     if (step === 'photo' && photoLater) return '✓ ' + t('ph.later_sum', 'Photo after ordering');
     if (step === 'photo' && keptPhotoActive()) return '✓ ' + L2('Saved photo', 'الصورة محفوظة');
     if (step === 'photo') { const n = photoFiles.filter(p => p.status === 'verified').length; return n ? '✓ ' + t('personalize.summary_photos', 'Photos') + ': ' + n : ''; }
-    if (step === 'custom') { if (!customOk()) return ''; const n = customNamed().length; return '✓ ' + (document.getElementById('cs-brief').value.trim() ? t('cs.sum_brief', 'Brief added') : t('cs.sum_nobrief', "We'll contact you for the details")) + (n ? ' · ' + t('cs.sum_chars', '{n} characters').replace('{n}', n) : ''); }
+    if (step === 'custom') { if (!customOk()) return ''; const n = customNamed().length; return '✓ ' + (styleFor(STORY_CATALOG[document.getElementById('story-input').value]) === 'cartoon3d' ? t('cs.st_toon', '3D cartoon') + ' · ' : '') + (document.getElementById('cs-brief').value.trim() ? t('cs.sum_brief', 'Brief added') : t('cs.sum_nobrief', "We'll contact you for the details")) + (n ? ' · ' + t('cs.sum_chars', '{n} characters').replace('{n}', n) : ''); }
     if (step === 'family') { if (!famChoice) return ''; const tx = famText(); return famChoice === 'photos' ? tx.rowPhoto : tx.rowAvatar; }
     if (step === 'extra' && info && extraCharChoice) return extraCharChoice === 'yes' ? t('personalize.summary_extra_yes', 'Real photo (+fee)') : t('personalize.summary_extra_no', 'Generated for you');
     return '';
@@ -1875,7 +1889,7 @@
     if (target) target.classList.add('active');
     if (stepName === 'family') renderFam();
     if (stepName === 'review') { applyCustomMsgMode(); renderReviewSummary(); langCheck(); ensureBookName(); }
-    if (stepName === 'custom') renderCustomChars();
+    if (stepName === 'custom') { renderCustomChars(); paintCustomStyle(); }
     renderWizardProgress();
     if (target) requestAnimationFrame(() => {
       const header = document.querySelector('header, .site-header, #hk-head');
@@ -1966,6 +1980,7 @@
     }
 
     if (isCustomStory()) {
+      if (styleFor(STORY_CATALOG[document.getElementById('story-input').value])) rows.push({ label: t('cs.row_style', 'Look'), value: customStyle === 'cartoon3d' ? t('cs.st_toon', '3D cartoon') : t('cs.st_real', 'Real look'), step: 'custom' });
       const br = document.getElementById('cs-brief').value.trim();
       rows.push({ label: t('cs.row_brief', 'Story brief'), value: br ? '“' + (br.length > 60 ? br.slice(0, 60) + '…' : br) + '”' : t('cs.sum_nobrief', "We'll contact you for the details"), step: 'custom' });
       const named = customNamed();
@@ -2099,6 +2114,7 @@
       if (storyPending || !document.getElementById('story-input').value || (EDIT.slug && !(STORY_CATALOG[document.getElementById('story-input').value] || {}).slug)) { if (++tries < 60) setTimeout(whenStoryReady, 200); return; }
       if (editSameStory()) {
         if (isCustomStory()) {
+          if (c.storyStyle) { customStyle = c.storyStyle === 'cartoon3d' ? 'cartoon3d' : 'real'; paintCustomStyle(); }
           const br = document.getElementById('cs-brief'); if (br && c.storyBrief) { br.value = c.storyBrief; fire(br, 'input'); }
           customChars = (Array.isArray(c.customCharacters) ? c.customCharacters : []).map(cc => ({ key: ++customKey, name: cc.name || '', relation: cc.relation || '', entry: null, kept: Array.isArray(cc.photoPaths) ? cc.photoPaths.slice() : [] }));
           if (c.customPhotoConsent) document.getElementById('cs-consent').checked = true;
@@ -2223,6 +2239,22 @@
     const br = document.getElementById('cs-brief'), cnt = document.getElementById('cs-brief-count');
     br.addEventListener('input', () => { cnt.textContent = br.value.length + '/2000'; checkDetailsComplete(); });
   })();
+  function paintCustomStyle() {
+    const box = document.getElementById('cs-style'); if (!box) return;
+    const info = STORY_CATALOG[document.getElementById('story-input').value];
+    box.hidden = !storyHasCartoon(info);
+    box.querySelectorAll('[data-cs-style]').forEach(b => { const on = b.dataset.csStyle === customStyle; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const d = document.getElementById('cs-style-d');
+    if (d) d.textContent = customStyle === 'cartoon3d' ? t('cs.st_toon_d', 'Your child and every character in the story become adorable 3D cartoon characters. Any photos you share are only used to capture their likeness.') : t('cs.st_real_d', 'Painted in our signature real look, with characters that look true to life.');
+    if (info) { applyCoverPhoto(document.getElementById('summary-cover'), info); applyCoverPhoto(document.getElementById('story-chip-swatch'), info); }
+  }
+  function setCustomStyle(v) {
+    customStyle = v === 'cartoon3d' ? 'cartoon3d' : 'real';
+    try { const u = new URL(location.href); if (customStyle === 'cartoon3d') u.searchParams.set('style', 'cartoon3d'); else u.searchParams.delete('style'); history.replaceState(history.state, '', u); } catch (_) {}
+    paintCustomStyle();
+    if (typeof checkDetailsComplete === 'function') checkDetailsComplete();
+  }
+  document.querySelectorAll('[data-cs-style]').forEach(b => b.addEventListener('click', () => setCustomStyle(b.dataset.csStyle)));
   // The welcome note is required for this story: keep the message box open and drop "keep the story's own message".
   function applyCustomMsgMode() {
     const on = isCustomStory();
@@ -2240,7 +2272,9 @@
       story: document.getElementById('story-input').value,
       slug: (storyInfo && storyInfo.slug) || null,
       // Cart thumbnail matches the book's language: Arabic book -> Arabic cover (when uploaded).
-      coverUrl: (storyInfo && ((bookLang() === 'ar' && storyInfo.cover_image_url_ar) || storyInfo.cover_image_url_en || storyInfo.cover_image_url)) || null,
+      coverUrl: (storyInfo && (styleFor(storyInfo) === 'cartoon3d' ? cartoonCoverOf(storyInfo) : ((bookLang() === 'ar' && storyInfo.cover_image_url_ar) || storyInfo.cover_image_url_en || storyInfo.cover_image_url))) || null,
+      // Completely Customised Story look (3 Dec 2026): 'real' | 'cartoon3d'; null for every other story.
+      storyStyle: styleFor(storyInfo),
       theme: STORY_THEMES[document.getElementById('story-input').value] || 'courage',
       childName: bookName(), // the name exactly as printed, in the book language
       childNameTyped: nameInput.value.trim(),
@@ -2297,7 +2331,7 @@
     extraPhotoFiles = [];
     extraCharChoice = null;
     resetFam();
-    customChars = []; document.getElementById('cs-brief').value = ''; document.getElementById('cs-consent').checked = false;
+    customChars = []; document.getElementById('cs-brief').value = ''; document.getElementById('cs-consent').checked = false; customStyle = 'real';
     document.getElementById('extra-char-upload-wrap').style.display = 'none';
     document.querySelectorAll('.extra-char-btn').forEach(b => b.classList.remove('selected'));
     checkDetailsComplete();

@@ -276,6 +276,7 @@
           ${item.extraCharacterName ? `<div class="meta" style="color:var(--coral);">+ ${item.extraCharacterName} (real photo)</div>` : ''}
           ${item.photoLater ? `<div class="meta">📷 ${t('ph.cart_meta', "Photo: you'll add it after ordering")}</div>` : ''}
           ${window.HikayaFamily && window.HikayaFamily.summary(item) ? `<div class="meta">👪 ${window.HikayaFamily.summary(item)}</div>` : ''}
+          ${item.storyStyle ? `<div class="meta">${escH(item.storyStyle === 'cartoon3d' ? t('cs.cart_toon', '3D cartoon story') : t('cs.cart_real', 'Real-look story'))}</div>` : ''}
           ${item.storyBrief ? `<div class="meta">✎ ${escH(t('cs.cart_brief', 'Your story brief added'))}${(item.customCharacters || []).length ? ' · ' + escH(t('cs.cart_chars', '{n} extra characters').replace('{n}', item.customCharacters.length)) : ''}</div>` : ''}
           <div class="item-actions"><a class="edit-btn" href="${editHref(item)}">${escH(t('ce.edit', 'Edit details'))}</a><button type="button" class="remove-btn" data-id="${item.id}">${t('cart.remove', 'Remove')}</button></div>
         </div>

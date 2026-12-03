@@ -36,7 +36,7 @@
   const ico = k => `<span class="ico" aria-hidden="true">${SVG[k] || SVG.confidence}</span>`;
   const groupOf = H.groupOf;
   const inGroup = (s, g) => !g || (s.moments || []).some(m => THEME_GROUPS[g].includes(m));
-  const sortFeatured = list => [...list].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0));
+  const sortFeatured = list => [...list].sort((a, b) => H.shopRank(a) - H.shopRank(b) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0));
 
   /* ================= Stories collection ================= */
   async function stories() {
@@ -124,6 +124,10 @@
     root.removeAttribute('aria-busy'); const ld = document.getElementById('st-loading'); if (ld) ld.remove();
     if (!s) { document.getElementById('not-found').hidden = false; root.hidden = true; delete document.body.dataset.waTopic; H.refreshWhatsApp && H.refreshWhatsApp(); return; }
     let openLook = null, lookOpenedFromHash = false;
+    /* 3D cartoon (3 Dec 2026): stories with cartoon_option (the Completely Customised Story) let the parent pick
+       the look: real (default, page as before) or 3D cartoon (cartoon cover + a short explanation). */
+    let pdpStyle = H.hasCartoon(s) && /^(cartoon|cartoon3d|3d)$/i.test(qs.get('style') || '') ? 'cartoon3d' : 'real';
+    const styleHref = () => H.personaliseHref(s) + (pdpStyle === 'cartoon3d' ? '&style=cartoon3d' : '');
     function images() {
       const pv = Array.isArray(s.preview_images) ? s.preview_images.filter(Boolean) : [];
       return s.open_book_image_url ? [s.open_book_image_url].concat(pv) : pv;
@@ -178,6 +182,23 @@
       }
       main.__galLen = gal.length; main.__galShow = show;
     }
+    function renderStylePicker() {
+      let box = document.getElementById('st-style');
+      if (!H.hasCartoon(s)) { if (box) box.remove(); return; }
+      if (!box) { box = document.createElement('div'); box.id = 'st-style'; box.className = 'st-style'; document.getElementById('st-price').after(box); }
+      const thumb = u => /\/story-assets\/[^/]+\/cover(-3d)?\.jpg$/.test(u || '') ? u.replace(/\.jpg$/, '-300.webp') : u;
+      const pic = v => thumb(v === 'cartoon3d' ? H.cartoonCover(s) : (s.cover_image_url_en || s.cover_image_url));
+      const opt = (v, k) => `<button type="button" class="st-style-opt${pdpStyle === v ? ' on' : ''}" data-style="${v}" aria-pressed="${pdpStyle === v}">${pic(v) ? `<img src="${esc(pic(v))}" alt="" width="36" height="36" loading="lazy" decoding="async">` : ''}<span>${esc(t('cs.' + k))}</span></button>`;
+      box.innerHTML = `<p class="st-style-t">${esc(t('cs.st_t', 'Choose the look'))}</p><div class="st-style-row" role="group" aria-label="${esc(t('cs.st_t', 'Choose the look'))}">${opt('real', 'st_real')}${opt('cartoon3d', 'st_toon')}</div><p class="st-style-d" aria-live="polite">${esc(t(pdpStyle === 'cartoon3d' ? 'cs.st_toon_d' : 'cs.st_real_d'))}</p>`;
+      box.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => {
+        if (pdpStyle === b.dataset.style) return;
+        pdpStyle = b.dataset.style;
+        try { const u = new URL(location.href); if (pdpStyle === 'cartoon3d') u.searchParams.set('style', 'cartoon3d'); else u.searchParams.delete('style'); history.replaceState(history.state, '', u); } catch (_) {}
+        try { window.hikayaTrackEvent && window.hikayaTrackEvent('story_style_pick', { story: s.slug, style: pdpStyle }); } catch (_) {}
+        render();
+        const again = document.querySelector('#st-style [data-style="' + pdpStyle + '"]'); if (again) again.focus();
+      }));
+    }
     function render() {
       const plain = H.titlePlain(s);
       if (H.seoLang() !== H.lang()) document.title = `${plain} | ${H.lang() === 'ar' ? 'حكاية' : 'Hikaya'}`;
@@ -206,8 +227,9 @@
       // No free cover preview for this story: hide its "how it works" link, and the first-order strip at the top.
       document.querySelectorAll('.buy .cp-try').forEach(el => { el.hidden = !!s.custom_story; });
       if (!noDisc && window.hikayaRenderWelcome) window.hikayaRenderWelcome();
-      document.getElementById('st-cta').href = H.personaliseHref(s);
-      document.querySelectorAll('[data-st-cta]').forEach(a => { a.href = H.personaliseHref(s); });
+      document.getElementById('st-cta').href = styleHref();
+      document.querySelectorAll('[data-st-cta]').forEach(a => { a.href = styleHref(); });
+      renderStylePicker();
       /* Gallery (Nov 2026): when the story has its designed product photos (admin: "Story page photos",
          e.g. the cover with a background, on a table, in the gift box) they are shown here with thumbnails,
          in the visitor's language (Arabic photos fall back to the English ones). Without them: the flat front
@@ -215,7 +237,11 @@
       const main = document.getElementById('st-main');
       const thumbs = document.getElementById('st-thumbs');
       const gal = (s.gallery_images || []).slice(0, 4);
-      if (gal.length) renderGallery(main, thumbs, gal, plain);
+      if (pdpStyle === 'cartoon3d') {
+        main.innerHTML = H.coverHtml({ slug: s.slug, title: s.title, title_ar: s.title_ar, cover: H.cartoonCover(s) }, '', { alt: true, eager: true });
+        main.__galLen = 0; main.__galShow = null;
+        thumbs.hidden = true; thumbs.innerHTML = '';
+      } else if (gal.length) renderGallery(main, thumbs, gal, plain);
       else {
         main.innerHTML = H.coverHtml(s, '', { alt: true, eager: true });
         main.__galLen = 0; main.__galShow = null;

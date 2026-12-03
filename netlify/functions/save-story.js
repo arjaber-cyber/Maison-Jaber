@@ -46,7 +46,7 @@ exports.handler = async (event) => {
   }
 
   const { title, titleAr, moments: rawMoments, ageBands: rawAgeBands, theme: rawTheme, collection, ageRanges, description, descriptionAr, coverGradient,
-    hasExtraCharacter, extraCharacterName, extraCharacterFeeAed, active, slug: existingSlug } = payload;
+    hasExtraCharacter, extraCharacterName, extraCharacterFeeAed, active, cartoonOption, slug: existingSlug } = payload;
 
   const moments = cleanList(rawMoments, MOMENT_IDS);
   const ageBands = cleanAges(rawAgeBands);
@@ -80,6 +80,8 @@ exports.handler = async (event) => {
     extra_character_name: hasExtraCharacter ? extraCharacterName : null,
     extra_character_fee_aed: hasExtraCharacter ? Number(extraCharacterFeeAed) || 50 : 0,
     active: active !== false,
+    // 3D cartoon look switch (3 Dec 2026): only sent by the admin form for the Completely Customised Story.
+    ...(typeof cartoonOption === 'boolean' ? { cartoon_option: cartoonOption } : {}),
   };
 
   try {

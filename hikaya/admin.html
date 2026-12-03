@@ -668,6 +668,11 @@
       <input type="checkbox" id="story-has-extra" />
       <label for="story-has-extra" data-i18n="admin.story_extra_label">This story has an optional extra character (e.g. a parent) customers can personalize</label>
     </div>
+    <!-- 3D cartoon look (3 Dec 2026): only for the Completely Customised Story -->
+    <div class="story-extra-toggle" id="story-cartoon-row" style="display:none;">
+      <input type="checkbox" id="story-cartoon" />
+      <label for="story-cartoon">Offer a 3D cartoon version (customers choose Real look or 3D cartoon; the 3D cartoon cover shows when they pick it)</label>
+    </div>
     <div class="story-form-grid" id="story-extra-fields" style="display:none;">
       <div>
         <label class="field-label" data-i18n="admin.story_extra_name">Character Name</label>
@@ -1026,6 +1031,7 @@
               <h4>${stEsc(s.title)}
                 ${s.has_extra_character ? `<span class="extra-tag">+ ${stEsc(s.extra_character_name)} (AED ${stEsc(s.extra_character_fee_aed)})</span>` : ''}
                 ${s.built_in ? '<span class="built-in-tag">Original</span>' : ''}
+                ${s.custom_story && s.cartoon_option ? '<span class="extra-tag">Real look + 3D cartoon</span>' : ''}
               </h4>
               <p>${s.collection ? stEsc(s.collection) : '<em>no collection label</em>'}${s.cover_image_url ? '' : ' · <em>no cover photo yet</em>'}</p>
               <div class="story-tags">${(s.moments || []).length
@@ -1441,6 +1447,9 @@
     document.getElementById('story-extra-fields').style.display = story.has_extra_character ? 'grid' : 'none';
     document.getElementById('story-extra-name').value = story.extra_character_name || '';
     document.getElementById('story-extra-fee').value = story.extra_character_fee_aed || 50;
+    document.getElementById('story-cartoon-row').style.display = story.custom_story ? 'flex' : 'none';
+    document.getElementById('story-cartoon').checked = !!story.cartoon_option;
+    document.getElementById('story-cartoon-row').dataset.custom = story.custom_story ? '1' : '';
     document.getElementById('story-cancel-btn').style.display = 'inline-block';
     document.getElementById('story-cover-input').value = '';
     document.getElementById('story-cover-preview').style.backgroundImage = story.cover_image_url ? `url('${story.cover_image_url}')` : '';
@@ -1464,6 +1473,9 @@
     document.getElementById('story-extra-fields').style.display = 'none';
     document.getElementById('story-extra-name').value = '';
     document.getElementById('story-extra-fee').value = 50;
+    document.getElementById('story-cartoon-row').style.display = 'none';
+    document.getElementById('story-cartoon-row').dataset.custom = '';
+    document.getElementById('story-cartoon').checked = false;
     document.getElementById('story-cancel-btn').style.display = 'none';
     document.getElementById('story-form-status').textContent = '';
     document.getElementById('story-cover-input').value = '';
@@ -1532,6 +1544,7 @@
           hasExtraCharacter: hasExtra,
           extraCharacterName: document.getElementById('story-extra-name').value.trim(),
           extraCharacterFeeAed: document.getElementById('story-extra-fee').value,
+          ...(document.getElementById('story-cartoon-row').dataset.custom ? { cartoonOption: document.getElementById('story-cartoon').checked } : {}),
         }),
       });
       const data = await res.json();

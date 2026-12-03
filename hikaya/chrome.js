@@ -450,7 +450,7 @@
        Speed (Nov 2026): every shop cover also has a 900px WebP (cover-900.webp, ~80 KB instead of ~250 KB),
        so phones with sharp screens and the story page's main cover no longer download the 1200px JPG.
        If a size is ever missing (e.g. a new story without it), the image drops its size list and uses src. */
-    const shop = /\/story-assets\/[^/]+\/cover(-ar)?\.jpg$/.test(s.cover || '');
+    const shop = /\/story-assets\/[^/]+\/cover(-ar|-3d)?\.jpg$/.test(s.cover || '');
     const small = shop && !opts.eager ? s.cover.replace(/\.jpg$/, '-600.jpg') : '';
     /* sizes = how wide a card really is: ~62vw in the phone carousels, ~46vw in the phone grid, ~300px on desktop.
        (It used to say 92vw on phones, which made phones download the 1200px file for a ~230px card.) */
@@ -560,6 +560,19 @@
      UAE National Day and Christmas books. Tags stay as they are (nothing leaves the catalogue); on an occasion page,
      stories tied to a different season simply move to the back. KEEP IN SYNC with netlify/edge-functions/hikaya-seo.js. */
   const SEASONS = { christmas: s => (s.occasions || []).includes('christmas') || /christmas/i.test(s.slug || ''), nationalday: s => /national-day/i.test(s.slug || '') };
+  /* Shop order (3 Dec 2026): the Completely Customised Story always comes first, then the Christmas stories
+     (until 25 Dec), then everything else in its usual order. Used as the first sort key on the homepage shelves,
+     the stories page ("Featured" sort), age pages and "they may also love". KEEP IN SYNC with hikaya-seo.js. */
+  const CHRISTMAS_FIRST_UNTIL = '2026-12-26';
+  function shopRank(s) {
+    if (s && s.custom_story) return 0;
+    if (new Date().toISOString().slice(0, 10) < CHRISTMAS_FIRST_UNTIL && SEASONS.christmas(s)) return 1;
+    return 2;
+  }
+  /* 3D cartoon style (3 Dec 2026): only stories with cartoon_option on (the Completely Customised Story). */
+  const CARTOON_COVER_FALLBACK = 'https://maison-jaber.com/story-assets/completely-customised-story/cover-3d.jpg';
+  function hasCartoon(s) { return !!(s && s.cartoon_option); }
+  function cartoonCover(s) { return (s && s.cartoon_cover_url) || CARTOON_COVER_FALLBACK; }
   function occasionRank(list, k) {
     if (!k) return list;
     const other = s => Object.keys(SEASONS).some(season => season !== k && SEASONS[season](s));
@@ -648,7 +661,7 @@
     if (lang() === 'ar' && SEO_LANG) { const p = new URLSearchParams(q); p.set('lang', 'ar'); q = '?' + p.toString(); }
     if (window.__PREVIEW_QS != null) { window.__PREVIEW_QS = q; return; } try { history.replaceState(null, '', location.pathname + q); } catch (_) {}
   }
-  window.Hikaya = { setCanonical, seoLang: () => SEO_LANG, refreshWhatsApp: () => renderWhatsApp(), priceHtml, arPunct, tpl, oneLiner, personaliseHref, skeletonHtml, etaText, etaShort, etaDays, openPhotoPrivacy: () => openPrivacy(), tIn, arTitle, rangeText, title, THEMES, groupOf, groupLabel, qs: () => new URLSearchParams(qsStr()), setQS, t, lang, esc, isRTL, loadCatalog, localizeStory, cardHtml, coverHtml, ageText, themeLabel, familyCopy, titleHtml, titlePlain, premise, localized, storyHref, inBand, initCarousels, deliveryText, priceNow, priceWas, storyPriceValue, regionKey, ARR, OCCASIONS, occasion, occasionLabel, inOccasion, occasionRank, occIcon };
+  window.Hikaya = { shopRank, hasCartoon, cartoonCover, setCanonical, seoLang: () => SEO_LANG, refreshWhatsApp: () => renderWhatsApp(), priceHtml, arPunct, tpl, oneLiner, personaliseHref, skeletonHtml, etaText, etaShort, etaDays, openPhotoPrivacy: () => openPrivacy(), tIn, arTitle, rangeText, title, THEMES, groupOf, groupLabel, qs: () => new URLSearchParams(qsStr()), setQS, t, lang, esc, isRTL, loadCatalog, localizeStory, cardHtml, coverHtml, ageText, themeLabel, familyCopy, titleHtml, titlePlain, premise, localized, storyHref, inBand, initCarousels, deliveryText, priceNow, priceWas, storyPriceValue, regionKey, ARR, OCCASIONS, occasion, occasionLabel, inOccasion, occasionRank, occIcon };
 
   /* ---------------- Production namespace (QA 19 Oct 2026) ----------------
      The /hikaya/ shop is served from the /test5/ files. Relative links already stay inside
