@@ -410,7 +410,14 @@ function promptCharacter(job: any) {
   const girl = /girl|female/i.test(job.child_gender ?? "");
   const toon = job.variant === "char-3d";
   const style = toon
-    ? `STYLE: a high-quality 3D animated family-film character render: soft rounded stylised forms, slightly larger expressive eyes, smooth skin with a gentle glow, soft cinematic studio lighting, rich but warm colours. Stylised, yet the child must still be clearly recognisable as the child in the photo.`
+    ? `STYLE: a fully stylised 3D CG CARTOON CHARACTER, exactly like a lead character in a modern big-studio 3D animated family film. This must clearly be a cartoon, never a realistic person or a retouched photo:
+- noticeably bigger, rounder, glossy eyes with large irises and bright catchlights; simplified small nose; simplified, smooth mouth shapes;
+- head slightly larger in proportion to the body, softer rounder cheeks and chin, cartoon proportions;
+- smooth, poreless, matte-satin CG skin with soft subsurface glow (no photographic skin texture, no fine skin detail);
+- hair sculpted into soft, chunky 3D clumps and strands, as in animation, not individual photographic hairs;
+- clothes rendered as clean, simplified 3D fabric with soft folds;
+- soft cinematic 3D studio lighting with a gentle rim light.
+Keep the child instantly recognisable through the things that matter: face shape, skin tone, hair colour, hairstyle and length, eye colour, glasses, freckles and any gap in the teeth.`
     : `STYLE: a warm, painterly-realistic storybook illustration, like the cover of a luxury children's book: true-to-life proportions and features, soft golden-hour light, gentle painted brush texture, rich warm colours. It must look hand-painted, never like an edited photo, and never like a cartoon.`;
   const head = girl
     ? `HEAD: if she wears a hijab in the photo, keep a simple, neat hijab in a soft colour. Remove every other kind of headwear (caps, hats, hoods, headbands, sunglasses on the head) and show her natural hair as in the photo.`
@@ -464,7 +471,7 @@ async function qaCharacter(job: any, photo: Uint8Array, result: Uint8Array) {
 Reply with JSON only:
 {"likeness": <1-5, would a parent instantly recognise the child in A as the character in B>,
  "one_person": <true if B shows exactly one person>,
- "style_ok": <true if B clearly is ${toon ? "a 3D animated cartoon character" : "a painterly-realistic illustration"}>,
+ "style_ok": <true if B clearly is ${toon ? "a stylised 3D CG cartoon character from an animated film (big cartoon eyes, simplified features, CG skin and sculpted hair); FALSE if it looks like a realistic person, a retouched photo or a realistic painting" : "a painterly-realistic illustration"}>,
  "headwear_ok": <true if ${boy ? "the boy wears nothing on his head" : "the girl wears no headwear except possibly a hijab"}>,
  "outfit_ok": <true if the outfit is neat and ${boy ? "is a boy's outfit (no dress, skirt, frills or girly details)" : "is appropriate and modest"}>,
  "gender_ok": <true if the character clearly reads as a ${boy ? "boy" : "girl"}>,
