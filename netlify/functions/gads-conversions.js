@@ -65,8 +65,16 @@ function errCode(httpStatus, body) {
   return s.replace(/[A-Za-z0-9_-]{25,}/g, '…').slice(0, 200);
 }
 
-function serviceAccount() {
-  const raw = process.env.GOOGLE_DM_SERVICE_ACCOUNT;
+// The key is too big for Netlify's 4 KB function-environment limit (5 Dec 2026), so it lives in
+// Supabase Vault (secret name 'gads_service_account'), read through the service-role-only RPC
+// get_gads_service_account(). GOOGLE_DM_SERVICE_ACCOUNT in Netlify still wins if ever set.
+async function vaultServiceAccount() {
+  if (process.env.GOOGLE_DM_SERVICE_ACCOUNT || !SUPABASE_KEY) return serviceAccount();
+  try { return serviceAccount(await rpc('get_gads_service_account', {})); } catch { return null; }
+}
+
+function serviceAccount(fromVault) {
+  const raw = process.env.GOOGLE_DM_SERVICE_ACCOUNT || (typeof fromVault === 'string' ? fromVault : null);
   if (!raw) return null;
   try {
     const txt = raw.trim().startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
@@ -171,9 +179,9 @@ async function sendDue(token) {
 }
 
 exports.handler = async () => {
-  const sa = serviceAccount();
+  const sa = await vaultServiceAccount();
   if (!SUPABASE_KEY || !sa || !ACTION_ID || !CUSTOMER_ID) {
-    console.log('gads-conversions: not configured yet (needs GOOGLE_DM_SERVICE_ACCOUNT and GADS_CONVERSION_ACTION_ID); nothing sent');
+    console.log('gads-conversions: not configured yet (needs the Vault secret gads_service_account and GADS_CONVERSION_ACTION_ID); nothing sent');
     return { statusCode: 200, body: 'not configured' };
   }
   try {
