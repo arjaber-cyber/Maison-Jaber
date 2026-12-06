@@ -1846,6 +1846,7 @@ html.vx-social #track-new > li:nth-child(n+4) { display: none; }
 .hk-wb-cv { width: 46px; height: 46px; border-radius: 8px; flex: none; background: var(--sand, #F3EADC) center/cover no-repeat; overflow: hidden; }
 .hk-wb-tx { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-soft, #6B5A4E); }
 .hk-wb-tx b { font-size: 14px; color: var(--ink, #3B2A1E); }
+.hk-wb-code { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--brand-dark, #5A3A24); }
 .hk-wb-go { flex: none; background: var(--brand-dark, #5A3A24); color: #fff; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; text-decoration: none; }
 .hk-wb-x { flex: none; background: none; border: 0; font-size: 20px; line-height: 1; color: #A8988A; cursor: pointer; padding: 2px 4px; }
 

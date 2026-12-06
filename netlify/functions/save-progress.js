@@ -10,9 +10,13 @@
 //  - Only what the parent typed is saved; photos are never sent here (they stay on the device).
 //  - The link carries a random token; only its SHA-256 hash is stored. Links work for 14 days and
 //    expired rows are deleted on the next save.
-//  - The email is used only to send this link (no marketing, no reminders). At most 3 links per
-//    address per day.
-//  - The owner gets an anonymous WhatsApp note (story and age only, never the email or name).
+//  - The email is used to send this link, and (Dec 2026) the parent is told we may check in once to
+//    help them finish. At most 3 links per address per day.
+//  - Offers only with the parent's own tick (opt_in): the address then joins newsletter_subscribers
+//    (source save_progress). No tick, no promotions.
+//  - The owner gets a WhatsApp note with the email (Dec 2026), so he can personally help them finish.
+//    The child's name and the photo are never in it.
+//  - placement: which step the box was on (details | photo | review).
 
 const R = require('./_recovery');
 const { LANGS: BOOK_LANGS } = require('./_bookLangs');
@@ -69,6 +73,8 @@ exports.handler = async (event) => {
   if (!R.validEmail(email)) return json(400, { error: 'email' });
   const draft = cleanDraft(p.draft);
   const lang = p.lang === 'ar' ? 'ar' : 'en';
+  const optIn = p.opt_in === true;
+  const placement = ['details', 'photo', 'review'].includes(p.placement) ? p.placement : 'photo';
 
   try {
     // Housekeeping: expired links are deleted, and an address gets at most PER_DAY links a day.
@@ -95,9 +101,18 @@ exports.handler = async (event) => {
     const sent = await sendEmail({ to: email, subject: mail.subject, html: mail.html });
     if (!sent || !sent.sent) { console.error('save-progress: email failed', sent && sent.reason); return json(502, { error: 'email_send' }); }
 
+    if (optIn) {
+      try {
+        const chk = await R.sb(`newsletter_subscribers?email=eq.${encodeURIComponent(email)}&select=email`);
+        const isNew = chk.ok ? (await chk.json()).length === 0 : true;
+        if (isNew) await R.sb('newsletter_subscribers?on_conflict=email', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ email, lang, subscribed_at: new Date().toISOString(), source: 'save_progress', country: row.country }) });
+      } catch (e) { console.warn('save-progress: opt-in save failed', e.message); }
+    }
+
     try {
       await sendOwnerAlert('A shopper saved their progress',
-        `Asked for a link to finish later at the photo step · ${draft.storyTitle || draft.story || 'no story yet'}${draft.childAge ? ' · age ' + draft.childAge : ''} · ${row.country || 'country unknown'} · ${lang === 'ar' ? 'Arabic' : 'English'} site.`);
+        `${email} · asked for a link to finish later at the ${placement} step · ${draft.storyTitle || draft.story || 'no story yet'}${draft.childAge ? ' · age ' + draft.childAge : ''} · ${row.country || 'country unknown'} · ${lang === 'ar' ? 'Arabic' : 'English'} site · offers: ${optIn ? 'yes' : 'no'}.`);
     } catch (_) { /* never blocks the email */ }
     return json(200, { sent: true });
   } catch (err) {

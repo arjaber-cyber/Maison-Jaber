@@ -107,6 +107,17 @@
     r_label: { en: 'AI preview', ar: 'معاينة بالذكاء الاصطناعي' },
     r_disclaimer: { en: 'This is an AI-generated preview for illustration only, shown in low resolution with a watermark. Your printed book is carefully finished in much higher quality, so details, colours and likeness may differ slightly. The preview is for your personal viewing only.', ar: 'هذه معاينة مُنشأة بالذكاء الاصطناعي للتوضيح فقط، معروضة بدقة منخفضة مع علامة مائية، ويُنفَّذ كتابك المطبوع بعناية وبجودة أعلى بكثير، لذا قد تختلف التفاصيل والألوان والشبه قليلًا، والمعاينة لمشاهدتك الشخصية فقط' },
     r_order: { en: 'Create their book', ar: 'اصنع كتابهم' },
+    m_title: { en: 'Email me {name}’s cover', ar: 'أرسلوا غلاف {name} إلى بريدي' },
+    m_title0: { en: 'Email me this cover', ar: 'أرسلوا هذا الغلاف إلى بريدي' },
+    m_ph: { en: 'Your email', ar: 'بريدك الإلكتروني' },
+    m_send: { en: 'Send', ar: 'أرسل' },
+    m_opt: { en: 'Also send me Hikaya offers and new stories', ar: 'أرسلوا لي أيضًا عروض حكاية والقصص الجديدة' },
+    m_sending: { en: 'Sending…', ar: 'جارٍ الإرسال…' },
+    m_ok: { en: 'Sent! Check your inbox for the cover.', ar: 'تم الإرسال، تجد الغلاف في بريدك' },
+    m_bad: { en: 'Please check the email address.', ar: 'تحقق من البريد الإلكتروني من فضلك' },
+    m_other: { en: 'This cover was already sent to another email.', ar: 'أُرسل هذا الغلاف إلى بريد آخر من قبل' },
+    m_gone: { en: 'This preview has expired. Make a new one to get it by email.', ar: 'انتهت صلاحية هذه المعاينة، اصنع واحدة جديدة لتصلك بالبريد' },
+    m_err: { en: "We couldn't send it. Please try again.", ar: 'تعذّر الإرسال، حاول مرة أخرى' },
 
     // Completely Customised Story (Dec 2026): the preview makes the child's character (real look or 3D cartoon), not a cover.
     char_title: { en: 'See your child as a story character', ar: 'شاهد طفلك بطلًا لقصته' },

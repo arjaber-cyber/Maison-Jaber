@@ -344,6 +344,10 @@
     wb_cover: { en: 'Welcome back, {name}’s cover is still here', ar: 'أهلًا بعودتك، غلاف {name} ما زال هنا' },
     wb_d: { en: '{story} · all details saved', ar: '{story} · كل التفاصيل محفوظة' },
     wb_btn: { en: 'Continue', ar: 'أكمل' },
+    wb_story: { en: 'Welcome back, {name}’s story is waiting', ar: 'أهلًا بعودتك، قصة {name} بانتظارك' },
+    wb_story0: { en: 'Welcome back, pick up where you left off', ar: 'أهلًا بعودتك، أكمل من حيث توقفت' },
+    wb_kept: { en: '{story} · we kept what you typed', ar: '{story} · احتفظنا بما كتبته' },
+    wb_code: { en: 'First order? {code} takes {amt} off', ar: 'أول طلب؟ الكود {code} يخصم {amt}' },
     wb_close: { en: 'Dismiss', ar: 'إغلاق' },
   };
   T.reels = {

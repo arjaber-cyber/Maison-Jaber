@@ -65,6 +65,16 @@
   .cp-go { width: 100%; margin-top: 18px; }
   .cp-go[disabled] { opacity: .55; cursor: not-allowed; }
   .cp-left { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 10px 0 0; }
+  .cp-mail { max-width: 420px; margin: 18px auto 0; padding: 14px 14px 12px; border: 1px solid var(--line-soft, #E4D8C6); border-radius: 14px; background: #fff; text-align: start; }
+  .cp-mail-t { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink); text-align: center; }
+  .cp-mail-row { display: flex; gap: 8px; }
+  .cp-mail-row input { flex: 1; min-width: 0; border: 1.5px solid #E2D5C3; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; background: #fff; }
+  .cp-mail-row .btn { flex: 0 0 auto; padding: 10px 18px; }
+  .cp-mail-opt { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; font-size: 12.5px; line-height: 1.35; cursor: pointer; color: var(--ink-soft); }
+  .cp-mail-opt input { margin: 2px 0 0; flex: none; width: 16px; height: 16px; accent-color: var(--brand-dark, #5A3A24); }
+  .cp-mail-msg { margin: 8px 0 0; font-size: 12.5px; text-align: center; }
+  .cp-mail-msg.ok { color: #3d5a26; font-weight: 700; }
+  .cp-mail-msg.err { color: var(--coral-deep, #b5563b); font-weight: 700; }
   .cp-msg { text-align: center; font-size: 14px; margin: 12px 0 0; color: #A23B2A; }
   .cp-wait { text-align: center; padding: 40px 10px; }
   .cp-wait h2 { font-family: var(--serif); font-size: 1.8rem; font-weight: 600; }
@@ -224,6 +234,12 @@
     <div class="cp-actions">
       <a class="btn btn-primary" id="r-order" href="personalize.html"><span id="r-order-t" data-i18n="cp.r_order">Create their book</span> <span class="arr" aria-hidden="true">→</span></a>
       <button type="button" class="btn btn-secondary" id="r-again" data-i18n="cp.r_again">Try another story</button>
+    </div>
+    <div class="cp-mail" id="r-mail">
+      <p class="cp-mail-t" id="m-title"></p>
+      <div class="cp-mail-row"><input type="email" id="m-email" autocomplete="email" inputmode="email" dir="ltr" placeholder="Your email" data-i18n-placeholder="cp.m_ph" aria-label="Your email" data-i18n-aria="cp.m_ph" /><button type="button" class="btn btn-secondary" id="m-send" data-i18n="cp.m_send">Send</button></div>
+      <label class="cp-mail-opt"><input type="checkbox" id="m-opt" /> <span data-i18n="cp.m_opt">Also send me Hikaya offers and new stories</span></label>
+      <p class="cp-mail-msg" id="m-msg" role="status" aria-live="polite" hidden></p>
     </div>
     <p class="cp-left" id="r-left"></p>
   </div>
@@ -664,7 +680,7 @@
         if (r.id && !p.id) { p.id = r.id; pendingSet(p); }
         if (r.child && r.child.name) { child = r.child; if (child.story) state.slug = child.story; setTitle(); }
         if (typeof r.remaining === 'number') setLeft(r.remaining);
-        if (r.status === 'ok' && r.preview_url) { stop(); pendingClear(); showResult(r.preview_url, child || {}, p.id); track('cover_preview_ok', { story: child && child.story, resumed: !!resumed, secs: Math.round((Date.now() - t0) / 1000) }); track('cover_preview_completed', { story: child && child.story, resumed: !!resumed }); markDone(child && child.story); return; }
+        if (r.status === 'ok' && r.preview_url) { stop(); pendingClear(); showResult(r.preview_url, child || {}, p.id, p.rid); track('cover_preview_ok', { story: child && child.story, resumed: !!resumed, secs: Math.round((Date.now() - t0) / 1000) }); track('cover_preview_completed', { story: child && child.story, resumed: !!resumed }); markDone(child && child.story); return; }
         if (r.status === 'failed') { finish('e_failed'); return; }
         if (r.status === 'rejected') {
           finish(r.reason === 'group' ? 'photo_many' : r.reason === 'noface' ? 'photo_noface' : 'e_rejected');
@@ -695,8 +711,9 @@
     if (child) { if (child.story) state.slug = child.story; applyChild(child); }
     updateGo();
   }
-  function showResult(url, child, previewId) {
+  function showResult(url, child, previewId, rid) {
     child = child || {}; state.gender = child.gender || state.gender;
+    resetMail(child, rid);
     const ch = !!child.look;
     $('v-result').classList.toggle('is-char', ch);
     $('r-title').textContent = T(ch ? (child.gender === 'girl' ? 'r_char_title_f' : 'r_char_title') : child.gender === 'girl' ? 'r_title_f' : 'r_title', { name: child.name });
@@ -717,6 +734,42 @@
     show('v-result');
   }
   $('r-again').addEventListener('click', () => { err(''); show('v-form'); updateGo(); });
+  /* Email me the cover (Dec 2026): the parent can get this preview by email. Since the preview stopped needing a
+     sign-in, this is the only way a warm parent who leaves can still be reached, so it is worth offering. Offers only
+     with their own tick. The server checks the preview is theirs (same guest token / sign-in). */
+  const mail = { rid: '', child: {}, busy: false, done: '' };
+  function mailSay(cls, k) { const m = $('m-msg'); m.hidden = false; m.className = 'cp-mail-msg ' + cls; m.textContent = T(k); }
+  function resetMail(child, rid) {
+    mail.rid = rid || ''; mail.child = child || {}; mail.done = '';
+    $('r-mail').hidden = !mail.rid;
+    $('m-title').textContent = child && child.name ? T('m_title', { name: child.name }) : T('m_title0');
+    $('m-msg').hidden = true; $('m-send').disabled = false;
+  }
+  function mailAmount() {
+    try {
+      const r = window.hikayaRegion ? window.hikayaRegion() : null;
+      const a = window.hikayaCodeAmount ? window.hikayaCodeAmount(20, r) : 20;
+      return window.hikayaFormatPrice ? window.hikayaFormatPrice(a, r) : 'AED ' + a;
+    } catch (e) { return 'AED 20'; }
+  }
+  $('m-email').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('m-send').click(); } });
+  $('m-send').addEventListener('click', async () => {
+    if (mail.busy || !mail.rid) return;
+    const v = $('m-email').value.trim();
+    if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(v)) { mailSay('err', 'm_bad'); $('m-email').focus(); return; }
+    if (mail.done === v.toLowerCase()) { mailSay('ok', 'm_ok'); return; }
+    mail.busy = true; $('m-send').disabled = true; mailSay('', 'm_sending');
+    const s = state.stories.find(x => x.slug === (mail.child.story || state.slug));
+    try {
+      await getSessionSoon();
+      const res = await fetch('/.netlify/functions/cover-preview-email', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, session ? { Authorization: 'Bearer ' + session.access_token } : {}),
+        body: JSON.stringify({ request_id: mail.rid, guest_token: session ? undefined : guestToken, email: v, opt_in: $('m-opt').checked, lang: state.lang, story_title: s ? storyTitle(s) : '', amount: mailAmount() }) });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d.sent) { mail.done = v.toLowerCase(); mailSay('ok', 'm_ok'); track('cover_preview_emailed', { story: mail.child.story || state.slug, opt_in: $('m-opt').checked }); }
+      else mailSay('err', d.error === 'other_email' ? 'm_other' : d.error === 'gone' ? 'm_gone' : 'm_err');
+    } catch (e) { mailSay('err', 'm_err'); }
+    mail.busy = false; $('m-send').disabled = false;
+  });
   $('r-order').addEventListener('click', () => { track('cover_preview_order_click', { story: state.slug }); track('cover_preview_to_personalisation', { story: state.slug }); });
   // Remembered on this device (no child details) so analytics.js can send cover_preview_to_checkout if they go on to check out.
   function markDone(story) { try { localStorage.setItem('hk_cp_done', JSON.stringify({ t: Date.now(), story: story || '' })); } catch (e) {} }

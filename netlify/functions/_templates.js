@@ -208,12 +208,41 @@ function savedProgress(d) {
     ui.p(tr(lang,
       "No good photo right now? You can also order now and add the photo afterwards. For privacy, we never save photos until you order. This link works for 14 days.",
       'ليس لديك صورة مناسبة الآن؟ يمكنك الطلب الآن وإضافة الصورة بعده، وحفاظًا على خصوصيتك لا نحفظ أي صورة قبل الطلب، ويعمل هذا الرابط لمدة 14 يومًا'), lang, true),
-    ui.p(tr(lang, "You're getting this email because you asked for this link. We won't send anything else.", 'وصلتك هذه الرسالة لأنك طلبت هذا الرابط، ولن نرسل لك أي شيء آخر'), lang, true),
+    ui.p(tr(lang, "You're getting this email because you asked for this link. We may check in once to help you finish, and that's all.", 'وصلتك هذه الرسالة لأنك طلبت هذا الرابط، وقد نتواصل معك مرة واحدة لمساعدتك على الإكمال، ولا شيء غير ذلك'), lang, true),
     ui.sign(lang),
   ].join('');
   return {
     subject: tr(lang, `Your saved Hikaya story${child ? ' for ' + d.childName : ''}`, `قصتك المحفوظة في حكاية${child ? ' لـ' + d.childName : ''}`),
     html: emailShell(body, { lang, preheader: tr(lang, 'Your private link to finish ordering.', 'رابطك الخاص لإكمال الطلب') }),
+  };
+}
+
+/* coverPreview({ lang, childName, storyTitle, url, code, amount }) -- Dec 2026. Sent once, straight away,
+   because the parent typed their email under the free cover preview and asked for it. The watermarked
+   preview is attached (preview files are deleted after 2 days, so no link to it). code/amount only when
+   the parent ticked "offers" and the story takes codes. */
+function coverPreview(d) {
+  const lang = d.lang === 'ar' ? 'ar' : 'en';
+  const child = d.childName ? esc(d.childName) : '';
+  const title = d.storyTitle ? esc(d.storyTitle) : '';
+  const big = d.code ? `<p style="margin:2px 0 12px; font-family:Manrope,Arial,sans-serif; font-size:22px; font-weight:700; letter-spacing:.2em; color:#573624;" dir="ltr">${esc(d.code)}</p>` : '';
+  const body = [
+    ui.eyebrow(tr(lang, '✦ Your free cover', '✦ غلافك المجاني'), lang),
+    ui.h(tr(lang, `Here's ${child ? child + "'s" : 'their'} cover`, `هذا غلاف ${child || 'طفلك'}`), lang),
+    ui.p(tr(lang,
+      `We've attached the preview you made${title ? ` for <strong>${title}</strong>` : ''}. It's a quick AI sample with a watermark: the real book is illustrated carefully in much higher quality, across 20 square pages, and arrives in our luxury gift box.`,
+      `أرفقنا المعاينة التي صنعتها${title ? ` لقصة <strong>${title}</strong>` : ''}، وهي عينة سريعة بالذكاء الاصطناعي مع علامة مائية، أما الكتاب الحقيقي فيُرسم بعناية وبجودة أعلى بكثير في 20 صفحة مربعة، ويصلك في علبة هدايا فاخرة`), lang),
+    d.code ? ui.p(tr(lang, `As a welcome, ${esc(d.amount || 'AED 20')} off your first book with this code:`, `وكهدية ترحيب، خصم <bdi dir="ltr">${esc(d.amount || 'AED 20')}</bdi> على أول كتاب بهذا الكود`), lang) : '',
+    big,
+    ui.button(d.url, tr(lang, `Create ${child ? child + "'s" : 'their'} book &rarr;`, `اصنع كتاب ${child || 'طفلك'} &larr;`), lang),
+    ui.p(tr(lang,
+      "You're getting this email because you asked for your cover. The preview is for your personal viewing only.",
+      'وصلتك هذه الرسالة لأنك طلبت غلافك، والمعاينة لمشاهدتك الشخصية فقط'), lang, true),
+    ui.sign(lang),
+  ].join('');
+  return {
+    subject: tr(lang, `${d.childName ? d.childName + "'s" : 'Your'} Hikaya cover`, `غلاف ${d.childName || 'طفلك'} من حكاية`),
+    html: emailShell(body, { lang, preheader: tr(lang, 'Your free cover preview is attached.', 'معاينة غلافك المجانية مرفقة') }),
   };
 }
 
@@ -605,4 +634,4 @@ function welcomeOffer(lang, amount) {
   };
 }
 
-module.exports = { welcomeOffer, savedProgress, trackCode, photoRequest, delayNotice, reviewRequest, feedbackThanks, feedbackAlert, newsletterWelcome, teamDigest, welcome, paymentNotCompleted, orderPrinting, orderCancelled, orderConfirmed, orderShipped, orderDelivered, cartReminder, contactReceived, orderLang, parseItems, countryName };
+module.exports = { welcomeOffer, savedProgress, coverPreview, trackCode, photoRequest, delayNotice, reviewRequest, feedbackThanks, feedbackAlert, newsletterWelcome, teamDigest, welcome, paymentNotCompleted, orderPrinting, orderCancelled, orderConfirmed, orderShipped, orderDelivered, cartReminder, contactReceived, orderLang, parseItems, countryName };
