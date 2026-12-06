@@ -255,6 +255,10 @@
   .ph-save-row input { flex:1; min-width:0; border:1.5px solid #E2D5C3; border-radius:10px; padding:10px 12px; font:inherit; font-size:14px; background:#fff; }
   .ph-save-row button { flex:0 0 auto; padding:10px 16px; border-radius:999px; font-size:14px; }
   .ph-save-note { font-size:12px; opacity:.75; margin:6px 0 0; }
+  .ph-save-opt { display:flex; align-items:flex-start; gap:8px; margin:8px 0 0; font-size:12.5px; line-height:1.35; cursor:pointer; }
+  .ph-save-opt input { margin:2px 0 0; flex:none; width:16px; height:16px; accent-color:var(--brand-dark, #5A3A24); }
+  #wizard-step-details .ph-save, #wizard-step-review .ph-save { margin:14px 0 4px; text-align:center; }
+  #wizard-step-details .ph-save-form, #wizard-step-review .ph-save-form { text-align:start; }
   .ph-save-note.ok { opacity:1; color:#3d5a26; font-weight:700; }
   .ph-save-note.err { opacity:1; color:var(--coral-deep, #b5563b); font-weight:700; }
   .ph-resumed { background:#EEF3E6; border-radius:10px; padding:10px 12px; font-size:13.5px; font-weight:600; margin:0 0 12px; }
@@ -521,6 +525,15 @@
             <input type="hidden" id="child-gender" name="child_gender" />
           </div>
         </div>
+        <div class="ph-save" data-save-place="details">
+          <button type="button" class="ph-save-open" aria-expanded="false" aria-controls="ph-save-form-details"><span aria-hidden="true">✉</span> <span data-i18n="ph.save_link">Not ready yet? Email me a link to finish later</span></button>
+          <div class="ph-save-form" id="ph-save-form-details" hidden>
+            <div class="ph-save-row"><input type="email" class="ph-save-email" autocomplete="email" inputmode="email" dir="ltr" placeholder="Your email" data-i18n-placeholder="ph.save_ph" aria-label="Your email" data-i18n-aria="ph.save_ph" /><button type="button" class="btn-primary ph-save-send" data-i18n="ph.save_btn">Send link</button></div>
+            <label class="ph-save-opt"><input type="checkbox" class="ph-save-optin" /> <span data-i18n="ph.save_opt">Also send me Hikaya offers and new stories</span></label>
+            <p class="ph-save-note" data-i18n="ph.save_note2">We'll email you this link and may check in once to help you finish. Photos aren't saved.</p>
+            <p class="ph-save-note ph-save-msg" role="status" aria-live="polite" hidden></p>
+          </div>
+        </div>
         <div class="wizard-nav">
           <button type="button" class="btn-back" data-step-back="details">&larr; <span data-i18n="personalize.wizard_back">Back</span></button>
           <button type="button" class="btn-primary btn-next" data-step-btn="details" id="details-next-btn" disabled data-i18n="pg.next">Continue →</button>
@@ -562,12 +575,13 @@
           <p id="ph-later-d"></p>
           <button type="button" class="ph-later-link" id="ph-now-btn" data-i18n="ph.later_undo">Add the photo now instead</button>
         </div>
-        <div class="ph-save" id="ph-save">
-          <button type="button" class="ph-save-open" id="ph-save-open" aria-expanded="false" aria-controls="ph-save-form"><span aria-hidden="true">✉</span> <span data-i18n="ph.save_link">Not ready yet? Email me a link to finish later</span></button>
+        <div class="ph-save" data-save-place="photo" id="ph-save">
+          <button type="button" class="ph-save-open" aria-expanded="false" aria-controls="ph-save-form" id="ph-save-open"><span aria-hidden="true">✉</span> <span data-i18n="ph.save_link">Not ready yet? Email me a link to finish later</span></button>
           <div class="ph-save-form" id="ph-save-form" hidden>
-            <div class="ph-save-row"><input type="email" id="ph-save-email" autocomplete="email" inputmode="email" dir="ltr" placeholder="Your email" data-i18n-placeholder="ph.save_ph" aria-label="Your email" data-i18n-aria="ph.save_ph" /><button type="button" class="btn-primary" id="ph-save-send" data-i18n="ph.save_btn">Send link</button></div>
-            <p class="ph-save-note" data-i18n="ph.save_note">We'll only use your email to send this link. Photos aren't saved.</p>
-            <p class="ph-save-note" id="ph-save-msg" role="status" aria-live="polite" hidden></p>
+            <div class="ph-save-row"><input type="email" class="ph-save-email" autocomplete="email" inputmode="email" dir="ltr" placeholder="Your email" data-i18n-placeholder="ph.save_ph" aria-label="Your email" data-i18n-aria="ph.save_ph" /><button type="button" class="btn-primary ph-save-send" data-i18n="ph.save_btn">Send link</button></div>
+            <label class="ph-save-opt"><input type="checkbox" class="ph-save-optin" /> <span data-i18n="ph.save_opt">Also send me Hikaya offers and new stories</span></label>
+            <p class="ph-save-note" data-i18n="ph.save_note2">We'll email you this link and may check in once to help you finish. Photos aren't saved.</p>
+            <p class="ph-save-note ph-save-msg" role="status" aria-live="polite" hidden></p>
           </div>
         </div>
         <details class="photo-guidance">
@@ -724,6 +738,15 @@
         </div>
         <div class="rv-total" id="rv-total"></div>
         <div class="upload-status" id="upload-status" role="status" aria-live="polite" hidden><div class="up-bar"><span id="up-fill"></span></div><p id="up-text"></p></div>
+        <div class="ph-save" data-save-place="review">
+          <button type="button" class="ph-save-open" aria-expanded="false" aria-controls="ph-save-form-review"><span aria-hidden="true">✉</span> <span data-i18n="ph.save_link">Not ready yet? Email me a link to finish later</span></button>
+          <div class="ph-save-form" id="ph-save-form-review" hidden>
+            <div class="ph-save-row"><input type="email" class="ph-save-email" autocomplete="email" inputmode="email" dir="ltr" placeholder="Your email" data-i18n-placeholder="ph.save_ph" aria-label="Your email" data-i18n-aria="ph.save_ph" /><button type="button" class="btn-primary ph-save-send" data-i18n="ph.save_btn">Send link</button></div>
+            <label class="ph-save-opt"><input type="checkbox" class="ph-save-optin" /> <span data-i18n="ph.save_opt">Also send me Hikaya offers and new stories</span></label>
+            <p class="ph-save-note" data-i18n="ph.save_note2">We'll email you this link and may check in once to help you finish. Photos aren't saved.</p>
+            <p class="ph-save-note ph-save-msg" role="status" aria-live="polite" hidden></p>
+          </div>
+        </div>
         <div class="wizard-nav">
           <button type="button" class="btn-back" data-step-back="review">&larr; <span data-i18n="personalize.wizard_back">Back</span></button>
           <button type="button" class="btn-primary" id="continue-order-btn" style="flex:1; justify-content:center;" disabled data-i18n="personalize.continue_btn">Fill in the details above to continue</button>
@@ -1669,13 +1692,31 @@
   /* ---------- Save my progress by email (Nov 2026) ----------
      Optional. Sends a private link that reopens this page with the story, name, age, pronouns, book
      language and message filled in. Photos are never saved (they stay on this device until ordering). */
-  (function savedProgress() {
-    const openBtn = document.getElementById('ph-save-open'), form = document.getElementById('ph-save-form');
-    const email = document.getElementById('ph-save-email'), send = document.getElementById('ph-save-send'), msg = document.getElementById('ph-save-msg');
-    const say = (cls, key, fb) => { msg.hidden = false; msg.className = 'ph-save-note ' + cls; msg.textContent = t(key, fb); };
+  function currentDraft() {
+    const storyKey = document.getElementById('story-input').value;
+    const info = STORY_CATALOG[storyKey] || {};
+    return {
+      story: info.slug || storyKey || '',
+      storyTitle: storyDisplayName(storyKey) || '',
+      coverUrl: info.cover_image_url_en || info.cover_image_url || null,
+      childName: nameInput.value.trim(),
+      childAge: ageInputEl.value || '',
+      gender: document.getElementById('child-gender').value || '',
+      bookLanguage: document.getElementById('book-language').value || '',
+      dedication: document.getElementById('dedication').value.trim(),
+    };
+  }
+  /* Dec 2026: the same "email me a link" box now sits on the details, photo and review steps (it used to be on the
+     photo step only, and nobody who left earlier ever saw it). An unticked box lets the parent also join offers. */
+  document.querySelectorAll('.ph-save[data-save-place]').forEach(function savedProgress(root) {
+    const place = root.getAttribute('data-save-place');
+    const openBtn = root.querySelector('.ph-save-open'), form = root.querySelector('.ph-save-form');
+    const email = root.querySelector('.ph-save-email'), send = root.querySelector('.ph-save-send'), msg = root.querySelector('.ph-save-msg');
+    const optin = root.querySelector('.ph-save-optin');
+    const say = (cls, key, fb) => { msg.hidden = false; msg.className = 'ph-save-note ph-save-msg ' + cls; msg.textContent = t(key, fb); };
     openBtn.addEventListener('click', () => {
       const show = form.hidden; form.hidden = !show; openBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-      if (show) { email.focus(); if (window.hikayaTrackEvent) window.hikayaTrackEvent('save_progress_open', {}); }
+      if (show) { email.focus(); if (window.hikayaTrackEvent) window.hikayaTrackEvent('save_progress_open', { placement: place }); }
     });
     email.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send.click(); } });
     let busy = false;
@@ -1684,31 +1725,40 @@
       const v = email.value.trim();
       if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(v)) { say('err', 'ph.save_err', "We couldn't send it. Please check the email and try again."); email.focus(); return; }
       busy = true; send.disabled = true; say('', 'ph.save_sending', 'Sending…');
-      const storyKey = document.getElementById('story-input').value;
-      const info = STORY_CATALOG[storyKey] || {};
-      const draft = {
-        story: info.slug || storyKey || '',
-        storyTitle: storyDisplayName(storyKey) || '',
-        coverUrl: info.cover_image_url_en || info.cover_image_url || null,
-        childName: nameInput.value.trim(),
-        childAge: ageInputEl.value || '',
-        gender: document.getElementById('child-gender').value || '',
-        bookLanguage: document.getElementById('book-language').value || '',
-        dedication: document.getElementById('dedication').value.trim(),
-      };
+      const draft = currentDraft();
       try {
         const res = await fetch('/.netlify/functions/save-progress', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: v, lang: (window.hikayaLang && window.hikayaLang() === 'ar') ? 'ar' : 'en', country: window.hikayaRegionKey ? window.hikayaRegionKey() : null, draft }) });
+          body: JSON.stringify({ email: v, lang: (window.hikayaLang && window.hikayaLang() === 'ar') ? 'ar' : 'en', country: window.hikayaRegionKey ? window.hikayaRegionKey() : null, draft, placement: place, opt_in: !!(optin && optin.checked) }) });
         const d = await res.json().catch(() => ({}));
         if (!res.ok || !d.sent) throw new Error(d.error || 'failed');
         say('ok', 'ph.save_ok', 'Sent! Check your inbox for a link to pick up where you left off.');
-        if (window.hikayaTrackEvent) window.hikayaTrackEvent('save_progress_sent', { story: draft.story });
+        if (window.hikayaTrackEvent) window.hikayaTrackEvent('save_progress_sent', { story: draft.story, placement: place });
       } catch (_) {
         say('err', 'ph.save_err', "We couldn't send it. Please check the email and try again.");
       }
       busy = false; send.disabled = false;
     });
-  })();
+  });
+
+  /* Device draft (Dec 2026): what the parent typed (never photos) stays on this device for 14 days, so a later visit
+     can show "Welcome back, continue {name}'s story" (chrome.js). Cleared as soon as the book is in the cart. */
+  const DRAFT_KEY = 'hk_draft';
+  function saveLocalDraft(step) {
+    if (EDIT) return;
+    try {
+      const d = currentDraft();
+      if (!d.story) return;
+      delete d.coverUrl;
+      const info = STORY_CATALOG[document.getElementById('story-input').value] || {};
+      const cover = (window.hikayaLang && window.hikayaLang() === 'ar' && info.cover_image_url_ar) || info.cover_image_url_en || info.cover_image_url || '';
+      d.cover = /^https:\/\//.test(cover) ? String(cover).slice(0, 500) : '';
+      d.childName = d.childName.slice(0, 60); d.dedication = d.dedication.slice(0, 600);
+      d.step = step || currentStepName || ''; d.t = Date.now();
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    } catch (_) {}
+  }
+  ['change', 'blur'].forEach(ev => { nameInput.addEventListener(ev, () => saveLocalDraft()); });
+  document.getElementById('dedication').addEventListener('change', () => saveLocalDraft());
 
   document.getElementById('photo-consent').addEventListener('change', e => { document.getElementById('photo-consent-box').classList.remove('need'); checkDetailsComplete(); });
   function checkDetailsComplete() {
@@ -1942,6 +1992,7 @@
     if (stepName === 'review') { applyCustomMsgMode(); renderReviewSummary(); langCheck(); ensureBookName(); }
     if (stepName === 'custom') { renderCustomChars(); paintCustomStyle(); }
     renderWizardProgress();
+    saveLocalDraft(stepName);
     if (target) requestAnimationFrame(() => {
       const header = document.querySelector('header, .site-header, #hk-head');
       const offset = (header && getComputedStyle(header).position !== 'static' ? header.getBoundingClientRect().height : 0) + 12;
@@ -2138,31 +2189,45 @@
     }
   })();
 
-  // Back from a "finish later" email (?resume=<private token>): fill in what they saved, then open the photo step.
+  // Fill in a saved draft (from a "finish later" email, or this device's own draft), then open the photo step.
+  function fillDraft(c, noteKey, noteFb, evName) {
+    if (!c) return;
+    const fire = (el, ev) => el && el.dispatchEvent(new Event(ev, { bubbles: true }));
+    const langEl = document.getElementById('book-language');
+    if (langEl && c.bookLanguage && [...langEl.options].some(o => o.value === c.bookLanguage)) { langEl.value = c.bookLanguage; langEl.dataset.touched = '1'; fire(langEl, 'change'); }
+    const nameEl = document.getElementById('child-name');
+    if (nameEl && c.childName && !nameEl.value) { nameEl.value = c.childName; fire(nameEl, 'input'); }
+    const ageEl = document.getElementById('child-age');
+    if (ageEl && c.childAge && !ageEl.value) { ageEl.value = String(c.childAge); fire(ageEl, 'input'); fire(ageEl, 'change'); }
+    const gBtn = c.gender && document.querySelector('.gender-btn[data-value="' + c.gender + '"]');
+    if (gBtn && !gBtn.classList.contains('selected')) gBtn.click();
+    const ded = document.getElementById('dedication');
+    if (ded && c.dedication && !ded.value) { ded.value = c.dedication; fire(ded, 'input'); if (window.hkMsgSync) window.hkMsgSync(); }
+    const note = document.createElement('p'); note.className = 'ph-resumed'; note.setAttribute('role', 'status');
+    note.setAttribute('data-i18n', noteKey); note.textContent = t(noteKey, noteFb);
+    const anchor = document.getElementById('ph-now'); if (anchor) anchor.parentNode.insertBefore(note, anchor);
+    if (window.hikayaTrackEvent) window.hikayaTrackEvent(evName, { story: c.story || '' });
+    const go = () => { if (stepComplete('details') && (storyLocked ? true : stepComplete('story'))) showWizardStep('photo'); };
+    setTimeout(go, 300);
+  }
   (function resumeSavedProgress() {
     const tok = new URLSearchParams(location.search).get('resume');
     if (!tok || !/^[A-Za-z0-9_-]{40,60}$/.test(tok)) return;
     fetch('/.netlify/functions/save-progress?t=' + encodeURIComponent(tok)).then(r => r.json()).then(d => {
       if (!d || d.status !== 'ok' || !d.draft) return;
-      const c = d.draft;
-      const fire = (el, ev) => el && el.dispatchEvent(new Event(ev, { bubbles: true }));
-      const langEl = document.getElementById('book-language');
-      if (langEl && c.bookLanguage && [...langEl.options].some(o => o.value === c.bookLanguage)) { langEl.value = c.bookLanguage; langEl.dataset.touched = '1'; fire(langEl, 'change'); }
-      const nameEl = document.getElementById('child-name');
-      if (nameEl && c.childName && !nameEl.value) { nameEl.value = c.childName; fire(nameEl, 'input'); }
-      const ageEl = document.getElementById('child-age');
-      if (ageEl && c.childAge && !ageEl.value) { ageEl.value = String(c.childAge); fire(ageEl, 'input'); fire(ageEl, 'change'); }
-      const gBtn = c.gender && document.querySelector('.gender-btn[data-value="' + c.gender + '"]');
-      if (gBtn && !gBtn.classList.contains('selected')) gBtn.click();
-      const ded = document.getElementById('dedication');
-      if (ded && c.dedication && !ded.value) { ded.value = c.dedication; fire(ded, 'input'); if (window.hkMsgSync) window.hkMsgSync(); }
-      const note = document.createElement('p'); note.className = 'ph-resumed'; note.setAttribute('role', 'status');
-      note.setAttribute('data-i18n', 'ph.resumed'); note.textContent = t('ph.resumed', "Welcome back! We've filled in what you saved. Add the photo to continue.");
-      const anchor = document.getElementById('ph-now'); if (anchor) anchor.parentNode.insertBefore(note, anchor);
-      if (window.hikayaTrackEvent) window.hikayaTrackEvent('save_progress_resumed', { story: c.story || '' });
-      const go = () => { if (stepComplete('details') && (storyLocked ? true : stepComplete('story'))) showWizardStep('photo'); };
-      setTimeout(go, 300);
+      fillDraft(d.draft, 'ph.resumed', "Welcome back! We've filled in what you saved. Add the photo to continue.", 'save_progress_resumed');
     }).catch(() => {});
+  })();
+  // Back from the welcome-back card (?continue=1): this device's own draft, same story only, 14 days max.
+  (function resumeLocalDraft() {
+    const q = new URLSearchParams(location.search);
+    if (q.get('continue') !== '1' || q.get('resume') || EDIT) return;
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem('hk_draft') || 'null'); } catch (_) {}
+    if (!c || !c.t || Date.now() - c.t > 14 * 864e5) return;
+    if (q.get('story') && c.story && q.get('story') !== c.story) return;
+    if (!c.childName && !c.childAge) return;
+    fillDraft(c, 'ph.resumed_local', "Welcome back! We kept what you typed last time. Add the photo to continue.", 'draft_resumed');
   })();
 
   // Editing a book from the cart: fill in everything it was ordered with, then open the review step.
@@ -2532,6 +2597,7 @@
         ecomItem ? { currency: (window.hikayaRegion && window.hikayaRegion().currency) || 'AED', value: ecomItem.price, items: [ecomItem] } : {}));
     }
     try { window.hikayaCpHandoff && window.hikayaCpHandoff.clear(); } catch (_) {}
+    try { localStorage.removeItem('hk_draft'); } catch (_) {}
     window.location.href = 'book-added.html';
   });
 </script>

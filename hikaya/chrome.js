@@ -856,7 +856,7 @@
       if (!wbNewVisit && !el) return;
       if (WB_SKIP.indexOf(PAGE) > -1) return;
       const cart = window.hikayaCart ? window.hikayaCart.getCart() : [];
-      if (!cart.length) { if (el) el.remove(); return; }
+      if (!cart.length) { if (!renderDraftBack(el)) { if (el) el.remove(); } return; }
       const sig = cart.map(i => i && i.id).join(',');
       if (localStorage.getItem('hk_wb_off') === sig) return;
       const last = cart[cart.length - 1] || {};
@@ -880,6 +880,51 @@
     } catch (_) {}
   }
   document.addEventListener('hikaya:langchange', renderWelcomeBack);
+
+  /* Welcome back, mid-personalisation (Dec 2026): no book in the cart, but on an earlier visit the parent picked a
+     story and started typing (personalize.html keeps that on this device for 14 days, never photos). The card offers
+     "Continue {name}'s story", reopening the form with their details filled in, plus the first-order code where the
+     story takes codes. Returns false when there is nothing to show. */
+  function readDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem('hk_draft') || 'null');
+      if (!d || !d.story || !d.t || Date.now() - d.t > 14 * 864e5) return null;
+      if (!d.childName && !d.childAge) return null;
+      return d;
+    } catch (_) { return null; }
+  }
+  function renderDraftBack(el) {
+    const d = readDraft(); if (!d) return false;
+    const sig = 'd:' + d.t;
+    try { if (localStorage.getItem('hk_wb_off') === sig) return false; } catch (_) {}
+    if (!el) {
+      el = document.createElement('div'); el.id = 'hk-wb'; el.className = 'hk-wb'; el.setAttribute('role', 'region');
+      const main = document.getElementById('main'); if (!main) return false;
+      main.insertBefore(el, main.firstChild);
+      el.addEventListener('click', e => {
+        if (e.target.closest('[data-wb-close]')) { try { localStorage.setItem('hk_wb_off', sig); } catch (_) {} el.remove(); return; }
+        if (e.target.closest('[data-wb-go]') && window.hikayaTrackEvent) window.hikayaTrackEvent('welcome_back_click', { kind: 'draft', story: d.story });
+      });
+      if (window.hikayaTrackEvent) window.hikayaTrackEvent('welcome_back_view', { kind: 'draft', story: d.story });
+    }
+    const name = String(d.childName || '').trim();
+    const title = name ? t('ux.wb_story', 'Welcome back, {name}’s story is waiting').replace('{name}', name) : t('ux.wb_story0', 'Welcome back, pick up where you left off');
+    let line = t('ux.wb_kept', '{story} · we kept what you typed').replace('{story}', d.storyTitle || '');
+    const codeOk = WELCOME.on && NO_CODE_SLUGS.indexOf(d.story) < 0;
+    let codeHtml = '';
+    if (codeOk) {
+      const r = window.hikayaRegion ? window.hikayaRegion() : null;
+      const amt = window.hikayaCodeAmount ? window.hikayaCodeAmount(WELCOME.aed, r) : WELCOME.aed;
+      codeHtml = '<span class="hk-wb-code">' + esc(t('ux.wb_code', 'First order? {code} takes {amt} off')).replace('{code}', '<bdi dir="ltr">' + esc(WELCOME.code) + '</bdi>').replace('{amt}', '<bdi dir="ltr">' + esc(fmt(amt, r)) + '</bdi>') + '</span>';
+    }
+    const q = new URLSearchParams(); q.set('story', d.story); q.set('continue', '1');
+    if (document.documentElement.lang === 'ar') q.set('lang', 'ar');
+    el.setAttribute('aria-label', title);
+    el.innerHTML = `<div class="wrap"><div class="hk-wb-in"><span class="hk-wb-cv" data-wb-cv></span><div class="hk-wb-tx"><b>${esc(title)}</b><span>${esc(line)}</span>${codeHtml}</div><a class="hk-wb-go" href="personalize.html?${q.toString()}" data-wb-go>${esc(t('ux.wb_btn', 'Continue'))}</a><button type="button" class="hk-wb-x" data-wb-close aria-label="${esc(t('ux.wb_close', 'Dismiss'))}">×</button></div></div>`;
+    const cv = el.querySelector('[data-wb-cv]');
+    if (cv && /^https:\/\//.test(d.cover || '')) cv.style.backgroundImage = 'url("' + String(d.cover).replace(/["\\]/g, '') + '")';
+    return true;
+  }
 
   /* ---------------- Arabic offer (Dec 2026, next batch) ----------------
      A phone whose main language is Arabic, opening the site in English without ever having picked a language,
