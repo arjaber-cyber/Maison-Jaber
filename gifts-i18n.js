@@ -35,8 +35,8 @@
   "ar": "اسمه وملامحه في القصة"
  },
  "p_face_d": {
-  "en": "We illustrate your child as the hero from one clear photo, and delete the photo after 15 days.",
-  "ar": "نرسم طفلك بطلًا للقصة من صورة واحدة واضحة، ونحذف الصورة بعد 15 يومًا"
+  "en": "We illustrate your child as the hero from one clear photo, and delete the photo 15 days after delivery.",
+  "ar": "نرسم طفلك بطلًا للقصة من صورة واحدة واضحة، ونحذف الصورة بعد 15 يومًا من التوصيل"
  },
  "p_msg_t": {
   "en": "Your message on the first page",
@@ -75,8 +75,8 @@
   "ar": "ماذا تحتاجون مني؟"
  },
  "a_photo": {
-  "en": "Just the child's first name, age and one clear photo of their face. We use the photo only to illustrate the book and delete it after 15 days.",
-  "ar": "فقط اسم الطفل الأول وعمره وصورة واحدة واضحة لوجهه، نستخدم الصورة لرسم الكتاب فقط ونحذفها بعد 15 يومًا"
+  "en": "Just the child's first name, age and one clear photo of their face. We use the photo only to illustrate the book and delete it 15 days after delivery.",
+  "ar": "فقط اسم الطفل الأول وعمره وصورة واحدة واضحة لوجهه، نستخدم الصورة لرسم الكتاب فقط ونحذفها بعد 15 يومًا من التوصيل"
  },
  "q_send": {
   "en": "Can you deliver to the child directly?",

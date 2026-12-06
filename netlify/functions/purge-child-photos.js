@@ -1,49 +1,74 @@
 // netlify/functions/purge-child-photos.js
 //
-// Scheduled daily (see netlify.toml). Deletes every child photo in the private
-// "order-photos" bucket whose date folder is more than 15 days old, which is
-// what the site promises parents ("uploaded photos are deleted within 15 days").
-// Photos live under YYYY-MM-DD/ folders written by upload-child-photo.js.
+// Scheduled daily (see netlify.toml). Deletes customer photos from the private
+// "order-photos" bucket following the rule in _photoRetention.js (Dec 2026):
+//   - photos on a delivered order: 15 days after the delivery date
+//   - photos on an order still in progress: kept (safety net: 60 days after upload)
+//   - photos on a cancelled order or on no order at all: 15 days after upload
+// A photo belongs to an order when its storage path appears anywhere in the order's
+// items (child photo, extra character, supporting characters, photo added later).
 // Env: SUPABASE_SERVICE_ROLE_KEY.
+const { deleteAfter } = require('./_photoRetention');
+
 const SUPABASE_URL = 'https://zxzlarlpoctpnnnvzced.supabase.co';
 const BUCKET = 'order-photos';
-/* QA-06: a photo uploaded on day D is deleted in the first daily run on day D+14 (02:30 UTC),
-   so every photo is gone within 15 days of upload, as promised, whether or not the order was paid. */
-const KEEP_DAYS = 14;
+
+function h(key) {
+  return { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
+}
 
 async function list(key, prefix) {
-  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${BUCKET}`, {
-    method: 'POST',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prefix, limit: 1000, offset: 0 }),
-  });
-  if (!res.ok) throw new Error(`list ${prefix || '/'} ${res.status}`);
-  return res.json();
+  const out = [];
+  for (let offset = 0; ; offset += 1000) {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${BUCKET}`, {
+      method: 'POST', headers: h(key),
+      body: JSON.stringify({ prefix, limit: 1000, offset }),
+    });
+    if (!res.ok) throw new Error(`list ${prefix || '/'} ${res.status}`);
+    const page = await res.json();
+    out.push(...page);
+    if (page.length < 1000) return out;
+  }
+}
+
+// Every file in the bucket with its upload time, walking up to 3 folder levels.
+async function allFiles(key, prefix = '', depth = 0) {
+  const files = [];
+  for (const e of await list(key, prefix)) {
+    const path = prefix + e.name;
+    if (e.id) files.push({ path, uploaded: Date.parse(e.created_at) || Date.now() });
+    else if (depth < 3) files.push(...await allFiles(key, path + '/', depth + 1));
+  }
+  return files;
 }
 
 exports.handler = async () => {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) { console.error('purge-child-photos: SUPABASE_SERVICE_ROLE_KEY is not set'); return { statusCode: 503 }; }
-  const cutoff = new Date(Date.now() - KEEP_DAYS * 24 * 3600 * 1000).toISOString().slice(0, 10);
-  let removed = 0;
+  const now = Date.now();
   try {
-    const folders = (await list(key, '')).map(f => f.name).filter(n => /^\d{4}-\d{2}-\d{2}$/.test(n) && n <= cutoff);
-    for (const folder of folders) {
-      for (;;) {
-        const files = (await list(key, folder + '/')).map(f => `${folder}/${f.name}`).filter(p => !p.endsWith('/'));
-        if (!files.length) break;
-        const del = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}`, {
-          method: 'DELETE',
-          headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prefixes: files }),
-        });
-        if (!del.ok) throw new Error(`delete ${folder} ${del.status}`);
-        removed += files.length;
-        if (files.length < 1000) break;
-      }
+    const or = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=order_number,order_status,status_updated_at,stage_history,items&limit=10000`, { headers: h(key) });
+    if (!or.ok) throw new Error(`orders ${or.status}`);
+    const orders = (await or.json()).map(o => Object.assign(o, {
+      _text: typeof o.items === 'string' ? o.items : JSON.stringify(o.items || ''),
+    }));
+
+    const files = await allFiles(key);
+    const due = [];
+    let kept = 0;
+    for (const f of files) {
+      const using = orders.filter(o => o._text.includes(f.path));
+      if (now >= deleteAfter(f.uploaded, using)) due.push(f.path); else kept++;
     }
-    console.log(`purge-child-photos: removed ${removed} photo(s) from folders before ${cutoff}`);
-    return { statusCode: 200, body: JSON.stringify({ removed }) };
+    for (let i = 0; i < due.length; i += 500) {
+      const batch = due.slice(i, i + 500);
+      const del = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}`, {
+        method: 'DELETE', headers: h(key), body: JSON.stringify({ prefixes: batch }),
+      });
+      if (!del.ok) throw new Error(`delete ${del.status}`);
+    }
+    console.log(`purge-child-photos: removed ${due.length} photo(s), kept ${kept}`);
+    return { statusCode: 200, body: JSON.stringify({ removed: due.length, kept }) };
   } catch (err) {
     console.error('purge-child-photos error:', err);
     return { statusCode: 500 };

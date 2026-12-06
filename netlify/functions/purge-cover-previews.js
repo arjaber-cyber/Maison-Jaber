@@ -9,13 +9,14 @@
 //   - deletes the cached written description of the photo (cover_photo_analysis)
 //   - clears the file paths on the row and sets purged_at (the short record stays for limits and abuse checks)
 // Customised Story characters (Dec 2026): a character the parent chose for an order ("Use this character in my story",
-// saved on the order item as characterPreviewId) is marked ordered and kept with the order for 15 days, the same as the
-// order's own photos, so the team can design the book from it. Then it is deleted like every other preview.
+// saved on the order item as characterPreviewId) is marked ordered and kept with the order under the same rule as the
+// order's own photos (_photoRetention.js: 15 days after delivery; 15 days if the order is cancelled; 60-day safety net),
+// so the team can design the book from it. Then it is deleted like every other preview.
 // Env: SUPABASE_SERVICE_ROLE_KEY.
 const SUPABASE_URL = 'https://zxzlarlpoctpnnnvzced.supabase.co';
 const BUCKET = 'cover-previews';
 const KEEP_HOURS = 46;
-const ORDER_KEEP_DAYS = 15;
+const { parseItems, deleteAfter, MAX_DAYS } = require('./_photoRetention');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 function h(key, extra) {
@@ -26,28 +27,36 @@ exports.handler = async () => {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) { console.error('purge-cover-previews: SUPABASE_SERVICE_ROLE_KEY is not set'); return { statusCode: 503 }; }
   const cutoff = new Date(Date.now() - KEEP_HOURS * 3600 * 1000).toISOString();
-  const orderCutoff = new Date(Date.now() - ORDER_KEEP_DAYS * 24 * 3600 * 1000).toISOString();
+  const maxCutoff = new Date(Date.now() - MAX_DAYS * 24 * 3600 * 1000).toISOString();
   let rows = 0, files = 0, linked = 0;
   try {
-    // 1. Characters chosen on recent orders: mark them ordered (kept for 15 days, and shown as ordered in the daily report).
-    const or = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=order_number,items&created_at=gte.${encodeURIComponent(orderCutoff)}&limit=2000`, { headers: h(key) });
+    // 1. Characters chosen on orders: mark them ordered (kept with the order, and shown as ordered in the daily report).
+    const or = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=order_number,order_status,status_updated_at,stage_history,items&limit=10000`, { headers: h(key) });
     if (!or.ok) throw new Error(`orders ${or.status}`);
-    const byOrder = {};
-    for (const o of await or.json()) for (const it of (Array.isArray(o.items) ? o.items : [])) {
+    const byOrder = {}, ordersById = {};
+    for (const o of await or.json()) for (const it of parseItems(o.items)) {
       const id = it && it.characterPreviewId;
-      if (id && UUID.test(String(id))) byOrder[id] = o.order_number || 'order';
+      if (id && UUID.test(String(id))) { byOrder[id] = o.order_number || 'order'; (ordersById[id] = ordersById[id] || []).push(o); }
     }
     for (const [id, num] of Object.entries(byOrder)) {
       const m = await fetch(`${SUPABASE_URL}/rest/v1/cover_previews?id=eq.${id}&purged_at=is.null&or=(ordered.is.null,ordered.eq.false)`, {
         method: 'PATCH', headers: h(key, { Prefer: 'return=representation' }), body: JSON.stringify({ ordered: true, order_id: String(num).slice(0, 40) }) });
       if (m.ok) { try { linked += (await m.json()).length; } catch (_) {} }
     }
+    // Characters kept with an order whose time is up (15 days after delivery, or cancelled / no longer on an order).
+    const keptRes = await fetch(`${SUPABASE_URL}/rest/v1/cover_previews?select=id,photo_path,created_at&source=eq.site&purged_at=is.null&ordered=eq.true&limit=2000`, { headers: h(key) });
+    if (!keptRes.ok) throw new Error(`select kept ${keptRes.status}`);
+    const keptDue = (await keptRes.json()).filter(r => Date.now() >= deleteAfter(Date.parse(r.created_at) || Date.now(), ordersById[r.id] || []));
     for (let round = 0; round < 20; round++) {
-      // 2. Everything older than 46 hours, except characters kept with an order (those go once they are 15 days old).
-      const q = `${SUPABASE_URL}/rest/v1/cover_previews?select=id,photo_path&source=eq.site&purged_at=is.null&created_at=lt.${encodeURIComponent(cutoff)}&or=(ordered.is.null,ordered.eq.false,created_at.lt.${encodeURIComponent(orderCutoff)})&order=created_at.asc&limit=200`;
-      const res = await fetch(q, { headers: h(key) });
-      if (!res.ok) throw new Error(`select ${res.status}`);
-      const list = await res.json();
+      // 2. Everything older than 46 hours, except characters kept with an order (handled above, 60-day safety net here).
+      let list;
+      if (round === 0 && keptDue.length) list = keptDue.slice(0, 200);
+      else {
+        const q = `${SUPABASE_URL}/rest/v1/cover_previews?select=id,photo_path&source=eq.site&purged_at=is.null&created_at=lt.${encodeURIComponent(cutoff)}&or=(ordered.is.null,ordered.eq.false,created_at.lt.${encodeURIComponent(maxCutoff)})&order=created_at.asc&limit=200`;
+        const res = await fetch(q, { headers: h(key) });
+        if (!res.ok) throw new Error(`select ${res.status}`);
+        list = await res.json();
+      }
       if (!list.length) break;
       const ids = list.map(r => r.id);
       const paths = [];
@@ -67,7 +76,7 @@ exports.handler = async () => {
       });
       if (!upd.ok) throw new Error(`update rows ${upd.status}`);
       rows += ids.length;
-      if (list.length < 200) break;
+      if (list.length < 200 && !(round === 0 && keptDue.length)) break;
     }
     console.log(`purge-cover-previews: purged ${rows} preview(s), ${files} file(s), older than ${cutoff}; ${linked} character(s) newly kept with an order`);
     return { statusCode: 200, body: JSON.stringify({ rows, files, linked }) };

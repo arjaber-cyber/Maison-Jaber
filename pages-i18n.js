@@ -154,7 +154,7 @@
     fq13: { en: "How are uploaded photos used?", ar: "كيف تُستخدم الصور المرفوعة؟" },
     fa13: { en: "Only to create the book you ordered. Photos are never used for advertising or shared beyond what's needed to make your book.", ar: "فقط لصنع الكتاب الذي طلبته، لا تُستخدم الصور في الإعلانات ولا تُشارك إلا بالقدر اللازم لصنع كتابك" },
     fq14: { en: "How long are photos kept?", ar: "إلى متى تُحفظ الصور؟" },
-    fa14: { en: "Uploaded photos are deleted automatically within 15 days of upload, even if the order is not completed. You can ask us to delete them sooner at any time.", ar: "تُحذف الصور المرفوعة تلقائيًا خلال 15 يومًا من رفعها، حتى لو لم يكتمل الطلب، ويمكنك طلب حذفها قبل ذلك في أي وقت" },
+    fa14: { en: "Uploaded photos are deleted automatically 15 days after your book is delivered, or within 15 days of upload if the order is not completed. You can ask us to delete them sooner at any time.", ar: "تُحذف الصور المرفوعة تلقائيًا بعد 15 يومًا من توصيل الكتاب، أو خلال 15 يومًا من رفعها إذا لم يكتمل الطلب، ويمكنك طلب حذفها قبل ذلك في أي وقت" },
     fq15: { en: "Who can upload a child's photo?", ar: "من يمكنه رفع صورة الطفل؟" },
     fa15: { en: "Only a parent or legal guardian, using a photo they have the right to use.", ar: "الوالدان أو الوصي القانوني فقط، بصورة يحق لهم استخدامها" },
     fq16: { en: "Which languages are available?", ar: "ما اللغات المتاحة؟" },
@@ -456,7 +456,7 @@
     pv_public_t: { en: 'Never public without your permission', ar: 'لا نشر دون إذنك' },
     pv_public: { en: 'We never use your child’s photo or book in advertising, on social media or in a public gallery unless you have given us written permission.', ar: 'لا نستخدم صورة طفلك أو كتابه في الإعلانات أو على وسائل التواصل أو في أي معرض عام إلا بإذن كتابي منك' },
     pv_keep_t: { en: 'How long we keep it', ar: 'إلى متى نحتفظ بها' },
-    pv_keep: { en: 'Uploaded photos are deleted within 15 days. You can ask us to delete them sooner at any time.', ar: 'تُحذف الصور المرفوعة خلال 15 يومًا، ويمكنك أن تطلب حذفها قبل ذلك في أي وقت' },
+    pv_keep: { en: 'Uploaded photos are deleted 15 days after delivery. You can ask us to delete them sooner at any time.', ar: 'تُحذف الصور المرفوعة بعد 15 يومًا من التوصيل، ويمكنك أن تطلب حذفها قبل ذلك في أي وقت' },
     pv_guardian_t: { en: 'Who should upload', ar: 'من يرفع الصورة' },
     pv_guardian: { en: 'Only a parent or legal guardian, using a photo they have the right to share.', ar: 'الوالدان أو الوصي القانوني فقط، بصورة يحق لهم مشاركتها' },
     pv_contact: { en: 'Questions, or want a photo deleted now? Email us and a real person will reply, usually within a day.', ar: 'لديك سؤال أو تريد حذف صورة الآن؟ راسلنا وسيردّ عليك شخص حقيقي، عادةً خلال يوم' },
@@ -697,8 +697,8 @@
   "ar": "إلى متى تحتفظون بالصور؟"
  },
  "a21": {
-  "en": "Uploaded photos are deleted automatically within 15 days of the day they were uploaded, whether or not the order is completed. You can ask us to delete them sooner at any time by emailing hello@maison-jaber.com.",
-  "ar": "تُحذف الصور المرفوعة تلقائيًا خلال 15 يومًا من يوم رفعها، سواء اكتمل الطلب أم لا، ويمكنك أن تطلب حذفها قبل ذلك في أي وقت عبر البريد hello@maison-jaber.com"
+  "en": "Uploaded photos are deleted automatically 15 days after your book is delivered. Photos from orders that are not completed are deleted within 15 days of upload. You can ask us to delete them sooner at any time by emailing hello@maison-jaber.com.",
+  "ar": "تُحذف الصور المرفوعة تلقائيًا بعد 15 يومًا من توصيل الكتاب، أما صور الطلبات غير المكتملة فتُحذف خلال 15 يومًا من رفعها، ويمكنك أن تطلب حذفها قبل ذلك في أي وقت عبر البريد hello@maison-jaber.com"
  },
  "q22": {
   "en": "Who can upload a child's photo?",
@@ -814,9 +814,9 @@
     err_name: { en: 'Please confirm how the name should be written in the book language.', ar: 'يرجى تأكيد طريقة كتابة الاسم بلغة الكتاب' },
     err_msg_ar: { en: 'The book is in Arabic, so the first-page message must be written in Arabic too. Please rewrite it in Arabic, or use "Inspire me".', ar: 'الكتاب باللغة العربية، لذلك يجب أن تكون رسالة الصفحة الأولى بالعربية أيضًا، يرجى كتابتها بالعربية أو استخدام «ألهمني»' },
     err_msg_en: { en: 'The book is in English, so the first-page message must be written in English too. Please rewrite it in English, or use "Inspire me".', ar: 'الكتاب باللغة الإنجليزية، لذلك يجب أن تكون رسالة الصفحة الأولى بالإنجليزية أيضًا، يرجى كتابتها بالإنجليزية أو استخدام «ألهمني»' },
-    photo_consent: { en: "I authorise Hikaya by Maison Jaber to use the photo(s) I upload only to create my child's personalised book. They will not be used for any other purpose, and they are automatically deleted from our records within 15 days.", ar: 'أوافق على أن تستخدم حكاية من ميزون جابر الصور التي أرفعها فقط لإنشاء كتاب طفلي المخصص، ولن تُستخدم لأي غرض آخر، وتُحذف تلقائيًا من سجلاتنا خلال 15 يومًا' },
+    photo_consent: { en: "I authorise Hikaya by Maison Jaber to use the photo(s) I upload only to create my child's personalised book. They will not be used for any other purpose, and they are automatically deleted from our records 15 days after delivery.", ar: 'أوافق على أن تستخدم حكاية من ميزون جابر الصور التي أرفعها فقط لإنشاء كتاب طفلي المخصص، ولن تُستخدم لأي غرض آخر، وتُحذف تلقائيًا من سجلاتنا بعد 15 يومًا من التوصيل' },
     photo_ok_row: { en: 'Photo use', ar: 'استخدام الصورة' },
-    photo_ok_val: { en: 'Authorised for this book only, deleted within 15 days', ar: 'لهذا الكتاب فقط، وتُحذف خلال 15 يومًا' },
+    photo_ok_val: { en: 'Authorised for this book only, deleted 15 days after delivery', ar: 'لهذا الكتاب فقط، وتُحذف بعد 15 يومًا من التوصيل' },
     approval: { en: "My order details are correct. The book will be printed exactly as entered.", ar: 'تفاصيل طلبي صحيحة، وسيُطبع الكتاب كما أدخلتها تمامًا' },
     marketing: { en: "Send me new stories and offers by email, WhatsApp or SMS.", ar: 'أرسلوا لي القصص الجديدة والعروض عبر البريد أو واتساب أو الرسائل النصية' },
     err_approval: { en: 'Please confirm that the information you shared is correct before placing the order.', ar: 'يرجى تأكيد صحة المعلومات التي شاركتها قبل إتمام الطلب' },
@@ -919,7 +919,7 @@
     card_t: { en: "Your child's photo is safe with us", ar: 'صورة طفلك في أمان معنا' },
     c1: { en: 'Used only to illustrate their book, never for ads or anything else', ar: 'نستخدمها فقط لرسم كتابه، ولا تُستخدم أبدًا في الإعلانات أو لأي غرض آخر' },
     c2: { en: 'Stored privately, never made public or sold', ar: 'تُحفظ بشكل خاص، ولا تُنشر ولا تُباع أبدًا' },
-    c3: { en: 'Deleted automatically within 15 days', ar: 'تُحذف تلقائيًا خلال 15 يومًا' },
+    c3: { en: 'Deleted automatically 15 days after delivery', ar: 'تُحذف تلقائيًا بعد 15 يومًا من التوصيل' },
     c_more: { en: 'Read our privacy policy', ar: 'اقرأ سياسة الخصوصية' },
     later_link: { en: 'No good photo right now? Add it after ordering', ar: 'ليس لديك صورة مناسبة الآن؟ أضفها بعد الطلب' },
     later_t: { en: "You'll add the photo after ordering", ar: 'ستضيف الصورة بعد الطلب' },
@@ -958,7 +958,7 @@
     chars_t: { en: 'Characters in the story (optional)', ar: 'شخصيات القصة (اختياري)' },
     chars_d: { en: 'Add anyone you want in the book: family, friends, a teacher, even a pet. Add as many as you like. A photo is optional, without one we illustrate them for you.', ar: 'أضيفوا من تحبون في الكتاب: العائلة، أو الأصدقاء، أو المعلّمة، أو حتى حيوانكم الأليف، وبالعدد الذي تريدون، الصورة اختيارية، ومن دونها نرسم الشخصية لكم' },
     add: { en: 'Add a character', ar: 'أضيفوا شخصية' },
-    consent: { en: 'I confirm I have permission to use these photos, to create this book only. They are deleted automatically within 15 days.', ar: 'أؤكد أن لدي إذناً باستخدام هذه الصور لصنع هذا الكتاب فقط، وتُحذف تلقائياً خلال 15 يوماً' },
+    consent: { en: 'I confirm I have permission to use these photos, to create this book only. They are deleted automatically 15 days after delivery.', ar: 'أؤكد أن لدي إذناً باستخدام هذه الصور لصنع هذا الكتاب فقط، وتُحذف تلقائياً بعد 15 يوماً من التوصيل' },
     name_ph: { en: 'Name (e.g. Layla)', ar: 'الاسم (مثلاً: ليلى)' },
     name_aria: { en: 'Character name', ar: 'اسم الشخصية' },
     rel_ph: { en: 'Who are they? (e.g. big sister, our cat)', ar: 'من هي؟ (مثلاً: الأخت الكبرى، قطتنا)' },

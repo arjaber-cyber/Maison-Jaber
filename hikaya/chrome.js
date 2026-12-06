@@ -366,7 +366,7 @@
     ['use', 'How the photo is used', 'It is used to create the illustrations for the book you order. Each photo gets an automatic check that a face is visible and the image is suitable, and we use trusted service providers to create the illustrations and print the book. They only receive what is needed to make your book.'],
     ['who', 'Who can see it', 'Only the Maison Jaber team preparing your order, plus those service providers. Your child’s photo is never shared with anyone else.'],
     ['public', 'Never public without your permission', 'We never use your child’s photo or book in advertising, on social media or in a public gallery unless you have given us written permission.'],
-    ['keep', 'How long we keep it', 'Uploaded photos are deleted within 15 days. You can ask us to delete them sooner at any time.'],
+    ['keep', 'How long we keep it', 'Uploaded photos are deleted 15 days after delivery. You can ask us to delete them sooner at any time.'],
     ['guardian', 'Who should upload', 'Only a parent or legal guardian, using a photo they have the right to share.'],
   ];
   function privacyHtml() {

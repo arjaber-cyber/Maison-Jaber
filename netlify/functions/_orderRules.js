@@ -3,7 +3,7 @@
 // Rules every order must pass on the server (the checkout page checks the same things,
 // but the server is the one that cannot be skipped):
 //  - the customer confirmed the information they shared is correct
-//  - every book has photo permission (use for this book only, deleted within 15 days), unless the
+//  - every book has photo permission (use for this book only, deleted 15 days after delivery), unless the
 //    parent chose to add the photo after ordering (photoLater): permission is then asked on upload
 //  - the name printed in the book and the first-page message are in the book's language:
 //    an Arabic book is never accepted with an English name or an English message, and vice versa.

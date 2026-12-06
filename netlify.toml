@@ -41,7 +41,7 @@
 [functions."gads-conversions"]
   schedule = "37 * * * *"
 
-# Deletes uploaded child photos older than 15 days (our promise to parents).
+# Deletes customer photos 15 days after delivery (15 days after upload if no order / cancelled; 60-day safety net).
 [functions."purge-child-photos"]
   schedule = "30 2 * * *"
 

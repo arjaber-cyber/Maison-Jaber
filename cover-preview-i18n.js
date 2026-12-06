@@ -115,7 +115,7 @@
     char_go: { en: 'Create my free character', ar: 'اصنع الشخصية مجانًا' },
     cta_char: { en: 'Try it free: see your child as the hero', ar: 'جرّبها مجانًا: شاهد طفلك بطلًا للقصة' },
     cta_char_sub: { en: 'Upload one photo and see your child as a real-look or 3D cartoon character. No payment needed.', ar: 'ارفع صورة واحدة وشاهد طفلك شخصية بالشكل الواقعي أو كرتونًا ثلاثي الأبعاد، دون أي دفع' },
-    char_privacy: { en: 'Your photo is used only to make this character. It is never shared or used to train AI, and is deleted automatically within 48 hours. If you choose the character for your book, it is kept with your order for 15 days, the same as your order photos.', ar: 'تُستخدم صورتك فقط لصنع هذه الشخصية، ولا تُشارك أبدًا ولا تُستخدم لتدريب الذكاء الاصطناعي، وتُحذف تلقائيًا خلال 48 ساعة، وإذا اخترت الشخصية لكتابك تُحفظ مع طلبك لمدة 15 يومًا مثل صور الطلب' },
+    char_privacy: { en: 'Your photo is used only to make this character. It is never shared or used to train AI, and is deleted automatically within 48 hours. If you choose the character for your book, it is kept with your order until 15 days after delivery, the same as your order photos.', ar: 'تُستخدم صورتك فقط لصنع هذه الشخصية، ولا تُشارك أبدًا ولا تُستخدم لتدريب الذكاء الاصطناعي، وتُحذف تلقائيًا خلال 48 ساعة، وإذا اخترت الشخصية لكتابك تُحفظ مع طلبك حتى 15 يومًا بعد التوصيل مثل صور الطلب' },
     look_t: { en: 'Choose the look', ar: 'اختر الشكل' },
     look_real: { en: 'Real look', ar: 'الشكل الواقعي' },
     look_real_d: { en: 'Painted, true to life', ar: 'رسم قريب من الحقيقة' },

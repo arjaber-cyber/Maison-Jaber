@@ -543,17 +543,17 @@
         <div class="photo-retry-note" id="photo-retry-note" style="display:none;"></div>
         <label class="consent-box" id="photo-consent-box" hidden>
           <input type="checkbox" id="photo-consent" />
-          <span data-i18n="bl.photo_consent">I authorise Hikaya by Maison Jaber to use the photo(s) I upload only to create my child's personalised book. They will not be used for any other purpose, and they are automatically deleted from our records within 15 days.</span>
+          <span data-i18n="bl.photo_consent">I authorise Hikaya by Maison Jaber to use the photo(s) I upload only to create my child's personalised book. They will not be used for any other purpose, and they are automatically deleted from our records 15 days after delivery.</span>
         </label>
         <button type="button" class="ph-later-link" id="ph-later-btn" data-i18n="ph.later_link">No good photo right now? Add it after ordering</button>
         </div>
-        <p class="ph-priv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> <span data-i18n="ux.ph_private">Used only for this book, never shared, deleted in 15 days.</span> <button type="button" class="ph-priv-more" id="ph-priv-more" aria-expanded="false" aria-controls="ph-safe" data-i18n="ux.ph_details">Details</button></p>
+        <p class="ph-priv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> <span data-i18n="ux.ph_private">Used only for this book, never shared, deleted 15 days after delivery.</span> <button type="button" class="ph-priv-more" id="ph-priv-more" aria-expanded="false" aria-controls="ph-safe" data-i18n="ux.ph_details">Details</button></p>
         <div class="ph-safe" id="ph-safe" hidden>
           <div class="ph-safe-h"><svg viewBox="0 0 24 24" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg><b data-i18n="ph.card_t">Your child's photo is safe with us</b></div>
           <ul>
             <li data-i18n="ph.c1">Used only to illustrate their book, never for ads or anything else</li>
             <li data-i18n="ph.c2">Stored privately, never made public or sold</li>
-            <li data-i18n="ph.c3">Deleted automatically within 15 days</li>
+            <li data-i18n="ph.c3">Deleted automatically 15 days after delivery</li>
           </ul>
           <a href="privacy.html" target="_blank" rel="noopener" data-i18n="ph.c_more">Read our privacy policy</a>
         </div>
@@ -667,7 +667,7 @@
           <button type="button" class="cs-add" id="cs-add"><span aria-hidden="true">+</span> <span data-i18n="cs.add">Add a character</span></button>
           <label class="consent-box" id="cs-consent-box" hidden style="margin-top:12px;">
             <input type="checkbox" id="cs-consent" />
-            <span data-i18n="cs.consent">I confirm I have permission to use these photos, to create this book only. They are deleted automatically within 15 days.</span>
+            <span data-i18n="cs.consent">I confirm I have permission to use these photos, to create this book only. They are deleted automatically 15 days after delivery.</span>
           </label>
           <p class="cs-need" id="cs-need" hidden></p>
         </div>
@@ -1481,7 +1481,7 @@
         body: `في «${story}» لا تكتمل المغامرة من دون ${who}، ${g.acc} ${name} ${g.app} في رسمة أو أكثر من رسومات الكتاب`,
         offer: `تخيّلوا فرحة ${name} بلقاء ${who} ${real} بين صفحات القصة، أضيفوا ${g.pic} و${g.draw} في القصة <span class="fam-free">مجاناً</span> 💛`,
         yes: g.yes, no: 'ليس هذه المرة',
-        privacy: `تُعامل هذه الصور تماماً كصورة ${name}: تُستخدم لصنع هذا الكتاب فقط، ولا تُشارك مع أحد، وتُحذف تلقائياً خلال 15 يوماً`,
+        privacy: `تُعامل هذه الصور تماماً كصورة ${name}: تُستخدم لصنع هذا الكتاب فقط، ولا تُشارك مع أحد، وتُحذف تلقائياً بعد 15 يوماً من التوصيل`,
         consent: 'أؤكد أن لدي إذناً باستخدام هذه الصور لصنع هذا الكتاب فقط',
         slotTitle: r => 'صورة ' + F.label(r, 'ar'),
         slotHint: r => 'صورة واضحة للوجه، من دون أشخاص آخرين' + (two ? `، ويمكنكم تركها فارغة وسنصمم ${lil(F.label(r, 'ar'))} شخصية مرسومة بالذكاء الاصطناعي` : ''),
@@ -1504,7 +1504,7 @@
         : `In “${story}”, ${name} isn't on this adventure alone: ${who} is right there too, appearing in one or more of the book's illustrations.`,
       offer: `Imagine ${name} turning the pages and finding their very own ${who} there. Add ${two ? 'their photos' : 'a photo'} and we'll illustrate ${obj} into the story, <span class="fam-free">completely free</span> 💛`,
       yes: two ? 'Yes, add their photos' : `Yes, add ${who}'s photo`, no: 'Not this time',
-      privacy: `${two ? 'Their photos are' : 'Their photo is'} treated exactly like ${name}'s: used only to create this book, never shared, and deleted automatically within 15 days.`,
+      privacy: `${two ? 'Their photos are' : 'Their photo is'} treated exactly like ${name}'s: used only to create this book, never shared, and deleted automatically 15 days after delivery.`,
       consent: 'I confirm I have permission to use these photos, to create this book only.',
       slotTitle: r => `${F.label(r, 'en')}'s photo`,
       slotHint: r => 'A clear photo of their face, with no one else in it.' + (two ? ` Leave it empty and we'll create an AI-illustrated ${F.label(r, 'en')} instead.` : ''),
@@ -2045,7 +2045,7 @@
     // Dec 2026: story, name and age live in the book card above (renderReviewBook), not as table rows.
     const rows = [
       { label: t('personalize.summary_photos', 'Photos'), value: photoLater ? t('ph.later_row', 'Added after ordering') : photoCount, step: 'photo' },
-      { label: t('bl.photo_ok_row', 'Photo use'), value: photoLater ? t('ph.later_use', 'Asked when you upload it') : t('bl.photo_ok_val', 'Authorised for this book only, deleted within 15 days'), step: 'photo' },
+      { label: t('bl.photo_ok_row', 'Photo use'), value: photoLater ? t('ph.later_use', 'Asked when you upload it') : t('bl.photo_ok_val', 'Authorised for this book only, deleted 15 days after delivery'), step: 'photo' },
     ];
     if (storyInfo && storyInfo.has_extra_character) {
       const extraVal = extraCharChoice === 'yes'

@@ -7,7 +7,7 @@
 // POST { base64Data, mimeType }  ->  { path }
 // - Only JPEG / PNG / WebP up to ~4.5 MB (the page resizes photos before upload).
 // - Files are stored under a date folder (YYYY-MM-DD/<random>.jpg) so
-//   purge-child-photos.js can delete everything older than 15 days.
+//   purge-child-photos.js can find them (deleted 15 days after delivery, see _photoRetention.js).
 // - The bucket is private: nobody can view a photo without a short-lived
 //   signed link, which only the admin dashboard can request (get-orders.js).
 // Env: SUPABASE_SERVICE_ROLE_KEY (required -- uploads are refused without it).

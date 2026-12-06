@@ -126,8 +126,8 @@
     if (!it.storyBrief && !csOf(it).length && it.storyStyle !== 'cartoon3d' && !it.characterPreviewId) return '';
     return `<div class="op-fam" style="border-color:#C8643C;"><small>Completely Customised Story · write and illustrate from this brief</small>`
       + (lookOf(it) ? `<div><b>Look:</b> ${lookOf(it) === 'cartoon3d' ? '<b style="color:#3C3489">3D cartoon</b> (all characters as 3D cartoon characters)' : 'Real look'}</div>` : '')
-      // The character the parent made with the free preview and chose for this book (Dec 2026); kept 15 days.
-      + (it.characterPreviewId ? `<div><b>Character from the free preview:</b> <button type="button" class="btn btn-secondary" style="padding:3px 10px;font-size:12px" data-char-preview="${esc(it.characterPreviewId)}">Open character</button> <span class="op-muted">(kept 15 days)</span></div>` : '')
+      // The character the parent made with the free preview and chose for this book (Dec 2026); kept until 15 days after delivery.
+      + (it.characterPreviewId ? `<div><b>Character from the free preview:</b> <button type="button" class="btn btn-secondary" style="padding:3px 10px;font-size:12px" data-char-preview="${esc(it.characterPreviewId)}">Open character</button> <span class="op-muted">(kept until 15 days after delivery)</span></div>` : '')
       + (it.storyBrief ? `<div class="op-quote" style="white-space:pre-wrap;">“${esc(it.storyBrief)}”</div>` : '')
       + (csOf(it).length ? `<div><b>Characters (${csOf(it).length}):</b></div>` + csOf(it).map(c => `<div>${esc(c.name || '—')}${c.relation ? ' · ' + esc(c.relation) : ''}: ${csHas(c) ? '<b>customer photo</b> <span class="op-muted">(below)</span>' : 'AI-illustrated <span class="op-muted">(no photo)</span>'}</div>`).join('') : '<div class="op-muted">No extra characters, just the child.</div>')
       + `</div>`;
