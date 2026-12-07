@@ -22,6 +22,8 @@ const SECRET = process.env.VISIT_HASH_SECRET || SUPABASE_KEY || 'hikaya';
 const EVENTS = new Set(['pageview', 'view_item', 'personalize_step', 'add_to_cart', 'view_cart', 'begin_checkout', 'add_payment_info', 'purchase', 'complimentary_order_complete', 'whatsapp_click', 'newsletter_signup',
   // Campaign attribution (Nov 2026): free cover preview funnel + seconds on screen per page.
   'cover_preview_started', 'cover_preview_ok', 'page_time',
+  // Dec 2026: warm-shopper recovery (save-progress box on 3 steps, email-me-the-cover, welcome back mid-form).
+  'save_progress_open', 'save_progress_sent', 'save_progress_resumed', 'cover_preview_emailed', 'welcome_back_view', 'welcome_back_click', 'draft_resumed',
   // 19 Nov 2026: confirmed paid order from a device that made a free cover (free cover → purchase rate).
   'cover_preview_to_purchase',
   // 30 Nov 2026: a device flagged by a one-off customer note (chrome.js) opened the site.
