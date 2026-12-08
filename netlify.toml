@@ -27,6 +27,9 @@
 # add-to-cart summary at 10:00 / 13:00 / 16:00 / 19:00 / 22:00 UAE. Only ever messages OWNER_WHATSAPP.
 [functions."owner-alerts"]
   schedule = "*/5 * * * *"
+# Owner WhatsApp watch list (Dec 2026): 8am daily brief, orders needing action, Tamara capture deadline.
+[functions."owner-watch"]
+  schedule = "4,19,34,49 * * * *"
 
 # Tabby safety net: captures approved payments whose customer closed the tab before returning.
 [functions."tabby-sweep"]

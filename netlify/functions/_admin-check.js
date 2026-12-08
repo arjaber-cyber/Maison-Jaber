@@ -11,10 +11,22 @@
 // NOTE: this is now ASYNC. Always call it as `await isAdminRequest(event)`.
 
 const crypto = require('crypto');
-const { clientIp, recentCount, logEvent } = require('./_rateLimit');
+const { clientIp, hashKey, recentCount, logEvent } = require('./_rateLimit');
+const { notify, dubaiDay } = require('./_ownerNotify');
 
 const BUCKET = 'admin_fail';
 const LIMITS = [{ max: 8, minutes: 15 }, { max: 20, minutes: 24 * 60 }];
+
+// "From: City, Country" using Netlify's location header (base64 JSON), when present.
+function geoLine(event) {
+  try {
+    const raw = (event.headers || {})['x-nf-geo'];
+    if (!raw) return '-';
+    const g = JSON.parse(Buffer.from(raw, 'base64').toString('utf8'));
+    const place = [g.city, g.country && (g.country.name || g.country.code)].filter(Boolean).join(', ');
+    return place ? 'From: ' + place : '-';
+  } catch { return '-'; }
+}
 
 function samePassword(provided, real) {
   const a = crypto.createHash('sha256').update(String(provided)).digest();
@@ -28,7 +40,15 @@ async function checkAdminPassword(event, provided) {
   if (!real || !provided) return { ok: false, locked: false };
   const ip = clientIp(event);
   for (const l of LIMITS) {
-    if ((await recentCount(BUCKET, ip, l.minutes)) >= l.max) return { ok: false, locked: true };
+    if ((await recentCount(BUCKET, ip, l.minutes)) >= l.max) {
+      // Owner WhatsApp, once per connection per day (Dec 2026).
+      await notify(`admin-lock:${hashKey(ip).slice(0, 12)}:${dubaiDay()}`, 'admin_lockout', '🔒 ADMIN SIGN-IN LOCKED (repeated wrong passwords)', [
+        `${l.max} wrong passwords within ${l.minutes >= 60 ? l.minutes / 60 + ' hours' : l.minutes + ' minutes'} from one connection`,
+        geoLine(event),
+        "If this wasn't you, change ADMIN_PASSWORD in Netlify",
+      ]);
+      return { ok: false, locked: true };
+    }
   }
   if (samePassword(provided, real)) return { ok: true, locked: false };
   await logEvent(BUCKET, ip);

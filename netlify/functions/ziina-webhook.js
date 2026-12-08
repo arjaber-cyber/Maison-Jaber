@@ -13,12 +13,25 @@ const { settleFromZiina } = require('./_ziina');
 
 const ZIINA_IPS = ['3.29.184.186', '3.29.190.95', '20.233.47.127', '13.202.161.181'];
 
+const { notify, dubaiDay } = require('./_ownerNotify');
+// Owner WhatsApp when a payment notification is refused (once per reason per day): a real one being refused
+// means orders could stay "unpaid" after the customer paid. (Dec 2026)
+const alertRejected = (why, extra) => notify(`webhook:ziina:${why}:${dubaiDay()}`, 'webhook_rejected', '🚨 ZIINA PAYMENT NOTIFICATION REFUSED', [
+  why === 'ip' ? 'Came from an address that is not on the Ziina list (could just be a random bot)' : 'The security check failed (secret / token does not match)',
+  extra || '-',
+  'Check paid Ziina orders in the admin; if one shows unpaid, the notification settings need fixing',
+]);
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method not allowed' };
 
   const ip = event.headers['x-nf-client-connection-ip'];
   if (!ZIINA_IPS.includes(ip)) {
     console.warn('Ziina webhook rejected: unknown IP', ip);
+    // Only alert when it looks like a genuine payment notice (bots send junk to this address).
+    if (/"(event|status|payment|id)"/.test(String(event.body || '').slice(0, 2000)) && /(completed|captured|authori[sz]ed|closed|paid|payment)/i.test(String(event.body || '').slice(0, 4000))) {
+      await alertRejected('ip', 'From ' + (ip || 'unknown'));
+    }
     return { statusCode: 403, body: 'Forbidden' };
   }
 
@@ -30,6 +43,7 @@ exports.handler = async (event) => {
     crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected));
   if (!ok) {
     console.warn('Ziina webhook rejected: bad signature');
+    await alertRejected('signature');
     return { statusCode: 401, body: 'Bad signature' };
   }
 

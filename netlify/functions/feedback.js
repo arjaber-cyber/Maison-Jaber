@@ -27,6 +27,7 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const REWARD_PCT = 10;
 const REWARD_DAYS = 30;
 const LOW = 3;
+const { notify } = require('./_ownerNotify');
 
 async function sb(path, opts = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opts, headers: { ...H, ...(opts.headers || {}) } });
@@ -133,6 +134,12 @@ exports.handler = async (event) => {
 
     const low = Object.values(q).some(v => v <= LOW);
     if (low) {
+      // Owner WhatsApp too (Dec 2026).
+      await notify(`feedback-low:${o.order_number}`, 'feedback_low', `😟 LOW FEEDBACK SCORE ${o.order_number}`, [
+        `Recommend ${q.q_recommend}/5 · Story ${q.q_story}/5 · Print ${q.q_print}/5 · Delivery ${q.q_delivery}/5`,
+        `${o.full_name || 'Customer'}${o.phone ? ' · ' + o.phone : ''}${info.story ? ' · ' + info.story : ''}`,
+        `"${comment.slice(0, 220)}${comment.length > 220 ? '…' : ''}"`,
+      ]);
       const mail = feedbackAlert({ order: o, info, q, comment, adminUrl: `${SITE_URL}admin.html#feedback` });
       await sendEmail({ to: OWNER_INBOX, subject: mail.subject, html: mail.html }).catch(e => console.error('feedback alert email', e && e.message));
     }

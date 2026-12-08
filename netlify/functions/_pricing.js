@@ -150,7 +150,19 @@ async function loadPromo(code, { email, phone } = {}) {
       const who = [email ? `email.ilike.${encodeURIComponent('"' + String(email).trim().toLowerCase().replace(/["\\%_]/g, m => '\\' + m) + '"')}` : null, tail.length === 8 ? `phone_digits.like.*${tail}` : null].filter(Boolean).join(',');
       prior = await sb(`orders?or=(${who})&payment_status=in.(paid,waived)&order_type=neq.test&select=id&limit=1`);
     } catch (e) { console.error('first-order check', e.message); }
-    if (prior.length) throw promoError('not_first_order');
+    if (prior.length) {
+      // Owner WhatsApp: a first-order code tried by someone who has ordered before (once per person per code per day).
+      try {
+        const { notify, dubaiDay } = require('./_ownerNotify');
+        const person = email ? String(email).trim().toLowerCase() : String(phone || '');
+        await notify(`firstcode:${c}:${person.slice(0, 120)}:${dubaiDay()}`, 'first_code_repeat', `🏷️ FIRST-ORDER CODE TRIED AGAIN (${c})`, [
+          `${email || ''}${email && phone ? ' · ' : ''}${phone || ''}`,
+          'This email or phone already has a paid order, so the code was refused',
+          'Nothing to do unless you want to offer them a different code',
+        ]);
+      } catch (e) { console.error('first-code alert', e && e.message); }
+      throw promoError('not_first_order');
+    }
   }
   return {
     code: c, type: r.type, value: Number(r.value) || 0, tag: r.tag || 'campaign', firstOrderOnly: !!r.first_order_only,

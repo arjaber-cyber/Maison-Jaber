@@ -12,6 +12,15 @@
 
 const { settleFromTamara, verifyTamaraToken, UUID } = require('./_tamara');
 
+const { notify, dubaiDay } = require('./_ownerNotify');
+// Owner WhatsApp when a payment notification is refused (once per reason per day): a real one being refused
+// means orders could stay "unpaid" after the customer paid. (Dec 2026)
+const alertRejected = (why, extra) => notify(`webhook:tamara:${why}:${dubaiDay()}`, 'webhook_rejected', '🚨 TAMARA PAYMENT NOTIFICATION REFUSED', [
+  why === 'ip' ? 'Came from an address that is not on the Tamara list (could just be a random bot)' : 'The security check failed (secret / token does not match)',
+  extra || '-',
+  'Check paid Tamara orders in the admin; if one shows unpaid, the notification settings need fixing',
+]);
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method not allowed' };
 
@@ -20,6 +29,7 @@ exports.handler = async (event) => {
   const bearer = String(h.authorization || h.Authorization || '').replace(/^Bearer\s+/i, '');
   if (!verifyTamaraToken(q.tamaraToken) && !verifyTamaraToken(bearer)) {
     console.warn('Tamara webhook rejected: bad or missing tamaraToken');
+    await alertRejected('signature', 'Could also be a random bot hitting the address');
     return { statusCode: 401, body: 'Unauthorized' };
   }
 
