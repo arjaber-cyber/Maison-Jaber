@@ -1065,23 +1065,63 @@ body[data-flow] .cart-layout > div, body[data-flow] .checkout-layout > div, body
 .hk-wa:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .hk-wa svg { width: 24px; height: 24px; flex: none; }
 .reach [data-hk-whatsapp] small { color: var(--ink-soft); font-size: 12.5px; }
+.hk-wa .hk-wa-txt-s { display: none; }
+.hdr-wa { display: none; }
+.wa-sheet-card:focus { outline: none; }
+@media (max-width: 767px) {
+  .hdr-wa { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px 0 9px; margin-inline-end: 4px; border-radius: 18px; background: #E7F6EC; color: #0F6B35; border: 1px solid #BFE5CC; font-weight: 700; font-size: 13.5px; text-decoration: none; white-space: nowrap; }
+  .hdr-wa svg { width: 19px; height: 19px; color: #1DA851; flex: none; }
+  .hdr-wa:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .hk-wa { display: none !important; }
+}
+@media (max-width: 340px) { .hdr-wa span { display: none; } .hdr-wa { width: 36px; padding: 0; justify-content: center; } }
+/* "Ask us" sheet (Dec 2026): quick topics, each opens WhatsApp with a ready message. */
+.wa-sheet { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 18px 84px; background: rgba(38,28,23,0); transition: background .18s var(--ease); }
+.wa-sheet.is-open { background: rgba(38,28,23,.28); }
+.wa-sheet-card { width: 340px; max-width: 100%; background: var(--white); border-radius: 18px; padding: 16px 16px 10px; box-shadow: 0 18px 40px -14px rgba(38,28,23,.45); transform: translateY(14px); opacity: 0; transition: transform .18s var(--ease), opacity .18s var(--ease); }
+.wa-sheet.is-open .wa-sheet-card { transform: none; opacity: 1; }
+.wa-sheet-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.wa-sheet-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #E7F6EC; color: #1DA851; }
+.wa-sheet-ico svg { width: 22px; height: 22px; }
+.wa-sheet-h { margin: 2px 0 2px; font-weight: 700; font-size: 16px; color: var(--ink); }
+.wa-sheet-sub { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.4; }
+.wa-sheet-x { margin-inline-start: auto; flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--ivory); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.wa-topics { display: flex; flex-direction: column; }
+.wa-topic { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 4px; border-top: 1px solid rgba(216,197,179,.55); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; }
+.wa-topic svg { width: 18px; height: 18px; color: #1DA851; flex: none; }
+[dir="rtl"] .wa-topic svg { transform: scaleX(-1); }
+.wa-topic:hover, .wa-topic:focus-visible { color: #0F6B35; outline: none; background: #F4FBF6; }
+.wa-sheet-x:focus-visible, .wa-topic:focus-visible { box-shadow: inset 0 0 0 2px var(--gold); border-radius: 10px; }
+/* Help lines under the photo upload and the payment options. */
+.wa-nudge { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 11px 14px; border-radius: 12px; background: #F4FBF6; border: 1px solid #CBEBD6; font-size: 13.5px; line-height: 1.5; color: var(--ink); }
+.wa-nudge svg { flex: none; width: 20px; height: 20px; color: #1DA851; margin-top: 1px; }
+.wa-nudge a { color: #0F6B35; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+@media (max-width: 767px) {
+  .wa-sheet { padding: 0; justify-content: stretch; }
+  .wa-sheet-card { width: 100%; border-radius: 20px 20px 0 0; padding: 18px 18px calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateY(40px); }
+  .wa-topic { padding: 15px 4px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .wa-sheet, .wa-sheet-card { transition: none; } }
 @media (max-width: 1199px) { .occ-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .rvl-grid { grid-template-columns: 1fr; } .rvl-stage { max-width: 520px; width: 100%; margin-inline: auto; order: -1; } }
 @media (max-width: 767px) {
   .occ-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .occ-tile { padding: 18px 10px 16px; }
-  .hk-wa { width: 52px; height: 52px; padding: 0; justify-content: center; inset-inline-end: 14px; }
+  /* WhatsApp reach (Dec 2026): labelled on phones too ("Ask us"), not a bare icon. */
+  .hk-wa { height: 48px; padding: 0 16px 0 12px; inset-inline-end: 14px; font-size: 14px; }
   .hk-wa .hk-wa-txt { display: none; }
+  .hk-wa .hk-wa-txt-s { display: inline; }
   body:has(.sticky-cta.show) .hk-wa { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
   /* UI polish (19 Nov 2026): while the sticky bar is up, WhatsApp lives inside it instead of floating over the text. */
   .sticky-cta { gap: 10px; align-items: center; }
   .sticky-cta .btn { flex: 1 1 auto; width: auto; min-width: 0; }
-  .sticky-wa { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; background: #fff; color: #1DA851; border: 1px solid var(--taupe); text-decoration: none; }
-  .sticky-wa svg { width: 24px; height: 24px; }
+  .sticky-wa { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 50px; padding: 0 14px 0 11px; border-radius: 25px; background: #E7F6EC; color: #0F6B35; border: 1px solid #BFE5CC; font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; }
+  .sticky-wa svg { width: 22px; height: 22px; color: #1DA851; }
   /* Story pages: with the WhatsApp button beside it, the bar keeps the current price only so the label fits. */
   .sticky-cta .btn .hk-was { display: none; }
   .sticky-cta .btn { padding-inline: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  @media (max-width: 379px) { .sticky-cta .btn { font-size: 14px; padding-inline: 10px; } .sticky-wa { width: 46px; height: 46px; } }
+  @media (max-width: 379px) { .sticky-cta .btn { font-size: 14px; padding-inline: 10px; } .sticky-wa { height: 46px; padding: 0 11px 0 9px; font-size: 13px; } }
+  @media (max-width: 340px) { .sticky-wa span { display: none; } .sticky-wa { width: 46px; padding: 0; } }
   @media (max-width: 340px) { .sticky-cta .btn { font-size: 13px; padding-inline: 8px; } .sticky-cta { gap: 8px; padding-inline: 12px; } }
   .sticky-wa:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   body:has(.sticky-cta.show) .hk-wa { opacity: 0; visibility: hidden; pointer-events: none; }

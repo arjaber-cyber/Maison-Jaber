@@ -639,20 +639,111 @@
   const WHATSAPP_NUMBER = '971508011769';
   const WHATSAPP_DISPLAY = '+971 50 801 1769';
   const WA_SKIP = ['admin', 'login', 'invoice'];
-  function waHref() {
-    /* QA-02: pages that know their subject (story detail) set data-wa-topic once their data has
-       rendered, in the current language. Never read a heading: the hidden "not found" h1 comes first. */
-    const story = (document.body && document.body.dataset.waTopic || '').trim();
-    const msg = story ? t('wa.msg_page', 'Hi Hikaya, I have a question about {page}').replace('{page}', story) : t('wa.msg', 'Hi Hikaya, I have a question');
+  /* WhatsApp reach (Dec 2026): every button opens a small "Ask us" sheet with quick topics. Each topic opens WhatsApp
+     with a ready message in the page language (naming the story when the page knows it), so the chat starts with context.
+     Customers always start the chat themselves; nothing is ever sent to them. */
+  const WA_TXT = {
+    en: {
+      ask: 'Ask us', ask_long: 'Ask us on WhatsApp', sub: 'A real person from our team, usually within minutes',
+      t_story: 'About this story', t_photo: 'Help with the photo', t_delivery: 'Delivery and gifting', t_pay: 'Help with payment',
+      t_custom: 'My own story idea', t_order: 'My order', t_other: 'Something else', close: 'Close',
+      m_story: 'Hi Hikaya, I have a question about {s}', m_photo: 'Hi Hikaya, I need help with the photo for my child’s book{s}',
+      m_delivery: 'Hi Hikaya, I have a question about delivery and gifting', m_pay: 'Hi Hikaya, I need help paying for my order',
+      m_custom: 'Hi Hikaya, I have an idea for a completely customised story', m_order: 'Hi Hikaya, I have a question about my order',
+      m_other: 'Hi Hikaya, I have a question',
+      n_photo: 'Not sure which photo works best? Send it to us on WhatsApp and we’ll check it for you.',
+      n_pay: 'Payment not going through? Message us on WhatsApp and we’ll help you finish your order.',
+      n_link: 'Ask us on WhatsApp'
+    },
+    ar: {
+      ask: 'اسألنا', ask_long: 'اسألنا على واتساب', sub: 'شخص حقيقي من فريقنا، عادةً خلال دقائق',
+      t_story: 'عن هذه القصة', t_photo: 'مساعدة في الصورة', t_delivery: 'التوصيل والهدايا', t_pay: 'مساعدة في الدفع',
+      t_custom: 'فكرة قصة خاصة بي', t_order: 'طلبي', t_other: 'سؤال آخر', close: 'إغلاق',
+      m_story: 'مرحباً حكاية، عندي سؤال عن {s}', m_photo: 'مرحباً حكاية، أحتاج مساعدة في صورة طفلي{s}',
+      m_delivery: 'مرحباً حكاية، عندي سؤال عن التوصيل والهدايا', m_pay: 'مرحباً حكاية، أحتاج مساعدة في دفع طلبي',
+      m_custom: 'مرحباً حكاية، عندي فكرة لقصة مخصصة بالكامل', m_order: 'مرحباً حكاية، عندي سؤال عن طلبي',
+      m_other: 'مرحباً حكاية، عندي سؤال',
+      n_photo: 'مش متأكد أي صورة أنسب؟ أرسلها لنا على واتساب ونتأكد منها لك',
+      n_pay: 'الدفع لا يكتمل؟ راسلنا على واتساب ونساعدك في إتمام طلبك',
+      n_link: 'اسألنا على واتساب'
+    }
+  };
+  const waT = k => { const L = WA_TXT[lang() === 'ar' ? 'ar' : 'en']; return L[k] != null ? L[k] : WA_TXT.en[k]; };
+  const waStory = () => (document.body && document.body.dataset.waTopic || '').trim();
+  function waHref(topic) {
+    const story = waStory();
+    let msg;
+    if (topic === 'story' && story) msg = waT('m_story').replace('{s}', story);
+    else if (topic === 'photo') msg = waT('m_photo').replace('{s}', story ? (lang() === 'ar' ? ' – ' : ' – ') + story : '');
+    else if (topic && waT('m_' + topic)) msg = waT('m_' + topic);
+    else msg = story ? t('wa.msg_page', 'Hi Hikaya, I have a question about {page}').replace('{page}', story) : t('wa.msg', 'Hi Hikaya, I have a question');
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
   }
+  /* Topics shown per page, most likely first (4 max, plus "Something else"). */
+  function waTopics() {
+    const story = !!waStory();
+    if (PAGE === 'checkout' || PAGE === 'cart') return ['pay', 'delivery', 'photo', 'order'];
+    if (PAGE === 'personalize' || PAGE === 'add-photo' || PAGE === 'cover-preview' || PAGE === 'free-cover-preview') return [story ? 'story' : null, 'photo', 'delivery', 'custom'].filter(Boolean);
+    if (PAGE === 'track-order' || PAGE === 'account') return ['order', 'delivery'];
+    return [story ? 'story' : null, 'photo', 'delivery', 'custom'].filter(Boolean);
+  }
+  const waTrack = (where, topic) => { try { window.hikayaTrackEvent && window.hikayaTrackEvent('whatsapp_click', { page: PAGE, where, topic: topic || '', step: where + (topic ? ':' + topic : '') }); } catch (_) {} };
   const WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 4.8 5-1.3A9.8 9.8 0 1 0 12 2.2zm0 17.8a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.3z"/></svg>';
+  /* The "Ask us" sheet: bottom sheet on phones, small card above the button on desktop. */
+  let waSheet = null, waLastBtn = null;
+  function waRenderSheet() {
+    if (!waSheet) return;
+    const rows = waTopics().concat('other').map(k => `<a class="wa-topic" href="${esc(waHref(k))}" target="_blank" rel="noopener" data-wa-topic="${k}"><span>${esc(waT('t_' + k))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`).join('');
+    waSheet.setAttribute('dir', lang() === 'ar' ? 'rtl' : 'ltr');
+    waSheet.innerHTML = `<div class="wa-sheet-card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="wa-sheet-h"><div class="wa-sheet-head"><span class="wa-sheet-ico">${WA_SVG}</span><div><p class="wa-sheet-h" id="wa-sheet-h">${esc(waT('ask_long'))}</p><p class="wa-sheet-sub">${esc(waT('sub'))}</p></div><button type="button" class="wa-sheet-x" aria-label="${esc(waT('close'))}">×</button></div><div class="wa-topics">${rows}</div></div>`;
+  }
+  function waOpen(btn, where) {
+    if (!waSheet) {
+      waSheet = document.createElement('div'); waSheet.className = 'wa-sheet'; waSheet.hidden = true;
+      waSheet.addEventListener('click', e => {
+        const a = e.target.closest('.wa-topic');
+        if (a) { waTrack(waSheet.dataset.where || 'button', a.getAttribute('data-wa-topic')); setTimeout(waClose, 150); return; }
+        if (e.target === waSheet || e.target.closest('.wa-sheet-x')) waClose();
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && waSheet && !waSheet.hidden) waClose(); });
+      document.body.appendChild(waSheet);
+    }
+    waLastBtn = btn; waSheet.dataset.where = where;
+    waRenderSheet(); waSheet.hidden = false;
+    requestAnimationFrame(() => { waSheet.classList.add('is-open'); const f = waSheet.querySelector('.wa-sheet-card'); f && f.focus({ preventScroll: true }); });
+    try { window.hikayaTrackEvent && window.hikayaTrackEvent('whatsapp_open', { page: PAGE, where }); } catch (_) {}
+  }
+  function waClose() {
+    if (!waSheet || waSheet.hidden) return;
+    waSheet.classList.remove('is-open'); setTimeout(() => { waSheet.hidden = true; }, 180);
+    if (waLastBtn) try { waLastBtn.focus({ preventScroll: true }); } catch (_) {}
+  }
+  /* A button that opens the sheet; the href stays a real WhatsApp link so it still works if the script is blocked. */
+  function waBindOpener(el, where) {
+    if (el.dataset.waBound) return; el.dataset.waBound = '1';
+    el.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); waOpen(el, where); });
+  }
+  /* Short help lines where shoppers get stuck (photo step, payment). Direct link, no sheet. */
+  function waNudges() {
+    const spots = [['#photo-upload', 'photo', 'n_photo'], ['#payment-area', 'pay', 'n_pay']];
+    spots.forEach(([sel, topic, key]) => {
+      const host = document.querySelector(sel); if (!host) return;
+      let n = document.querySelector(`.wa-nudge[data-wa-nudge="${topic}"]`);
+      if (!n) {
+        n = document.createElement('p'); n.className = 'wa-nudge'; n.dataset.waNudge = topic;
+        n.addEventListener('click', e => { if (e.target.closest('a')) waTrack('nudge', topic); });
+        host.insertAdjacentElement('afterend', n);
+      }
+      n.innerHTML = `${WA_SVG}<span>${esc(waT(key))} <a href="${esc(waHref(topic))}" target="_blank" rel="noopener">${esc(waT('n_link'))}</a></span>`;
+    });
+  }
   function renderWhatsApp() {
     if (!WHATSAPP_NUMBER || WA_SKIP.includes(PAGE)) return;
     let a = document.getElementById('hk-wa');
     if (!a) {
       a = document.createElement('a'); a.id = 'hk-wa'; a.className = 'hk-wa'; a.target = '_blank'; a.rel = 'noopener';
-      a.addEventListener('click', () => { try { window.hikayaTrackEvent && window.hikayaTrackEvent('whatsapp_click', { page: PAGE }); } catch (_) {} });
+      a.setAttribute('aria-haspopup', 'dialog');
+      waBindOpener(a, 'float');
       document.body.appendChild(a);
       /* QA-01: step the floating button aside while the footer's legal row (Privacy · Terms) is on screen,
          so it never covers those links; WhatsApp stays reachable from the footer contact line. */
@@ -687,26 +778,36 @@
       }
     }
     const footWa = document.getElementById('hk-wa-foot');
-    if (footWa) { footWa.hidden = false; footWa.querySelector('a').href = waHref(); footWa.querySelector('a').textContent = WHATSAPP_DISPLAY; footWa.querySelector('.wl').textContent = t('wa.label', 'WhatsApp'); }
-    /* UI polish (19 Nov 2026): on phones the floating bubble covered text while the sticky button bar was up.
-       The bar now carries a small WhatsApp button of its own and the bubble hides while the bar shows (CSS). */
-    const bar = document.getElementById('sticky-cta');
-    if (bar) {
-      let sw = bar.querySelector('.sticky-wa');
-      if (!sw) {
-        sw = document.createElement('a'); sw.className = 'sticky-wa'; sw.target = '_blank'; sw.rel = 'noopener';
-        sw.addEventListener('click', () => { try { window.hikayaTrackEvent && window.hikayaTrackEvent('whatsapp_click', { page: PAGE, where: 'sticky' }); } catch (_) {} });
-        bar.appendChild(sw);
-      }
-      sw.href = waHref(); sw.setAttribute('aria-label', t('wa.btn', 'Chat on WhatsApp')); sw.innerHTML = WA_SVG;
+    if (footWa) {
+      footWa.hidden = false; const fa = footWa.querySelector('a');
+      fa.href = waHref(); fa.textContent = WHATSAPP_DISPLAY; footWa.querySelector('.wl').textContent = t('wa.label', 'WhatsApp');
+      if (!fa.dataset.waT) { fa.dataset.waT = '1'; fa.addEventListener('click', () => waTrack('footer')); }
     }
-    a.href = waHref(); a.setAttribute('aria-label', t('wa.btn', 'Chat on WhatsApp'));
-    a.innerHTML = `${WA_SVG}<span class="hk-wa-txt">${esc(t('wa.short', 'Need help?'))}</span>`;
+    /* Phones (Dec 2026): "Ask us" lives in the sticky header, always one tap away and never over the page.
+       It replaces the floating bubble and the icon in the sticky button bar on phones (desktop keeps the floating pill). */
+    const acts = document.querySelector('.site-header .header-actions');
+    if (acts) {
+      let hw = acts.querySelector('.hdr-wa');
+      if (!hw) {
+        hw = document.createElement('a'); hw.className = 'hdr-wa'; hw.target = '_blank'; hw.rel = 'noopener';
+        hw.setAttribute('aria-haspopup', 'dialog');
+        waBindOpener(hw, 'header');
+        const cart = acts.querySelector('a[href="cart.html"]');
+        acts.insertBefore(hw, cart || acts.firstChild);
+      }
+      hw.href = waHref(); hw.setAttribute('aria-label', waT('ask_long'));
+      hw.innerHTML = `${WA_SVG}<span>${esc(waT('ask'))}</span>`;
+    }
+    const oldSw = document.querySelector('#sticky-cta .sticky-wa'); if (oldSw) oldSw.remove();
+    a.href = waHref(); a.setAttribute('aria-label', waT('ask_long'));
+    a.innerHTML = `${WA_SVG}<span class="hk-wa-txt">${esc(waT('ask_long'))}</span><span class="hk-wa-txt-s">${esc(waT('ask'))}</span>`;
     /* Pages can also offer it inline (e.g. Contact us): <div data-hk-whatsapp hidden>…</div> */
     document.querySelectorAll('[data-hk-whatsapp]').forEach(el => {
       el.hidden = false;
       el.innerHTML = `<dt>${esc(t('wa.label', 'WhatsApp'))}</dt><dd><a href="${esc(waHref())}" target="_blank" rel="noopener" dir="ltr">${esc(WHATSAPP_DISPLAY)}</a><br><small>${esc(t('wa.hours', 'A real person replies, usually within a few hours'))}</small></dd>`;
     });
+    waNudges();
+    if (waSheet && !waSheet.hidden) waRenderSheet();
   }
 
   function setQS(q) {
