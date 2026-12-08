@@ -350,7 +350,7 @@ dict(key='newyear', seo_title_en='New Year Reading Resolutions for Kids: 8 Ideas
    '<p>A story where your child is the hero is a lovely way to kick off a reading year. A Hikaya book has their name and illustrated likeness on every page, in Arabic or English, with your own New Year message on the first page. <a href="gifts.html">See our gift ideas</a>.</p>',
    '<p>القصة التي يكون طفلك بطلها طريقة جميلة لبدء عام من القراءة، فكتاب حكاية يحمل اسمه وملامحه المرسومة في كل صفحة، بالعربية أو الإنجليزية، مع رسالتك للعام الجديد في الصفحة الأولى <a href="gifts.html">اكتشف أفكار الهدايا</a></p>'),
   ('Tip: order before the new year starts', 'نصيحة: اطلب قبل بداية العام الجديد',
-   '<p>Hikaya books are made to order and arrive gift-boxed in about 5 working days in the UAE and Saudi Arabia and about 7 in the rest of the GCC, with free delivery across the UAE. Ordering for siblings or cousins? Two books save 10% and three or more save 15%.</p>',
-   '<p>كتب حكاية تُصنع حسب الطلب وتصل في علبة هدية خلال نحو 5 أيام عمل في الإمارات والسعودية ونحو 7 أيام في باقي دول الخليج، والتوصيل مجاني داخل الإمارات، وإن كنت تطلب للإخوة أو أبناء العمومة فكتابان يوفّران 10% وثلاثة كتب أو أكثر توفّر 15%</p>'),
+   '<p>Hikaya books are made to order and arrive gift-boxed in about 5 working days in the UAE and about 7 in the rest of the GCC, with free delivery across the UAE. Ordering for siblings or cousins? Two books save 10% and three or more save 15%.</p>',
+   '<p>كتب حكاية تُصنع حسب الطلب وتصل في علبة هدية خلال نحو 5 أيام عمل في الإمارات ونحو 7 أيام في باقي دول الخليج، والتوصيل مجاني داخل الإمارات، وإن كنت تطلب للإخوة أو أبناء العمومة فكتابان يوفّران 10% وثلاثة كتب أو أكثر توفّر 15%</p>'),
  ]),
 ]

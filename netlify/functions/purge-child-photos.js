@@ -47,7 +47,7 @@ exports.handler = async () => {
   if (!key) { console.error('purge-child-photos: SUPABASE_SERVICE_ROLE_KEY is not set'); return { statusCode: 503 }; }
   const now = Date.now();
   try {
-    const or = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=order_number,order_status,status_updated_at,stage_history,items&limit=10000`, { headers: h(key) });
+    const or = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=order_number,order_status,payment_status,status_updated_at,stage_history,items&limit=10000`, { headers: h(key) });
     if (!or.ok) throw new Error(`orders ${or.status}`);
     const orders = (await or.json()).map(o => Object.assign(o, {
       _text: typeof o.items === 'string' ? o.items : JSON.stringify(o.items || ''),

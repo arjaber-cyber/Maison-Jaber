@@ -451,6 +451,9 @@ function regionFillsAr(body) {
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-price-line\b[^>]*>/gi, () => String(tAr("lx.price_line")).split("{price}").map(esc).join(priceHtmlAr()));
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-price-now\b[^>]*>/gi, () => priceHtmlAr());
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-eta-short\b[^>]*>/gi, () => esc(String(tAr("lx.eta_short")).replace("{n}", UAE.eta)));
+  // "About 5 working days" under the hero (data-hk-arrive): the browser swaps in a dated estimate; the Arabic
+  // server HTML (what Google reads) gets the Arabic "about 5 working days" instead of the English fallback. (QA 8 Dec 2026)
+  body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-arrive\b[^>]*>/gi, () => esc(String(tAr("lx.eta_short")).replace("{n}", UAE.eta)));
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-eta(?=[\s>])[^>]*>/gi, () => esc(eta));
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-delivery(?![-\w])[^>]*>/gi, () => esc(tAr("home6.del_uae")));
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-delivery-short\b[^>]*>/gi, () => esc(tAr("home6.del_uae_short")));

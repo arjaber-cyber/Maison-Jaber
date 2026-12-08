@@ -887,8 +887,8 @@
   "ar": "نصيحة: اطلب قبل بداية العام الجديد"
  },
  "newyear_s8_b": {
-  "en": "<p>Hikaya books are made to order and arrive gift-boxed in about 5 working days in the UAE and Saudi Arabia and about 7 in the rest of the GCC, with free delivery across the UAE. Ordering for siblings or cousins? Two books save 10% and three or more save 15%.</p>",
-  "ar": "<p>كتب حكاية تُصنع حسب الطلب وتصل في علبة هدية خلال نحو 5 أيام عمل في الإمارات والسعودية ونحو 7 أيام في باقي دول الخليج، والتوصيل مجاني داخل الإمارات، وإن كنت تطلب للإخوة أو أبناء العمومة فكتابان يوفّران 10% وثلاثة كتب أو أكثر توفّر 15%</p>"
+  "en": "<p>Hikaya books are made to order and arrive gift-boxed in about 5 working days in the UAE and about 7 in the rest of the GCC, with free delivery across the UAE. Ordering for siblings or cousins? Two books save 10% and three or more save 15%.</p>",
+  "ar": "<p>كتب حكاية تُصنع حسب الطلب وتصل في علبة هدية خلال نحو 5 أيام عمل في الإمارات ونحو 7 أيام في باقي دول الخليج، والتوصيل مجاني داخل الإمارات، وإن كنت تطلب للإخوة أو أبناء العمومة فكتابان يوفّران 10% وثلاثة كتب أو أكثر توفّر 15%</p>"
  }
 };
   /* reading-time label follows the page language */

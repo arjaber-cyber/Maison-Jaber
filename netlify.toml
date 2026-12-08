@@ -120,24 +120,7 @@
   for = "/hikaya/admin.html"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
-[[headers]]
-  for = "/test/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-[[headers]]
-  for = "/test2/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-[[headers]]
-  for = "/test3/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-[[headers]]
-  for = "/test4/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
 
-# Old fixed story pages (stale titles and EUR prices) now point to the live story page.
 
 [[headers]]
   for = "/.well-known/apple-developer-merchantid-domain-association"
@@ -214,6 +197,39 @@
 [[redirects]]
   from = "/hikaya/story-star-who-couldnt-sleep.html"
   to = "/hikaya/story.html?s=to-the-rescue"
+  status = 301
+  force = true
+# Old pre-launch test copies (/test/ to /test4/, old prices and countries) were deleted 8 Dec 2026.
+# Any old link to them goes to the live shop.
+[[redirects]]
+  from = "/test/*"
+  to = "/hikaya/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/test2/*"
+  to = "/hikaya/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/test3/*"
+  to = "/hikaya/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/test4/*"
+  to = "/hikaya/"
+  status = 301
+  force = true
+# Retired Ziina integration-test pages (8 Dec 2026).
+[[redirects]]
+  from = "/ziina-test.html"
+  to = "/hikaya/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/ziina-result.html"
+  to = "/hikaya/"
   status = 301
   force = true
 # /test5/ was the staging copy; it is retired (22 Oct 2026) and the files now live in /hikaya/.

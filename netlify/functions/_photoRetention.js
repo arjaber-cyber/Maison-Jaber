@@ -7,7 +7,7 @@
 //   - Photo on an order that has been delivered → deleted 15 days after the delivery date.
 //   - Photo on an order that is still in progress → kept (the team still needs it),
 //     with a safety net: deleted 60 days after upload even if the order is never marked delivered.
-//   - Photo on a cancelled order, or not on any order (abandoned upload) → deleted 15 days after upload.
+//   - Photo on a cancelled or never-paid order, or not on any order (abandoned upload) → deleted 15 days after upload.
 //
 // The delivery date is the last "delivered" entry in the order's stage_history, or
 // status_updated_at when the order is marked delivered without a history entry.
@@ -38,7 +38,11 @@ function deliveredAt(order) {
 
 // When a photo uploaded at `uploadedMs` may be deleted, given the orders that use it ([] when none).
 function deleteAfter(uploadedMs, orders) {
-  const live = (orders || []).filter(o => o && o.order_status !== 'cancelled');
+  // An online checkout that was never paid (awaiting / failed / cancelled at the payment provider) counts as
+  // "no order", so its photos go 15 days after upload as the privacy policy says (QA 8 Dec 2026). Manual
+  // WhatsApp orders (payment "pending") and free/waived orders stay live.
+  const UNPAID = ['awaiting_payment', 'failed', 'canceled', 'cancelled', 'expired'];
+  const live = (orders || []).filter(o => o && o.order_status !== 'cancelled' && !UNPAID.includes(String(o.payment_status || '')));
   if (!live.length) return uploadedMs + UNUSED_DAYS * DAY;
   let latest = -Infinity;
   for (const o of live) {

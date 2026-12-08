@@ -31,7 +31,7 @@ exports.handler = async () => {
   let rows = 0, files = 0, linked = 0;
   try {
     // 1. Characters chosen on orders: mark them ordered (kept with the order, and shown as ordered in the daily report).
-    const or = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=order_number,order_status,status_updated_at,stage_history,items&limit=10000`, { headers: h(key) });
+    const or = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=order_number,order_status,payment_status,status_updated_at,stage_history,items&limit=10000`, { headers: h(key) });
     if (!or.ok) throw new Error(`orders ${or.status}`);
     const byOrder = {}, ordersById = {};
     for (const o of await or.json()) for (const it of parseItems(o.items)) {
