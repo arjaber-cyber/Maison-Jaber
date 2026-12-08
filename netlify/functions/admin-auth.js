@@ -16,6 +16,10 @@
 // every request via the x-admin-password header, so there's no separate
 // session to steal or expire awkwardly.
 
+const { checkAdminPassword } = require('./_admin-check');
+
+// Security fix (8 Dec 2026): wrong passwords are counted per network address and the
+// address is locked out after repeated guesses (see _admin-check.js).
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: JSON.stringify({ error: 'Method not allowed' }) };
@@ -36,8 +40,12 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'Invalid request.' }) };
   }
 
-  if (payload.password === adminPassword) {
+  const check = await checkAdminPassword(event, payload && payload.password);
+  if (check.ok) {
     return { statusCode: 200, body: JSON.stringify({ valid: true }) };
+  }
+  if (check.locked) {
+    return { statusCode: 429, body: JSON.stringify({ error: 'Too many wrong passwords. Sign-in is locked for a while; please try again later.' }) };
   }
   return { statusCode: 401, body: JSON.stringify({ error: 'Incorrect password.' }) };
 };

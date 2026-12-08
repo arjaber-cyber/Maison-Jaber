@@ -11,7 +11,7 @@ const { isAdminRequest } = require('./_admin-check');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: JSON.stringify({ error: 'Method not allowed' }) };
-  if (!isAdminRequest(event)) return { statusCode: 401, body: JSON.stringify({ error: 'Wrong admin password.' }) };
+  if (!(await isAdminRequest(event))) return { statusCode: 401, body: JSON.stringify({ error: 'Wrong admin password.' }) };
 
   const host = event.headers['x-forwarded-host'] || event.headers.host;
   const url = `https://${host}/.netlify/functions/ziina-webhook`;

@@ -15,7 +15,7 @@ const json = (code, body) => ({ statusCode: code, headers: { 'Content-Type': 'ap
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-  if (!isAdminRequest(event)) return json(401, { error: 'Wrong admin password.' });
+  if (!(await isAdminRequest(event))) return json(401, { error: 'Wrong admin password.' });
   if (!secretKey()) return json(400, { error: 'TABBY_SECRET_KEY is not set in Netlify.' });
   const secret = String(process.env.TABBY_WEBHOOK_SECRET || '');
   if (secret.length < 16) return json(400, { error: 'Set TABBY_WEBHOOK_SECRET in Netlify first (any random text, 16+ characters).' });

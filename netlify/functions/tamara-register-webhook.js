@@ -19,7 +19,7 @@ const EVENTS = ['order_approved', 'order_authorised', 'order_captured', 'order_c
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-  if (!isAdminRequest(event)) return json(401, { error: 'Wrong admin password.' });
+  if (!(await isAdminRequest(event))) return json(401, { error: 'Wrong admin password.' });
   if (!apiToken()) return json(400, { error: 'TAMARA_API_TOKEN is not set in Netlify.' });
 
   const host = event.headers['x-forwarded-host'] || event.headers.host;

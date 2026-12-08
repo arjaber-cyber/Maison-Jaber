@@ -21,7 +21,7 @@ const sum = (list, key = 'amount') => (Array.isArray(list) ? list : []).reduce((
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-  if (!isAdminRequest(event)) return json(401, { error: 'Wrong admin password.' });
+  if (!(await isAdminRequest(event))) return json(401, { error: 'Wrong admin password.' });
   if (!secretKey()) return json(400, { error: 'TABBY_SECRET_KEY is not set in Netlify.' });
 
   let b;

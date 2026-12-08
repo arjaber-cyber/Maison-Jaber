@@ -21,7 +21,7 @@ exports.handler = async (event) => {
     return { statusCode: 405, body: JSON.stringify({ error: 'Method not allowed' }) };
   }
 
-  if (!isAdminRequest(event)) {
+  if (!(await isAdminRequest(event))) {
     return { statusCode: 401, body: JSON.stringify({ error: 'Not authorized.' }) };
   }
 

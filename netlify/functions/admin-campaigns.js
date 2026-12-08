@@ -33,7 +33,7 @@ function windowFor(q) {
 
 exports.handler = async (event) => {
   const json = (code, body) => ({ statusCode: code, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
-  if (!isAdminRequest(event)) return json(401, { error: 'Not authorized.' });
+  if (!(await isAdminRequest(event))) return json(401, { error: 'Not authorized.' });
   if (!SUPABASE_KEY) return json(500, { error: 'Server key missing.' });
   const q = event.queryStringParameters || {};
   const w = windowFor(q);

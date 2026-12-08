@@ -16,7 +16,7 @@ const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: JSON.stringify({ error: 'Method not allowed' }) };
-  if (!isAdminRequest(event)) return { statusCode: 401, body: JSON.stringify({ error: 'Not authorized.' }) };
+  if (!(await isAdminRequest(event))) return { statusCode: 401, body: JSON.stringify({ error: 'Not authorized.' }) };
 
   let p;
   try { p = JSON.parse(event.body); } catch { return { statusCode: 400, body: JSON.stringify({ error: 'Invalid request.' }) }; }

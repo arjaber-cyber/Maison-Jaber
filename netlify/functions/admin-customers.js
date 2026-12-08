@@ -204,7 +204,7 @@ async function createLink(p) {
 }
 
 exports.handler = async (event) => {
-  if (!isAdminRequest(event)) return json(401, { error: 'Not authorized.' });
+  if (!(await isAdminRequest(event))) return json(401, { error: 'Not authorized.' });
   if (!SUPABASE_KEY) return json(500, { error: 'Server key missing.' });
 
   try {

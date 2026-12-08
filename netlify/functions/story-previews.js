@@ -31,7 +31,7 @@ const json = (statusCode, body) => ({ statusCode, body: JSON.stringify(body) });
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-  if (!isAdminRequest(event)) return json(401, { error: 'Not authorized.' });
+  if (!(await isAdminRequest(event))) return json(401, { error: 'Not authorized.' });
 
   let p;
   try { p = JSON.parse(event.body); } catch { return json(400, { error: 'Invalid request.' }); }

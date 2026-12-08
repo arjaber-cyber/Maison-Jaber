@@ -19,7 +19,7 @@ async function sb(path, opts = {}) {
 }
 
 exports.handler = async (event) => {
-  if (!isAdminRequest(event)) return json(401, { error: 'Not authorized.' });
+  if (!(await isAdminRequest(event))) return json(401, { error: 'Not authorized.' });
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return json(503, { error: 'SUPABASE_SERVICE_ROLE_KEY still needs to be added in Netlify.' });
   try {
     if (event.httpMethod === 'GET') {

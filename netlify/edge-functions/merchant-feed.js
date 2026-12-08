@@ -24,6 +24,18 @@ const COUNTRIES = {
   OM: { cur: "OMR", price: "17.75", ship: "3.00", days: [5, 7] },
 };
 
+// Fixed-price stories (e.g. the Completely Customised Story, AED 199): the feed must show what checkout
+// actually charges, converted exactly like _pricing.js codeAmountLocal (book-price ratio, whole units for
+// AED/SAR/QAR, 0.25 steps for KWD/BHD/OMR). Fix 8 Dec 2026: they were listed at the regular 169 price.
+const UAE_BOOK = 169;
+const localPrice = (s, c) => {
+  const aed = Number(s && s.fixed_price_aed) || 0;
+  if (!aed) return c.price;
+  const book = Number(c.price);
+  const step = book >= 50 ? 1 : 0.25;
+  return (Math.round((aed * (book / UAE_BOOK)) / step) * step).toFixed(2);
+};
+
 const x = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const localized = (v, l) => (!v ? "" : typeof v === "string" ? v : v[l] || v.en || "");
 const clean = (t, ar) => String(t || "").replace(/\[NAME\]/g, ar ? "طفلك" : "Your Child").replace(/\s{2,}/g, " ").trim(); // the child's name goes here in the real book
@@ -73,7 +85,7 @@ export default async (request) => {
       <g:image_link>${x(img)}</g:image_link>
 ${extra.map(u => `      <g:additional_image_link>${x(u)}</g:additional_image_link>`).join("\n")}
       <g:availability>in_stock</g:availability>
-      <g:price>${c.price} ${c.cur}</g:price>
+      <g:price>${localPrice(s, c)} ${c.cur}</g:price>
       <g:condition>new</g:condition>
       <g:brand>Hikaya by Maison Jaber</g:brand>
       <g:identifier_exists>no</g:identifier_exists>

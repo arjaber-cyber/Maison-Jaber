@@ -788,6 +788,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: pw }),
     });
+    checkPassword.locked = res.status === 429;
     return res.ok;
   }
 
@@ -818,7 +819,9 @@
       sessionStorage.setItem('hikaya_admin_password', pw);
       showDashboard();
     } else {
-      errorEl.textContent = 'Incorrect password.';
+      errorEl.textContent = checkPassword.locked
+        ? 'Too many wrong passwords from this connection. Sign-in is locked for a while (up to 24 hours); please try again later.'
+        : 'Incorrect password.';
     }
   });
   document.getElementById('admin-password-input').addEventListener('keydown', (e) => {

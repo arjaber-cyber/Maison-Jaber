@@ -11,6 +11,7 @@
 
 const json = (code, body) => ({ statusCode: code, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 const { normBookLang, nameInBookLang } = require('./_bookLangs');
+const { overLimit } = require('./_rateLimit');
 const TARGET = {
   en: 'English (Latin letters). Use the most common spelling used in the Gulf (UAE/Saudi) for that name',
   ar: 'Arabic script. Use the most common spelling used in the Gulf (UAE/Saudi) for that name',
@@ -28,6 +29,9 @@ exports.handler = async (event) => {
   const to = normBookLang(p.to);
   if (!name || !/^[\p{L}\p{M}' \-]+$/u.test(name)) return json(400, { error: 'Invalid name.' });
   if (!process.env.OPENAI_API_KEY) return json(200, { name: '' });
+  // Security fix (8 Dec 2026): public endpoint on our OpenAI key -> at most 60 suggestions an hour per
+  // network address. Over the limit we just return no suggestion; the parent types the name themselves.
+  if (await overLimit('translate_name', event, 60, 60)) return json(200, { name: '' });
 
   try {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {

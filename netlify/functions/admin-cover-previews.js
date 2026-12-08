@@ -33,7 +33,7 @@ async function signMany(paths) {
 const FLAG = { mode: 'cover_preview_mode', per_day: 'cover_preview_per_day', cap_aed: 'cover_preview_daily_cap_aed', testers: 'cover_preview_testers' };
 
 exports.handler = async (event) => {
-  if (!isAdminRequest(event)) return json(401, { error: 'Not authorized.' });
+  if (!(await isAdminRequest(event))) return json(401, { error: 'Not authorized.' });
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return json(503, { error: 'SUPABASE_SERVICE_ROLE_KEY still needs to be added in Netlify.' });
   try {
     if (event.httpMethod === 'GET') {

@@ -36,7 +36,7 @@ const okPath = p => typeof p === 'string' && /^\d{4}-\d{2}-\d{2}\/[a-f0-9]{32}\.
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-  if (!isAdminRequest(event)) return json(401, { error: 'Not authorized.' });
+  if (!(await isAdminRequest(event))) return json(401, { error: 'Not authorized.' });
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return json(503, { error: 'SUPABASE_SERVICE_ROLE_KEY is not set in Netlify.' });
 
   let b;

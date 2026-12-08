@@ -15,7 +15,7 @@ const json = (c, b) => ({ statusCode: c, headers: { 'Content-Type': 'application
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-  if (!isAdminRequest(event)) return json(401, { error: 'Unauthorized' });
+  if (!(await isAdminRequest(event))) return json(401, { error: 'Unauthorized' });
   let p = {};
   try { p = JSON.parse(event.body || '{}'); } catch { /* empty */ }
 

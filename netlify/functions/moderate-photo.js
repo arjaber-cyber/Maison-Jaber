@@ -15,9 +15,17 @@
 // SETUP: requires OPENAI_API_KEY in Netlify environment variables.
 // Cost: OpenAI's moderation endpoint (omni-moderation-latest) is free.
 
+const { overLimit } = require('./_rateLimit');
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: JSON.stringify({ error: 'Method not allowed' }) };
+  }
+  // Security fix (8 Dec 2026): this endpoint is public and sends images through our OpenAI key,
+  // so each network address gets at most 40 checks an hour (a real order needs a handful).
+  // The pages "fail open" on a non-OK answer, so a genuine customer is never blocked by this.
+  if (await overLimit('moderate_photo', event, 40, 60)) {
+    return { statusCode: 429, body: JSON.stringify({ error: 'Too many photo checks. Please try again later.' }) };
   }
 
   const apiKey = process.env.OPENAI_API_KEY;
@@ -38,6 +46,9 @@ exports.handler = async (event) => {
   const { base64Data, mimeType } = payload;
   if (!base64Data || !mimeType) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Missing image data.' }) };
+  }
+  if (!/^image\/(jpeg|jpg|png|webp|heic|heif|gif)$/i.test(String(mimeType)) || String(base64Data).length > 9 * 1024 * 1024) {
+    return { statusCode: 400, body: JSON.stringify({ error: 'Please upload a photo (JPG, PNG or WebP) under 6 MB.' }) };
   }
 
   try {

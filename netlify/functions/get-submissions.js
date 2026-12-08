@@ -17,7 +17,7 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY;
 const SITE_ID = 'd48f5b64-a318-4ef9-8b60-a9704a807836';
 
 exports.handler = async (event) => {
-  if (!isAdminRequest(event)) {
+  if (!(await isAdminRequest(event))) {
     return { statusCode: 401, body: JSON.stringify({ error: 'Not authorized.' }) };
   }
 

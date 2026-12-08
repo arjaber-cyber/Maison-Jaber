@@ -988,7 +988,7 @@ const { isAdminRequest } = require('./_admin-check');
 // fallback for when the database can't be reached.
 // ?all=1 with the admin password also returns hidden (inactive) stories.
 exports.handler = async (event) => {
-  const wantAll = event && event.queryStringParameters && event.queryStringParameters.all === '1' && isAdminRequest(event);
+  const wantAll = event && event.queryStringParameters && event.queryStringParameters.all === '1' && (await isAdminRequest(event));
   try {
     const filter = wantAll ? '' : 'active=eq.true&';
     const res = await fetch(`${SUPABASE_URL}/rest/v1/stories?${filter}select=*&order=sort_order.asc,created_at.asc`, {
