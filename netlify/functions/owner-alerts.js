@@ -81,7 +81,7 @@ async function stuckAtPayment(titles) {
   for (const o of rows) {
     // Already finished with a new attempt? Then there's nothing to chase.
     if (o.email) {
-      const done = await sb(`orders?select=order_number&email=eq.${encodeURIComponent(o.email)}&payment_status=in.(paid,waived)&created_at=gte.${o.created_at}&limit=1`);
+      const done = await sb(`orders?select=order_number&email=eq.${encodeURIComponent(o.email)}&payment_status=in.(paid,waived)&created_at=gte.${encodeURIComponent(o.created_at)}&limit=1`);
       if (done.length) continue;
     }
     const parts = [
@@ -109,7 +109,7 @@ async function checkoutNoOrder(titles) {
   for (const s of starts) {
     if (seen.has(s.visitor)) continue; // latest checkout per visitor only
     seen.add(s.visitor);
-    const after = await sb(`site_events?select=event&visitor=eq.${s.visitor}&event=in.(add_payment_info,purchase,complimentary_order_complete)&created_at=gte.${s.created_at}&limit=1`);
+    const after = await sb(`site_events?select=event&visitor=eq.${s.visitor}&event=in.(add_payment_info,purchase,complimentary_order_complete)&created_at=gte.${encodeURIComponent(s.created_at)}&limit=1`);
     if (after.length) continue; // pressed Pay (stuck-at-payment covers the rest) or bought
     const carts = await sb(`site_events?select=story&visitor=eq.${s.visitor}&event=eq.add_to_cart&order=created_at.desc&limit=5`);
     const stories = [...new Set(carts.map(c => titles[c.story] || c.story).filter(Boolean))].join(', ');
