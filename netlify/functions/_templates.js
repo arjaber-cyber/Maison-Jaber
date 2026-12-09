@@ -485,32 +485,33 @@ function reviewRequest(order, arTitles) {
   const first = esc(firstName(order.full_name, lang));
   const items = parseItems(order);
   const names = [...new Set(items.map(i => i.childName).filter(Boolean))];
-  const titles = [...new Set(items.map(i => storyTitle(i, lang, arTitles)).filter(Boolean))];
+  // Completely Customised Story titles carry admin notes (e.g. "(40th birthday)"), so the email says "your Hikaya story" for them.
+  const titles = [...new Set(items.filter(i => i && i.slug !== 'completely-customised-story').map(i => storyTitle(i, lang, arTitles)).filter(Boolean))];
   const one = names.length === 1;
   const who = one ? esc(names[0]) : names.length ? esc(names.join(' & ')) : '';
   const title = titles.length === 1 ? esc(titles[0]) : '';
   const story = title
     ? tr(lang, `<em>${title}</em>`, `«${title}»`)
-    : tr(lang, 'their Hikaya story', 'قصة حكاية');
+    : tr(lang, 'your Hikaya story', 'قصة حكاية');
   const body = [
     ui.eyebrow(tr(lang, 'How did we do?', 'كيف كانت التجربة؟'), lang),
     ui.h(tr(lang, `Hi ${first},`, first ? `مرحباً ${first}،` : 'مرحباً،'), lang),
     ui.p(tr(lang,
-      `We hope ${who || 'your little one'} loved stepping into ${story} and seeing themselves as the hero of every page 💛`,
-      `نتمنى أن تكون ${title ? 'قصة ' + story : story} قد أسعدت ${who || 'طفلكم'} وملأت وقت القراءة في بيتكم بالفرح 💛`), lang),
+      `We hope ${who || 'everyone'} loved ${story} and every character in it 💛`,
+      `نتمنى أن تكون ${title ? 'قصة ' + story : story} قد أسعدت ${who || 'الجميع'} وأن تكون شخصياتها قد نالت إعجابكم 💛`), lang),
     ui.p(tr(lang,
-      'Each Hikaya book is made for one child only, so we\'d really love to know how story time went.',
-      'كل كتاب من حكاية يُصنع لطفل واحد فقط، لذلك يهمنا كثيراً أن نعرف كيف كانت التجربة'), lang),
+      'Every Hikaya book is one of a kind, so we\'d really love to know what you thought.',
+      'كل كتاب من حكاية فريد من نوعه، لذلك يهمنا كثيراً أن نعرف رأيكم'), lang),
     ui.p(`<strong>${tr(lang, 'It only takes 30 seconds.', 'لن يستغرق الأمر أكثر من 30 ثانية')}</strong>`, lang),
-    ui.button(feedbackUrl(order), tr(lang, `Rate ${one ? who + '\'s' : 'your'} story &rarr;`, `قيّموا قصة ${one ? who : 'طفلكم'} &larr;`), lang),
+    ui.button(feedbackUrl(order), tr(lang, `Rate ${one ? who + '\'s' : 'your'} story &rarr;`, one ? `قيّموا قصة ${who} &larr;` : 'قيّموا قصتكم &larr;'), lang),
     ui.sign(lang),
     ui.p(tr(lang,
-      'Your ratings and comments may be used anonymously in Hikaya promotions. We never share your name, your child\'s name, or anything that identifies you.',
-      'قد نستخدم تقييماتكم وتعليقاتكم في عروض حكاية دون ذكر اسمكم أو اسم طفلكم أو أي معلومة تدل عليكم'), lang, true),
+      'Your ratings and comments may be used anonymously in Hikaya promotions. We never share your name, the names in the book, or anything that identifies you.',
+      'قد نستخدم تقييماتكم وتعليقاتكم في عروض حكاية دون ذكر اسمكم أو الأسماء في الكتاب أو أي معلومة تدل عليكم'), lang, true),
   ].join('');
   return {
-    subject: tr(lang, `How did ${one ? names[0] : 'your little one'} like their story? 💛`, `كيف كانت قصة ${one ? names[0] : 'طفلكم'}؟ 💛`),
-    html: emailShell(body, { lang, preheader: tr(lang, 'Tell us how story time went, it takes 30 seconds.', 'شاركونا رأيكم في القصة خلال 30 ثانية') }),
+    subject: tr(lang, one ? `How did ${names[0]} like their story? 💛` : 'How did you like your Hikaya story? 💛', one ? `كيف كانت قصة ${names[0]}؟ 💛` : 'كيف كانت قصتكم؟ 💛'),
+    html: emailShell(body, { lang, preheader: tr(lang, 'Tell us what you thought of the story, it takes 30 seconds.', 'شاركونا رأيكم في القصة خلال 30 ثانية') }),
   };
 }
 
@@ -523,13 +524,13 @@ function feedbackThanks({ lang, firstName: first, childName }) {
     ui.h(tr(lang, `Thank you${first ? ', ' + esc(first) : ''} 💛`, `شكراً ${first ? esc(first) : 'لكم'} 💛`), lang),
     ui.p(tr(lang,
       `Thank you for taking the time to tell us how ${kid ? kid + '\'s' : 'your'} story went. Every comment helps us make the next Hikaya book even more special.`,
-      `شكراً على وقتكم ومشاركتنا رأيكم في قصة ${kid || 'طفلكم'}، فكل تعليق يساعدنا على أن نجعل كتاب حكاية القادم أجمل`), lang),
+      `شكراً على وقتكم ومشاركتنا رأيكم في ${kid ? 'قصة ' + kid : 'قصتكم'}، فكل تعليق يساعدنا على أن نجعل كتاب حكاية القادم أجمل`), lang),
     ui.button(`${SITE_URL}stories.html`, tr(lang, 'Browse stories &rarr;', 'تصفّحوا القصص &larr;'), lang),
     ui.sign(lang),
   ].join('');
   return {
     subject: tr(lang, 'Thank you for your feedback 💛', 'شكراً على تقييمكم 💛'),
-    html: emailShell(body, { lang, preheader: tr(lang, 'Thank you for sharing how story time went.', 'شكراً على مشاركتنا رأيكم') }),
+    html: emailShell(body, { lang, preheader: tr(lang, 'Thank you for sharing what you thought of the story.', 'شكراً على مشاركتنا رأيكم') }),
   };
 }
 

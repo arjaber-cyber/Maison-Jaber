@@ -66,7 +66,7 @@
       <div class="qrow" data-key="comment"><p class="q" data-t="q5">Anything you'd like to share?</p>
         <textarea id="comment" maxlength="2000"></textarea></div>
 
-      <p class="decl" data-t="decl">By submitting, you agree Hikaya may use your ratings and comments in our promotions. We never show your name, your child's name, or anything that identifies you.</p>
+      <p class="decl" data-t="decl">By submitting, you agree Hikaya may use your ratings and comments in our promotions. We never show your name, the names in the book, or anything that identifies you.</p>
       <p class="err" id="err"></p>
       <button class="btn" id="go" type="submit" data-t="submit">Submit</button>
     </form>
@@ -85,10 +85,10 @@
       loading: 'Loading…', badTitle: "This link isn't working", badText: "Please open the link from your Hikaya email again, or message us on WhatsApp and we'll help.", whatsapp: 'WhatsApp us',
       forStory: function (c, s) { return (c ? c + "'s story" : 'Your story') + (s ? ' · ' + s : ''); },
       q1: 'How likely are you to recommend Hikaya?',
-      q2: function (c) { return 'The story and how much it looked like ' + (c || 'your child'); },
+      q2: function (c) { return c ? 'The story and how much it looked like ' + c : 'The story and how the characters looked'; },
       q3: 'Print quality and packaging', q4: 'Ordering and delivery', q5: "Anything you'd like to share?",
-      ph: function (c) { return (c || 'They') + ' asks for it every night…'; },
-      decl: "By submitting, you agree Hikaya may use your ratings and comments in our promotions. We never show your name, your child's name, or anything that identifies you.",
+      ph: function () { return 'What we loved most was…'; },
+      decl: "By submitting, you agree Hikaya may use your ratings and comments in our promotions. We never show your name, the names in the book, or anything that identifies you.",
       submit: 'Submit', sending: 'Sending…', missing: 'Answer all questions first', server: "Something went wrong. Please try again in a moment.",
       thanks: 'Thank you 💛', thanksText: 'Your feedback means a lot to us and helps us make every Hikaya book even more special.',
       browse: 'Browse stories', star: ' out of 5'
@@ -97,10 +97,10 @@
       loading: 'جارٍ التحميل…', badTitle: 'هذا الرابط لا يعمل', badText: 'افتحوا الرابط من رسالة حكاية مرة أخرى، أو راسلونا على واتساب وسنساعدكم', whatsapp: 'راسلونا على واتساب',
       forStory: function (c, s) { return (c ? 'قصة ' + c : 'قصتكم') + (s ? ' · ' + s : ''); },
       q1: 'ما مدى احتمال أن توصوا بحكاية لأصدقائكم؟',
-      q2: function (c) { return 'القصة ومدى شبهها بـ' + (c || 'طفلكم'); },
+      q2: function (c) { return c ? 'القصة ومدى شبهها بـ' + c : 'القصة وشكل الشخصيات'; },
       q3: 'جودة الطباعة والتغليف', q4: 'الطلب والتوصيل', q5: 'شاركونا رأيكم',
-      ph: function () { return 'نقرأها معاً كل ليلة…'; },
-      decl: 'بإرسال التقييم، توافقون على أن تستخدم حكاية تقييماتكم وتعليقاتكم في عروضها، دون ذكر اسمكم أو اسم طفلكم أو أي معلومة تدل عليكم',
+      ph: function () { return 'أكثر ما أعجبنا…'; },
+      decl: 'بإرسال التقييم، توافقون على أن تستخدم حكاية تقييماتكم وتعليقاتكم في عروضها، دون ذكر اسمكم أو الأسماء في الكتاب أو أي معلومة تدل عليكم',
       submit: 'أرسلوا التقييم', sending: 'جارٍ الإرسال…', missing: 'أجيبوا على كل الأسئلة أولاً', server: 'حدث خطأ، حاولوا مرة أخرى بعد قليل',
       thanks: 'شكراً لكم 💛', thanksText: 'رأيكم يعني لنا الكثير ويساعدنا على أن نجعل كل كتاب من حكاية أجمل',
       browse: 'تصفّحوا القصص', star: ' من 5'
