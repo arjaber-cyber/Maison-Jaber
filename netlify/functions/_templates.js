@@ -485,8 +485,8 @@ function reviewRequest(order, arTitles) {
   const first = esc(firstName(order.full_name, lang));
   const items = parseItems(order);
   const names = [...new Set(items.map(i => i.childName).filter(Boolean))];
-  // Completely Customised Story titles carry admin notes (e.g. "(40th birthday)"), so the email says "your Hikaya story" for them.
-  const titles = [...new Set(items.filter(i => i && i.slug !== 'completely-customised-story').map(i => storyTitle(i, lang, arTitles)).filter(Boolean))];
+  // Completely Customised Story / printing-only titles carry admin notes (e.g. "(40th birthday)"), so the email says "your Hikaya story" for them.
+  const titles = [...new Set(items.filter(i => i && !['completely-customised-story', 'printing-only'].includes(i.slug)).map(i => storyTitle(i, lang, arTitles)).filter(Boolean))];
   const one = names.length === 1;
   const who = one ? esc(names[0]) : names.length ? esc(names.join(' & ')) : '';
   const title = titles.length === 1 ? esc(titles[0]) : '';
