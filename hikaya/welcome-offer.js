@@ -173,7 +173,7 @@
   let root, lastFocus;
   function formHtml(T) {
     return `<button type="button" class="wo-x" data-wo="close" aria-label="${esc(T.close)}">×</button>
-      <img class="wo-img" src="images/hom-box-01.webp" width="490" height="490" alt="" />
+      <img class="wo-img" src="images/hom-box-02.webp" width="980" height="980" alt="" />
       <div class="wo-body">
         <p class="wo-eyebrow">${esc(T.eyebrow)}</p>
         <h2 id="wo-t">${esc(T.title).replace('{amt}', `<bdi dir="ltr">${esc(amountText())}</bdi>`)}</h2>

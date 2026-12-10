@@ -266,7 +266,7 @@
     pay_from: { en: 'Pay in 4 from', ar: 'ادفع على 4 دفعات تبدأ من' },
     kicker: { en: 'Everything that arrives at your door', ar: 'كل ما يصل إلى بابك' },
     title: { en: 'Made for one child.<br>Wrapped like a treasure.', ar: 'صُنعت لطفل واحد<br>وغُلّفت ككنز' },
-    img_alt: { en: 'An open Hikaya gift box with cream tissue and a gold star seal', ar: 'علبة هدية حكاية مفتوحة بورق كريمي وختم نجمة ذهبي' },
+    img_alt: { en: 'An example Hikaya hardcover in the open gift box with star tissue, beside the ribbon-tied box lid and the Hikaya gift bag', ar: 'كتاب حكاية توضيحي داخل علبة الهدية المفتوحة بورق مزيّن بالنجوم، بجانب غطاء العلبة بالشريطة وحقيبة هدايا حكاية' },
     l1_t: { en: '20 carefully illustrated pages', ar: '20 صفحة مرسومة بعناية' },
     l1_d: { en: 'Your child is the hero on every single page', ar: 'طفلك هو البطل في كل صفحة' },
     l2_t: { en: 'Your own message to them', ar: 'رسالتك الخاصة له' },
