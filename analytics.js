@@ -444,7 +444,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
      anonymous daily hash. Page views + shop steps only. */
   /* Campaign attribution (Nov 2026): cover_preview_started / cover_preview_ok (free cover preview funnel)
      and page_time (seconds the page was actually on screen, for engagement) are counted too. */
-  const COUNTED = { pageview: 1, view_item: 1, personalize_step: 1, add_to_cart: 1, view_cart: 1, begin_checkout: 1, add_payment_info: 1, purchase: 1, complimentary_order_complete: 1, whatsapp_click: 1, whatsapp_open: 1, newsletter_signup: 1, cover_preview_started: 1, cover_preview_ok: 1, page_time: 1, cover_preview_to_purchase: 1 };
+  const COUNTED = { pageview: 1, view_item: 1, personalize_step: 1, add_to_cart: 1, view_cart: 1, begin_checkout: 1, add_payment_info: 1, purchase: 1, complimentary_order_complete: 1, whatsapp_click: 1, whatsapp_open: 1, newsletter_signup: 1, cover_preview_started: 1, cover_preview_ok: 1, page_time: 1, cover_preview_to_purchase: 1, hero_rot_view: 1, hero_rot_done: 1, hero_rot_tap: 1 }; // hero_rot_*: phone hero rotator girl/boy test (Dec 2026)
   let noCount = false;
   try { noCount = localStorage.getItem('hikaya_nocount') === '1'; } catch (e) {}
   function firstTouchForCount() {

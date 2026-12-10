@@ -24,6 +24,9 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
 <link rel="canonical" href="https://maison-jaber.com/hikaya/" />
 <meta property="og:url" content="https://maison-jaber.com/hikaya/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<script>/* Phone hero rotator (Dec 2026, hero-rotator.js): phones get a 4-photo story card. Must stay after the viewport tag (phone width is only known from there). Each phone visitor is randomly
+   shown the girl or the boy set, kept on this device, so the two can be compared. Preview: ?kid=girl or ?kid=boy. */
+(function(){try{if(!window.matchMedia||!matchMedia("(max-width: 767px)").matches)return;var K="hikaya_hero_kid",k=null,m=/[?&]kid=(girl|boy)(&|$)/.exec(location.search);try{k=localStorage.getItem(K)}catch(e){}if(m)k=m[1];if(k!=="girl"&&k!=="boy")k=Math.random()<.5?"girl":"boy";try{localStorage.setItem(K,k)}catch(e){}window.hkKid=k;document.documentElement.className+=" hx-rot hx-kid-"+k}catch(e){}})();</script>
 <title>Hikaya by Maison Jaber | Personalised Kids' Books &amp; Gifts UAE</title>
 <meta name="description" content="Hikaya by Maison Jaber makes personalised storybooks starring your child: their name, age and photo in a hardcover book, gift-boxed across the UAE &amp; GCC." />
 <meta property="og:title" content="Hikaya by Maison Jaber | Personalised Kids' Books &amp; Gifts UAE" />
@@ -42,7 +45,7 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
 <!-- Fonts load without blocking the first paint (text shows in a fallback font for a moment, then swaps). -->
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&family=Caveat:wght@500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&family=Caveat:wght@500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet" /></noscript>
-<script>/* Hero preload: the Arabic site gets the photo with the Arabic cover (Nov 2026) */(function(){try{var a=document.documentElement.lang==="ar"?"-ar":"",b="images/hom-hero-01"+a,h=document.head;function L(o){var l=document.createElement("link");l.rel="preload";l.as="image";for(var k in o)l.setAttribute(k,o[k]);h.appendChild(l)}L({href:b+".webp",media:"(min-width: 768px)"});L({href:b+"-m.webp",imagesrcset:b+"-m-540.webp 540w, "+b+"-m-760.webp 760w, "+b+"-m.webp 1080w",imagesizes:"100vw",media:"(max-width: 767px)",fetchpriority:"high"})}catch(e){}})();</script>
+<script>/* Hero preload: the Arabic site gets the photo with the Arabic cover (Nov 2026) */(function(){try{var a=document.documentElement.lang==="ar"?"-ar":"",b="images/hom-hero-01"+a,h=document.head;function L(o){var l=document.createElement("link");l.rel="preload";l.as="image";for(var k in o)l.setAttribute(k,o[k]);h.appendChild(l)}L({href:b+".webp",media:"(min-width: 768px)"});if(window.hkKid)L({href:"images/rot-"+window.hkKid+"-1.webp",media:"(max-width: 767px)",fetchpriority:"high"});else L({href:b+"-m.webp",imagesrcset:b+"-m-540.webp 540w, "+b+"-m-760.webp 760w, "+b+"-m.webp 1080w",imagesizes:"100vw",media:"(max-width: 767px)",fetchpriority:"high"})}catch(e){}})();</script>
 
 <link rel="stylesheet" href="hikaya.css" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://maison-jaber.com/#org","name":"Hikaya by Maison Jaber","alternateName":["Hikaya","Maison Jaber","Hikaya Maison Jaber","حكاية","حكاية من ميزون جابر","ميزون جابر"],"legalName":"Maison Jaber FZ-LLC","url":"https://maison-jaber.com/hikaya/","email":"hello@maison-jaber.com","logo":"https://maison-jaber.com/hikaya/images/logo-hikaya.png","description":"Personalised children's storybooks and gifts in English, Arabic, German, French, Mandarin Chinese and Russian, with the child as the hero, delivered across the UAE and GCC.","areaServed":["AE","SA","QA","KW","BH","OM"],"contactPoint":{"@type":"ContactPoint","contactType":"customer service","telephone":"+971508011769","email":"hello@maison-jaber.com","availableLanguage":["English","Arabic"],"areaServed":["AE","SA","QA","KW","BH","OM"]},"sameAs":["https://www.instagram.com/hikaya.mj/","https://www.tiktok.com/@hikaya073"],"address":{"@type":"PostalAddress","addressCountry":"AE"}}</script>
@@ -61,7 +64,9 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
 <section class="hero hx" aria-labelledby="hero-title" data-sticky-after>
   <div class="hero-media">
     <picture>
-      <source media="(max-width: 767px)" srcset="images/hom-hero-01-m-540.webp 540w, images/hom-hero-01-m-760.webp 760w, images/hom-hero-01-m.webp 1080w" sizes="100vw" width="1080" height="1350" />
+      <!-- Phones (Dec 2026): the first photo of the rotating story card (hero-rotator.js); the boy set swaps it in at once. -->
+      <source media="(max-width: 767px)" srcset="images/rot-girl-1.webp" width="720" height="900" />
+      <script>/* boy set: swap before the image is chosen */(function(){if(window.hkKid==="boy")document.currentScript.previousElementSibling.setAttribute("srcset","images/rot-boy-1.webp")})();</script>
       <img src="images/hom-hero-01.webp" width="2400" height="1500" fetchpriority="high" alt="A child reading an example personalised Hikaya hardcover with her name on the cover" data-i18n-alt="home6.hero_alt" />
     </picture>
     <script>/* Arabic visitors: same photo with the Arabic cover */(function(){if(document.documentElement.lang!=="ar")return;var p=document.currentScript.previousElementSibling;if(!p)return;p.querySelectorAll("source,img").forEach(function(e){["srcset","src"].forEach(function(a){var v=e.getAttribute(a);if(v&&v.indexOf("hom-hero-01-ar")<0)e.setAttribute(a,v.replace(/hom-hero-01/g,"hom-hero-01-ar"))})})})();</script>
@@ -371,6 +376,7 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
 <script src="welcome-offer.js" defer></script>
 <script src="reels.js" defer></script>
 <script src="home6.js" defer></script>
+<script src="hero-rotator.js" defer></script>
 <script src="moments.js" defer></script>
 <script src="reviews.js" defer></script>
 </body>

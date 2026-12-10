@@ -44,6 +44,9 @@ const RETURN_POLICY = {
   merchantReturnLink: "https://maison-jaber.com/hikaya/refund-policy.html",
 };
 const BRAND_AR = "حكاية من ميزون جابر";
+// Countries whose visitors open the site in Arabic unless they picked a language themselves (Dec 2026).
+const ARABIC_FIRST = ["SA", "OM"];
+const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|lighthouse|preview/i;
 
 // Page type + breadcrumb name for pages that carry no structured data of their own.
 const PAGE_TYPE = {
@@ -629,6 +632,7 @@ async function seoPage(request, context, state) {
   let html = await res.text();
 
   const qLang = url.searchParams.get("lang");
+  const geoCountry = ((context.geo && context.geo.country && context.geo.country.code) || "").toUpperCase();
   const lang = qLang === "ar" ? "ar" : "en";
   const pathUrl = file === "index.html" ? BASE : BASE + file;
 
@@ -744,6 +748,11 @@ async function seoPage(request, context, state) {
   // Language: an explicit ?lang= wins and is remembered (set before the page's own language script runs).
   if (qLang === "ar" || qLang === "en") {
     html = html.replace(/<head>/i, `<head>\n<script>try{localStorage.setItem("hikaya_lang","${lang}")}catch(e){}</script>`);
+  } else if (ARABIC_FIRST.includes(geoCountry) && !BOT_UA.test(request.headers.get("user-agent") || "")) {
+    // Saudi Arabia and Oman open in Arabic by default (Dec 2026). Only when the visitor has never picked a
+    // language: anyone who chose English (language button, ?lang=en) keeps English. Runs before the page's own
+    // language script, so the first paint is already Arabic. Search engines are left out and see the same page.
+    html = html.replace(/<head>/i, `<head>\n<script>try{if(!localStorage.getItem("hikaya_lang"))localStorage.setItem("hikaya_lang","ar")}catch(e){}</script>`);
   }
   if (lang === "ar") html = html.replace(/<html lang="en"( dir="ltr")?/i, '<html lang="ar" dir="rtl"');
   // Homepage hero: the Arabic page shows the photo with the Arabic cover (Nov 2026).
@@ -841,7 +850,9 @@ async function seoPage(request, context, state) {
   // to a day. Every deploy clears it. Browsers always re-check.
   headers.set("Cache-Control", "public, max-age=0, must-revalidate");
   headers.set("Netlify-CDN-Cache-Control", "public, durable, s-maxage=300, stale-while-revalidate=86400");
-  headers.set("Netlify-Vary", "query=s|story|lang|age|country"); // only what changes the page; ad tracking codes (fbclid, utm_*) share the cached copy
+  // only what changes the page; ad tracking codes (fbclid, utm_*) share the cached copy. Saudi and Oman visitors get
+  // their own cached copy (Arabic by default, Dec 2026), everyone else shares one.
+  headers.set("Netlify-Vary", "query=s|story|lang|age|country,country=sa|om");
   return new Response(request.method === "HEAD" ? null : html, { status: 200, headers });
 }
 

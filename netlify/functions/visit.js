@@ -25,7 +25,9 @@ const EVENTS = new Set(['pageview', 'view_item', 'personalize_step', 'add_to_car
   // 19 Nov 2026: confirmed paid order from a device that made a free cover (free cover → purchase rate).
   'cover_preview_to_purchase',
   // 30 Nov 2026: a device flagged by a one-off customer note (chrome.js) opened the site.
-  'vip_return']);
+  'vip_return',
+  // 10 Dec 2026: phone hero rotator, girl vs boy photo set (step = girl|boy): shown, all 4 photos seen, tapped.
+  'hero_rot_view', 'hero_rot_done', 'hero_rot_tap']);
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|meta-externalagent|headless|lighthouse|pagespeed|python|curl|wget|httpclient|axios|node-fetch|go-http|java\/|scrapy|phantom|selenium|puppeteer|playwright/i;
 const OWN_HOSTS = /(^|\.)maison-jaber\.com$|netlify\.app$/i;
 
