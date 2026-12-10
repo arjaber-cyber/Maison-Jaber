@@ -50,9 +50,11 @@
       <div class="buy">
         <h1 id="st-title"></h1><p class="sr-only" id="st-loading" role="status" data-i18n="a11y.loading_story">Loading your story</p>
         <p class="ages" id="st-ages"></p>
+        <!-- Phones (11 Dec 2026): the star rating right under the title, so it is in the first screen (data: 84% of ad visitors left the story page) -->
+        <a class="st-rate" href="#st-rt" data-hk-rating="chip" hidden></a>
         <ul class="chips" id="st-chips"></ul>
         <p class="premise" id="st-premise"></p>
-        <p class="hk-rating" data-hk-rating="quote" hidden></p>
+        <p class="hk-rating" id="st-rt" data-hk-rating="quote" hidden></p>
         <div class="pdp-price" id="st-price"></div>
         <div class="hk-welcome-card" data-hk-welcome="card" hidden></div>
         <div id="tabby-promo-product" class="tabby-promo" hidden></div>
@@ -66,6 +68,7 @@
         <ul class="buy-facts">
           <li data-i18n="lx.fact_format">Personalised square hardcover · 20 pages · 21×21 cm</li>
           <li data-i18n="pg.incl_box">Includes our signature gift packaging</li>
+          <li data-i18n="sp2.gift_later">Buying as a gift? You can add the child’s photo after ordering</li>
           <li data-hk-eta>Delivery to UAE: about 5 working days</li>
         </ul>
         <a class="btn btn-primary" id="st-cta" href="personalize.html" data-sticky-after><span data-i18n="lx.personalise">Personalise this story</span> <span class="arr" aria-hidden="true">→</span></a>
