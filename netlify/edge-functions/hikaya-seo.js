@@ -184,16 +184,16 @@ export const PAGES = {
   },
   // Country delivery pages (Nov 2026)
   "personalised-books-uae.html": {
-    en: { title: "Personalised Children's Books UAE | Dubai & Abu Dhabi | Hikaya", desc: "Personalised storybooks starring your child, in 6 languages. AED 169, free UAE delivery in about 5 working days, gift-boxed. Pay by card, Tabby or Tamara." },
-    ar: { title: "قصص أطفال مخصصة باسم طفلك في الإمارات | دبي وأبوظبي | حكاية", desc: "قصص مخصصة يكون طفلك بطلها بست لغات، 169 درهمًا مع توصيل مجاني في جميع الإمارات خلال نحو 5 أيام عمل، في علبة هدية والدفع بالبطاقة أو تابي أو تمارا" },
+    en: { title: "Personalised Children's Books UAE | Dubai & Abu Dhabi | Hikaya", desc: "Personalised storybooks starring your child, in 6 languages. From AED 169, free UAE delivery in about 5 working days, gift-boxed. Pay by card, Tabby or Tamara." },
+    ar: { title: "قصص أطفال مخصصة باسم طفلك في الإمارات | دبي وأبوظبي | حكاية", desc: "قصص مخصصة يكون طفلك بطلها بست لغات، من 169 درهمًا مع توصيل مجاني في جميع الإمارات خلال نحو 5 أيام عمل، في علبة هدية والدفع بالبطاقة أو تابي أو تمارا" },
   },
   "personalised-books-saudi-arabia.html": {
-    en: { title: "Personalised Children's Books in Saudi Arabia | Hikaya", desc: "Personalised storybooks with your child as the hero, in 6 languages. SAR 169, delivered across Saudi Arabia in about 7 working days, gift-boxed." },
-    ar: { title: "قصص أطفال مخصصة باسم طفلك في السعودية | حكاية", desc: "قصص مخصصة يكون طفلك بطلها بست لغات، 169 ريالًا مع التوصيل في السعودية، الرياض وجدة والدمام، خلال نحو 7 أيام عمل في علبة هدية" },
+    en: { title: "Personalised Children's Books in Saudi Arabia | Hikaya", desc: "Personalised storybooks with your child as the hero, in 6 languages. From SAR 169, delivered across Saudi Arabia in about 7 working days, gift-boxed." },
+    ar: { title: "قصص أطفال مخصصة باسم طفلك في السعودية | حكاية", desc: "قصص مخصصة يكون طفلك بطلها بست لغات، من 169 ريالًا مع التوصيل في السعودية، الرياض وجدة والدمام، خلال نحو 7 أيام عمل في علبة هدية" },
   },
   "personalised-books-qatar.html": {
-    en: { title: "Personalised Kids' Books in Qatar | Doha Delivery | Hikaya", desc: "Personalised storybooks with your child as the hero, in 6 languages. QAR 169, delivered to Doha and across Qatar in about 7 working days. Gift-boxed." },
-    ar: { title: "قصص أطفال مخصصة باسم طفلك في قطر | التوصيل للدوحة | حكاية", desc: "قصص مخصصة يكون طفلك بطلها بست لغات، 169 ريالًا قطريًا مع التوصيل إلى الدوحة وجميع أنحاء قطر خلال نحو 7 أيام عمل في علبة هدية" },
+    en: { title: "Personalised Kids' Books in Qatar | Doha Delivery | Hikaya", desc: "Personalised storybooks with your child as the hero, in 6 languages. From QAR 169, delivered to Doha and across Qatar in about 7 working days. Gift-boxed." },
+    ar: { title: "قصص أطفال مخصصة باسم طفلك في قطر | التوصيل للدوحة | حكاية", desc: "قصص مخصصة يكون طفلك بطلها بست لغات، من 169 ريالًا قطريًا مع التوصيل إلى الدوحة وجميع أنحاء قطر خلال نحو 7 أيام عمل في علبة هدية" },
   },
   "personalised-books-kuwait.html": {
     en: { title: "Personalised Children's Books in Kuwait | Hikaya", desc: "Personalised storybooks with your child as the hero, in 6 languages. KWD 14.25, delivered across Kuwait in about 7 working days. Gift-boxed." },
@@ -452,7 +452,11 @@ function regionFillsAr(body) {
   const uae = tAr("home6_regions.UAE");
   const eta = String(tAr("lx.eta")).replace("{country}", uae).replace("{n}", UAE.eta);
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-price-line\b[^>]*>/gi, () => String(tAr("lx.price_line")).split("{price}").map(esc).join(priceHtmlAr()));
-  body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-price-now\b[^>]*>/gi, () => priceHtmlAr());
+  // A price box with data-hk-fixed (the Completely Customised Story, AED 199) keeps its own flat price, no "was" (11 Dec 2026).
+  body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-price-now\b[^>]*>/gi, tag => {
+    const fixed = Number((String(tag).match(/data-hk-fixed="(\d+(?:\.\d+)?)"/) || [])[1]);
+    return fixed > 0 ? `<span class="hk-now"><bdi>AED ${fixed}</bdi></span>` : priceHtmlAr();
+  });
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-eta-short\b[^>]*>/gi, () => esc(String(tAr("lx.eta_short")).replace("{n}", UAE.eta)));
   // "About 5 working days" under the hero (data-hk-arrive): the browser swaps in a dated estimate; the Arabic
   // server HTML (what Google reads) gets the Arabic "about 5 working days" instead of the English fallback. (QA 8 Dec 2026)
@@ -463,7 +467,7 @@ function regionFillsAr(body) {
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-offer="([^"]*)"[^>]*>/gi, tag => {
     const want = ((tag.match(/data-hk-offer="([^"]*)"/) || [])[1] || "price box delivery eta privacy").split(/\s+/);
     const parts = {
-      price: `<li class="o-price">${priceHtmlAr()}</li>`,
+      price: `<li class="o-price">${priceHtmlAr()} <span class="o-tier">· ${esc(tAr("lx.collection_tag"))}</span></li>`,
       box: `<li>${esc(tAr("lx.tr_box"))}</li>`,
       delivery: `<li>${esc(tAr("home6.del_uae_short"))}</li>`,
       eta: `<li>${esc(String(tAr("lx.offer_eta")).replace("{n}", UAE.eta))}</li>`,

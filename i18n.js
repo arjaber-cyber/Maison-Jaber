@@ -46,7 +46,7 @@ window.HIKAYA_TRANSLATIONS = {
     search_name_val: { en: "Who's the hero?", de: 'Wer ist der Held?', ar: 'من هو البطل؟' },
     pill_all: { en: 'All stories', de: 'Alle Geschichten', ar: 'كل القصص' },
     section_pick_title: { en: 'Pick their story', de: 'Geschichte auswählen', ar: 'اختر قصته' },
-    section_pick_sub: { en: 'Every story can be personalised with their name, age and photo · AED 169', ar: 'يمكن تخصيص كل قصة باسم طفلك وعمره وصورته · 169 درهمًا' },
+    section_pick_sub: { en: 'Every story in our collection is personalised with their name, age and photo · AED 169. The Completely Customised Story, written and illustrated from scratch, is AED 199', ar: 'كل قصة في مجموعتنا تُخصّص باسم طفلك وعمره وصورته · 169 درهمًا، والقصة المخصّصة بالكامل التي نكتبها ونرسمها من البداية بـ199 درهمًا' },
     story1_title: { en: 'The Bravest Little One', de: 'Der Tapferste Kleine', ar: 'الصغير الشجاع' },
     story1_blurb: { en: 'For the child facing something new and a little scary.', de: 'Für das Kind, das sich etwas Neuem und ein wenig Furchteinflößendem stellt.', ar: 'لطفلك الذي يواجه شيئًا جديدًا ومخيفًا بعض الشيء' },
     story2_title: { en: 'The Cloud Ship', de: 'Das Wolkenschiff', ar: 'سفينة الغيوم' },

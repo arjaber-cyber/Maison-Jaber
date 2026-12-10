@@ -1928,3 +1928,24 @@ html.vx-social #track-new > li:nth-child(n+4) { display: none; }
   html.hx-rot .hero.hx .vx-hero-value { display: none; }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) { .hx-rot-f { transition: none; } }
+
+/* 169 vs 199 (11 Dec 2026): AED 169 is any story from the collection; the Completely Customised Story (written and
+   illustrated from scratch) is AED 199. Small labels so the two prices are never mistaken for each other. */
+.hx-cs-line { display: inline-block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--ink-soft); text-decoration: none; }
+.hx-cs-line b { color: var(--brand-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.hx-cs-line .hk-now { font-weight: 700; color: var(--ink); }
+.hx-cs-line .arr { color: var(--brand-dark); }
+[dir="rtl"] .hx-cs-line .arr { display: inline-block; transform: scaleX(-1); }
+@media (max-width: 767px) { .hx-cs-line { font-size: 12px; margin-top: 3px; } }
+.vx-cs { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--taupe); }
+.vx-cs-t { margin: 0; display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; color: var(--ink); }
+.vx-cs-t .hk-now { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; }
+.vx-cs-d { margin: 4px auto 0; max-width: 360px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.vx-cs-a { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--brand-dark); text-decoration: underline; text-underline-offset: 3px; }
+[dir="rtl"] .vx-cs-a .arr { display: inline-block; transform: scaleX(-1); }
+.st-tier { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-soft); }
+.st-tier a { color: var(--brand-dark); text-decoration: underline; text-underline-offset: 3px; }
+[dir="rtl"] .st-tier a span { display: inline-block; transform: scaleX(-1); }
+.hk-cs-badge { background: #F6EBDD; color: var(--brand-dark); }
+.o-tier { font-weight: 500; font-size: .92em; color: inherit; opacity: .85; }
+.hx-cs-p { white-space: nowrap; }

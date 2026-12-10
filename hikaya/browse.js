@@ -325,6 +325,15 @@
       const was = H.priceWas(s);
       document.getElementById('st-price').innerHTML = `<span class="now">${esc(H.priceNow(s))}</span>${was ? `<span class="was"><span class="sr-only">${esc(t('lx.was', 'Was'))} </span>${esc(was)}</span>` : ''}`;
       document.querySelectorAll('[data-st-price]').forEach(el => { el.innerHTML = H.priceHtml(s); });
+      // 169 vs 199 (11 Dec 2026): say what the price covers. The Customised Story explains its 199; every
+      // collection story offers the written-from-scratch option, so nobody mistakes one price for the other.
+      let tier = document.getElementById('st-tier');
+      if (!tier) { tier = document.createElement('p'); tier.id = 'st-tier'; tier.className = 'st-tier'; document.getElementById('st-price').after(tier); }
+      if (s.custom_story) tier.textContent = t('cs.pdp_what', 'One price for everything: we write the script around your child, design every page, then print, gift-box and deliver it');
+      else {
+        const parts = t('cs.pdp_upsell', 'Want a story written from scratch instead? Completely Customised Story · {price}').split('{price}');
+        tier.innerHTML = `<a href="story.html?s=completely-customised-story">${esc(parts[0])}<bdi>${esc(H.priceNow({ fixed_price_aed: 199 }))}</bdi>${esc(parts[1] || '')} <span aria-hidden="true">→</span></a>`;
+      }
       // Tabby promo snippet under the price (UAE / AED only; hidden until Tabby is switched on, see region.js).
       if (window.hikayaTabbyWidget && window.hikayaRegion) window.hikayaTabbyWidget('promo', '#tabby-promo-product', H.storyPriceValue(s), 'product');
       // Tamara promo widget under the price too (UAE only; hidden until Tamara is switched on, see region.js).
