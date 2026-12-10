@@ -44,8 +44,66 @@ const STATIC_PAGES = [
   ["guide-arabic-stories-for-kids.html", "0.7", "monthly"],
   ["guide-personalised-gifts-for-kids.html", "0.7", "monthly"],
   ["guide-new-year-reading-resolutions.html", "0.7", "monthly"],
+  ["personalised-books-for-adults.html", "0.8", "weekly"],
+  ["personalised-books-for-children.html", "0.8", "weekly"],
+  ["customised-storybooks.html", "0.8", "weekly"],
+  ["personalised-books-for-couples.html", "0.8", "weekly"],
+  ["our-love-story-book.html", "0.8", "weekly"],
+  ["anniversary-gifts.html", "0.8", "weekly"],
+  ["birthday-gifts-for-adults.html", "0.8", "weekly"],
+  ["gifts-for-husband-and-wife.html", "0.8", "weekly"],
+  ["family-memory-books.html", "0.8", "weekly"],
+  ["gifts-for-parents-and-grandparents.html", "0.8", "weekly"],
   // END STATIC_PAGES (tools/seo/register_pages.py adds new pages above this line)
 ];
+
+// Last real change of each page (tools/seo/lastmod.py writes this from git history).
+const PAGE_LASTMOD = {
+ "about.html": "2026-11-08",
+ "age-groups.html": "2026-11-08",
+ "anniversary-gifts.html": "2026-12-11",
+ "birthday-gifts-for-adults.html": "2026-12-11",
+ "contact.html": "2026-11-08",
+ "customised-storybooks.html": "2026-12-11",
+ "family-memory-books.html": "2026-12-11",
+ "free-cover-preview.html": "2026-12-02",
+ "gift-birthday.html": "2026-12-11",
+ "gift-christmas.html": "2026-12-11",
+ "gift-eid-ramadan.html": "2026-12-11",
+ "gift-first-day-of-school.html": "2026-12-06",
+ "gift-new-sibling.html": "2026-12-11",
+ "gifts-for-husband-and-wife.html": "2026-12-11",
+ "gifts-for-parents-and-grandparents.html": "2026-12-11",
+ "gifts.html": "2026-12-11",
+ "guide-arabic-stories-for-kids.html": "2026-12-01",
+ "guide-birthday-gift-ideas.html": "2026-12-01",
+ "guide-christmas-gift-ideas.html": "2026-12-01",
+ "guide-eid-gift-ideas.html": "2026-12-02",
+ "guide-first-day-of-school.html": "2026-12-01",
+ "guide-gifts-from-grandparents.html": "2026-12-01",
+ "guide-new-sibling.html": "2026-12-01",
+ "guide-new-year-reading-resolutions.html": "2026-12-08",
+ "guide-personalised-gifts-for-kids.html": "2026-12-02",
+ "guide-uae-national-day-gift-ideas.html": "2026-12-02",
+ "guides.html": "2026-12-01",
+ "help.html": "2026-12-11",
+ "index.html": "2026-12-11",
+ "our-love-story-book.html": "2026-12-11",
+ "our-world.html": "2026-11-08",
+ "personalised-books-bahrain.html": "2026-12-02",
+ "personalised-books-for-adults.html": "2026-12-11",
+ "personalised-books-for-children.html": "2026-12-11",
+ "personalised-books-for-couples.html": "2026-12-11",
+ "personalised-books-kuwait.html": "2026-12-02",
+ "personalised-books-oman.html": "2026-12-02",
+ "personalised-books-qatar.html": "2026-12-11",
+ "personalised-books-saudi-arabia.html": "2026-12-11",
+ "personalised-books-uae.html": "2026-12-11",
+ "stories.html": "2026-12-02",
+ "privacy.html": "2026-12-06",
+ "terms.html": "2026-12-08",
+ "refund-policy.html": "2026-11-08"
+};
 
 const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -71,10 +129,12 @@ export default async (request, context) => {
   }
   const today = new Date().toISOString().slice(0, 10);
   const day = v => (v ? String(v).slice(0, 10) : today);
-  const rows = [`  <url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`];
-  STATIC_PAGES.forEach(([p, pr, f]) => rows.push(entry(BASE + p, pr, f, today)));
+  // Genuine dates (Dec 2026): each page's last real change (PAGE_LASTMOD, from git), never "today" for everything.
+  const pageDay = p => PAGE_LASTMOD[(p.split("?")[0]) || "index.html"] || null;
+  const rows = [`  <url><loc>${SITE}/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>`];
+  STATIC_PAGES.forEach(([p, pr, f]) => rows.push(entry(BASE + p, pr, f, pageDay(p))));
   // Policy pages (indexable from Nov 2026; English only, so no language alternates).
-  ["privacy.html", "terms.html", "refund-policy.html"].forEach(p => rows.push(`  <url><loc>${BASE}${p}</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>`));
+  ["privacy.html", "terms.html", "refund-policy.html"].forEach(p => rows.push(`  <url><loc>${BASE}${p}</loc>${pageDay(p) ? `<lastmod>${pageDay(p)}</lastmod>` : ""}<changefreq>yearly</changefreq><priority>0.3</priority></url>`));
   stories.forEach(s => rows.push(entry(`${BASE}story.html?s=${encodeURIComponent(s.slug)}`, "0.8", "weekly", day(s.updated_at || s.created_at), s.cover_image_url)));
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">

@@ -123,8 +123,11 @@
   const csOf = it => (Array.isArray(it.customCharacters) ? it.customCharacters : []);
   const csHas = c => Array.isArray(c.photoPaths) && c.photoPaths.length > 0;
   function customBox(it) {
-    if (!it.storyBrief && !csOf(it).length && it.storyStyle !== 'cartoon3d' && !it.characterPreviewId) return '';
+    const forWho = { adult: 'a grown-up', couple: 'a couple', family: 'a family' }[it.audience];
+    if (!it.storyBrief && !csOf(it).length && it.storyStyle !== 'cartoon3d' && !it.characterPreviewId && !forWho) return '';
     return `<div class="op-fam" style="border-color:#C8643C;"><small>Completely Customised Story · write and illustrate from this brief</small>`
+      // Who the book is for (Dec 2026): grown-up / couple / family books have no age edition.
+      + (forWho ? `<div><b>Book for:</b> <b style="color:#8A3B1E">${forWho}</b> <span class="op-muted">(not a children's book: write for this reader)</span></div>` : '')
       + (lookOf(it) ? `<div><b>Look:</b> ${lookOf(it) === 'cartoon3d' ? '<b style="color:#3C3489">3D cartoon</b> (all characters as 3D cartoon characters)' : 'Real look'}</div>` : '')
       // The character the parent made with the free preview and chose for this book (Dec 2026); kept until 15 days after delivery.
       + (it.characterPreviewId ? `<div><b>Character from the free preview:</b> <button type="button" class="btn btn-secondary" style="padding:3px 10px;font-size:12px" data-char-preview="${esc(it.characterPreviewId)}">Open character</button> <span class="op-muted">(kept until 15 days after delivery)</span></div>` : '')
@@ -132,7 +135,7 @@
       + (csOf(it).length ? `<div><b>Characters (${csOf(it).length}):</b></div>` + csOf(it).map(c => `<div>${esc(c.name || '—')}${c.relation ? ' · ' + esc(c.relation) : ''}: ${csHas(c) ? '<b>customer photo</b> <span class="op-muted">(below)</span>' : 'AI-illustrated <span class="op-muted">(no photo)</span>'}</div>`).join('') : '<div class="op-muted">No extra characters, just the child.</div>')
       + `</div>`;
   }
-  const kidsLine = o => items(o).map(i => `${esc(i.childName || '—')} · ${esc(i.story || '')}`).join(' + ') || 'Order';
+  const kidsLine = o => items(o).map(i => `${esc(i.childName || '—')}${{ adult: ' (grown-up)', couple: ' (couple)', family: ' (family)' }[i.audience] || ''} · ${esc(i.story || '')}`).join(' + ') || 'Order';
   const svg = (p, c) => `<svg class="${c || 'ic'}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 
   /* ---------- State ---------- */

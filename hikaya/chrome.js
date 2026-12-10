@@ -64,6 +64,7 @@
 </div>
 <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" data-i18n-aria="a11y.mobile_nav" hidden><ul>
   ${li}
+  <li><a href="personalised-books-for-adults.html" data-i18n="home6.nav_adults">Books for grown-ups</a></li>
   <li><a href="help.html" data-i18n="home6.nav_faq">FAQs</a></li>
   <li><a href="search.html" data-i18n="home6.foot_search">Search</a></li>
   <li><a href="account.html" data-i18n="home6.nav_account">Account</a></li>
@@ -78,7 +79,7 @@
   <div class="foot-grid">
     <div>
       <a class="wordmark logo" href="index.html" aria-label="Hikaya by Maison Jaber, home" data-i18n-aria="a11y.home"><img src="${IMGSRC('logo-hikaya-cream.webp')}"${LOGOSET('logo-hikaya-cream', '(max-width: 767px) 124px, 145px')} loading="lazy" width="309" height="240" alt="Hikaya by Maison Jaber" /></a>
-      <p class="about" data-i18n="home6.foot_about">Personalised hardcover storybooks, made for one child at a time and delivered gift-boxed across the UAE and GCC.</p>
+      <p class="about" data-i18n="home6.foot_about">Every life has a story. Personalised hardcover storybooks for children, and books written from scratch for grown-ups, couples and families, delivered gift-boxed across the UAE and GCC.</p>
       <p class="about foot-contact"><a href="mailto:hello@maison-jaber.com" dir="ltr">hello@maison-jaber.com</a><br><span id="hk-wa-foot" hidden><span class="wl"></span>: <a href="#" target="_blank" rel="noopener" dir="ltr"></a><br></span><span data-i18n="lx.foot_team">A real team, based in the UAE</span></p>
       <div class="foot-social">
         <p class="fs-t" data-i18n="lx.follow_t">Follow our stories</p>
@@ -98,6 +99,10 @@
       <li><a href="age-groups.html" data-i18n="home6.nav_ages">Age Groups</a></li>
       <li><a href="gifts.html" data-i18n="home6.nav_gifts">Gifts</a></li>
       <li><a href="guides.html" data-i18n="home6.nav_guides">Gift guides</a></li>
+      <li><a href="personalised-books-for-children.html" data-i18n="home6.nav_kids">Books for children</a></li>
+      <li><a href="personalised-books-for-adults.html" data-i18n="home6.nav_adults">Books for grown-ups</a></li>
+      <li><a href="personalised-books-for-couples.html" data-i18n="home6.nav_couples">Books for couples</a></li>
+      <li><a href="customised-storybooks.html" data-i18n="home6.nav_custom">Customised storybooks</a></li>
       <li><a href="search.html" data-i18n="home6.foot_search">Search</a></li>
     </ul></div>
     <div><h2 data-i18n="home6.foot_help">Help</h2><ul>
@@ -536,7 +541,8 @@
     };
   }
   function cardHtml(s, tag) {
-    const age = ageText(s.age_bands); const th = themeLabel((s.moments || [])[0]); const line = oneLiner(s);
+    // Completely Customised Story (Dec 2026): for any age, not a children's age band.
+    const age = s.custom_story ? t('cs.for_all', 'For children, grown-ups, couples and families') : ageText(s.age_bands); const th = themeLabel((s.moments || [])[0]); const line = oneLiner(s);
     tag = tag || 'li';
     return `<${tag} class="story-card">${coverHtml(s)}
       <div class="body"><h3><a href="${esc(storyHref(s))}">${titleHtml(s)}</a></h3>

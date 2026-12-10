@@ -1102,7 +1102,8 @@ body[data-flow] .cart-layout > div, body[data-flow] .checkout-layout > div, body
   .wa-topic { padding: 15px 4px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .wa-sheet, .wa-sheet-card { transition: none; } }
-@media (max-width: 1199px) { .occ-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.aud-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1199px) { .occ-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .aud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .rvl-grid { grid-template-columns: 1fr; } .rvl-stage { max-width: 520px; width: 100%; margin-inline: auto; order: -1; } }
 @media (max-width: 767px) {
   .occ-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1877,7 +1878,7 @@ html.rl-lock { overflow: hidden; }
   html.vx-value[lang="ar"] .hero.hx { --hx-below: 266px; }
 }
 html.vx-social #hk-reels, html.vx-social #real-moments, html.vx-social #how-it-works, html.vx-social #occasions,
-html.vx-social #packaging, html.vx-social #siblings, html.vx-social .why, html.vx-social .trust-quiet { display: none !important; }
+html.vx-social #packaging, html.vx-social #siblings, html.vx-social .why, html.vx-social .trust-quiet, html.vx-social #who-for { display: none !important; }
 html.vx-social #track-new > li:nth-child(n+4) { display: none; }
 
 /* Dec 2026: welcome-back card for returning parents (chrome.js) */

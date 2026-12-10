@@ -208,7 +208,9 @@
       document.getElementById('crumb-title').textContent = plain;
       document.body.dataset.waTopic = plain; if (H.refreshWhatsApp) H.refreshWhatsApp(); // QA-02: WhatsApp message names this book, in the current language
       document.getElementById('st-title').innerHTML = H.titleHtml(s);
-      document.getElementById('st-ages').textContent = [H.ageText(s.age_bands), s.page_count ? tpl(t('pg.pages', '{n} pages'), { n: s.page_count }) : ''].filter(Boolean).join(' · ');
+      // Completely Customised Story (Dec 2026): written from scratch for anyone, so no children's age band.
+      const forAll = H.lang() === 'ar' ? 'للأطفال والكبار والأزواج والعائلات' : 'For children, grown-ups, couples and families';
+      document.getElementById('st-ages').textContent = [s.custom_story ? forAll : H.ageText(s.age_bands), s.page_count ? tpl(t('pg.pages', '{n} pages'), { n: s.page_count }) : ''].filter(Boolean).join(' · ');
       document.getElementById('st-chips').innerHTML = [...new Set((s.moments || []).map(m => t('home6.th_' + m, '') || H.themeLabel(m)))].map(l => `<li>${esc(l)}</li>`).join('');
       document.getElementById('st-premise').textContent = H.oneLiner(s) || H.premise(s);
       /* Stories with family members (family.js): a short note under the premise. Other stories: nothing. */

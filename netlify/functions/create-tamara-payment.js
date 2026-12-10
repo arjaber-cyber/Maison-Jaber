@@ -81,6 +81,7 @@ exports.handler = async (event) => {
     // (name, who they are, an optional photo each). Empty for every other story.
     storyBrief: i.storyBrief ? String(i.storyBrief).slice(0, 2000) : null,
     storyStyle: i.storyStyle === 'cartoon3d' ? 'cartoon3d' : (i.storyStyle === 'real' ? 'real' : null), // Customised Story look (3 Dec 2026)
+    audience: ['child', 'adult', 'couple', 'family'].includes(i.audience) ? i.audience : 'child', // who the book is for (Dec 2026)
     characterPreviewId: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(i.characterPreviewId || '')) ? String(i.characterPreviewId) : null, // free character preview they chose (Dec 2026)
     customCharacters: (Array.isArray(i.customCharacters) ? i.customCharacters : []).slice(0, 12)
       .map(c => ({ name: String((c && c.name) || '').trim().slice(0, 40), relation: String((c && c.relation) || '').trim().slice(0, 60), photoPaths: paths(c && c.photoPaths).slice(0, 1) }))

@@ -41,7 +41,7 @@ function gaSummary(order) {
     currency: order.currency || (region && region.currency) || 'AED',
     coupon: order.promo_code || null,
     shipping,
-    items: items.map(i => ({ item_id: i.slug || i.story || 'story', item_name: i.story || i.slug || 'Story', price: each, quantity: 1, book_language: i.bookLanguage || null, age_edition: i.ageEdition || null })),
+    items: items.map(i => ({ item_id: i.slug || i.story || 'story', item_name: i.story || i.slug || 'Story', price: each, quantity: 1, book_language: i.bookLanguage || null, age_edition: i.ageEdition || null, audience: i.audience || 'child' })),
   };
 }
 

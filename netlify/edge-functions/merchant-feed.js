@@ -66,10 +66,19 @@ export default async (request) => {
       : (localized(s.premise, "en") || s.description || "");
     const bands = (Array.isArray(s.age_bands) ? s.age_bands : String(s.age_ranges || "").split(",")).filter(Boolean);
     const ages = bands.map(b => b.replace("-", "–")).join(", ");
-    const title = ar
+    // Completely Customised Story (Dec 2026): written from scratch for a child, a grown-up, a couple or a family, so it
+    // is not listed as a children-only book (no kids age group, no 2–8 ages) and its copy says what it really is.
+    const forAll = !!s.custom_story;
+    const title = forAll
+      ? (ar ? `${name} | كتاب قصة مخصّص بالكامل للأطفال والكبار والأزواج` : `${name} – Fully Personalised Storybook for Kids, Adults, Couples & Families`)
+      : ar
       ? `${name} | قصة أطفال مخصصة باسم طفلك وصورته`
       : `${name} – Personalised Children's Storybook with Your Child as the Hero`;
-    const desc = ar
+    const desc = forAll
+      ? (ar
+        ? `كتاب قصة نكتبه ونرسمه من البداية عن أي شخص: طفل أو شريك حياة أو زوجين أو عائلة كاملة، بفكرتكم وشخصياتكم وصوركم الاختيارية، بشكل واقعي أو كرتون ثلاثي الأبعاد، مع رسالتكم في الصفحة الأولى، بغلاف مقوّى مربع 21×21 سم، بالعربية أو الإنجليزية أو الألمانية أو الفرنسية أو الصينية أو الروسية، ويصل في علبة هدية`
+        : `A storybook written and illustrated from scratch about anyone: a child, a partner, a couple or a whole family. Share your idea, add as many characters as you like with optional photos, choose a real look or a 3D cartoon look, and write your own welcome note for the first page. Hardcover (21×21 cm), in Arabic, English, German, French, Mandarin Chinese or Russian, delivered gift-boxed.`)
+      : ar
       ? `${premise}، كتاب قصة مخصص يكون طفلك بطله باسمه وملامحه المرسومة في كل صفحة، بغلاف مقوّى مربع 21×21 سم، النسخة العربية تُقرأ من اليمين إلى اليسار، مع رسالتك في الصفحة الأولى، ويصل في علبة هدية${ages ? `، مناسب للأعمار ${ages} سنوات` : ""}`
       : `${premise} A personalised hardcover storybook (21×21 cm) with your child as the hero: their first name and illustrated likeness on every page, your own message on the first page, in Arabic, English, German, French, Mandarin Chinese or Russian, delivered gift-boxed.${ages ? ` For ages ${ages}.` : ""}`;
     // ?country= opens the page in this feed's currency (region.js) so the landing-page price matches the feed.
@@ -90,9 +99,9 @@ ${extra.map(u => `      <g:additional_image_link>${x(u)}</g:additional_image_lin
       <g:brand>Hikaya by Maison Jaber</g:brand>
       <g:identifier_exists>no</g:identifier_exists>
       <g:google_product_category>Media &gt; Books &gt; Print Books</g:google_product_category>
-      <g:product_type>Books &gt; Personalised Children's Books</g:product_type>
-      <g:age_group>kids</g:age_group>
-      <g:custom_label_0>${x(bands.join(" "))}</g:custom_label_0>
+      <g:product_type>${forAll ? "Books &gt; Personalised Books &gt; Fully Customised Storybooks" : "Books &gt; Personalised Children's Books"}</g:product_type>
+${forAll ? "" : "      <g:age_group>kids</g:age_group>\n"}      <g:custom_label_0>${forAll ? "all-ages" : x(bands.join(" "))}</g:custom_label_0>
+      <g:custom_label_1>${forAll ? "audience-all" : "audience-children"}</g:custom_label_1>
       <g:shipping>
         <g:country>${cc}</g:country>
         <g:service>Standard</g:service>
@@ -110,7 +119,7 @@ ${extra.map(u => `      <g:additional_image_link>${x(u)}</g:additional_image_lin
   <channel>
     <title>Hikaya by Maison Jaber – ${cc}${ar ? " (Arabic)" : ""}</title>
     <link>${BASE}</link>
-    <description>Personalised children's storybooks, gift-boxed and delivered across the UAE and GCC.</description>
+    <description>Personalised storybooks for children, and fully customised storybooks for adults, couples and families, gift-boxed and delivered across the UAE and GCC.</description>
 ${items.join("\n")}
   </channel>
 </rss>

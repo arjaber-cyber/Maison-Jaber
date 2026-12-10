@@ -280,6 +280,26 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
   </div>
 </section>
 
+<!-- 03c WHO IS IT FOR (Dec 2026): children's books AND books written from scratch for grown-ups, couples and
+     families. Plain links, so search engines see every audience page from the homepage. Below the fold: the hero
+     and ad landing behaviour are unchanged. -->
+<section class="occasions aud-home" id="who-for" aria-labelledby="aud-home-title">
+  <div class="wrap">
+    <div class="shelf-head">
+      <div>
+        <h2 id="aud-home-title" data-i18n="aud.home_h">Who is your story for?</h2>
+        <p class="sub" data-i18n="aud.home_sub">Storybooks for children, and books written from scratch for the grown-ups you love.</p>
+      </div>
+    </div>
+    <ul class="occ-grid aud-grid">
+      <li><a class="occ-tile" href="personalised-books-for-children.html"><span class="occ-t" data-i18n="aud.home_kids">For children</span><small data-i18n="aud.home_kids_d">Ages 2–8, your child as the hero</small></a></li>
+      <li><a class="occ-tile" href="personalised-books-for-adults.html"><span class="occ-t" data-i18n="aud.home_adults">For grown-ups</span><small data-i18n="aud.home_adults_d">Birthdays, milestones, thank-yous</small></a></li>
+      <li><a class="occ-tile" href="personalised-books-for-couples.html"><span class="occ-t" data-i18n="aud.home_couples">For couples</span><small data-i18n="aud.home_couples_d">Your love story, illustrated</small></a></li>
+      <li><a class="occ-tile" href="family-memory-books.html"><span class="occ-t" data-i18n="aud.home_family">For families</span><small data-i18n="aud.home_family_d">Memories to pass down</small></a></li>
+    </ul>
+  </div>
+</section>
+
 <!-- 04 BEST SELLERS: removed for the launch (22 Oct 2026). It repeated the same stories as the shelf above
      before there were any sales. Bring it back once real best sellers exist: home6.js still fills #track-best if it is present. -->
 
@@ -370,6 +390,7 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
 
 <script src="/i18n.js" defer></script>
 <script src="/home6-i18n.js" defer></script>
+<script src="/audience-i18n.js" defer></script>
 <script src="/pages-i18n.js" defer></script>
 <script src="/cover-preview-i18n.js" defer></script>
 <script src="/site-photos.js" defer></script>

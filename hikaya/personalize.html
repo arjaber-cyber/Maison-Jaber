@@ -154,6 +154,13 @@
   .field-error { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: #9b2c1f; }
   input[aria-invalid="true"] { border-color: #9b2c1f !important; }
   .gender-toggle { display: flex; gap: 12px; }
+  /* Who the book is for (Customised Story only, Dec 2026) */
+  .hk-for { margin-bottom: 14px; }
+  .hk-for-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hk-for-btn { padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--line-soft, #E6DCCF); background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .hk-for-btn.selected { border-color: var(--coral); background: var(--bg-soft); color: var(--coral-deep); font-weight: 600; }
+  .hk-for-btn:focus-visible { outline: 3px solid var(--coral-deep, #563622); outline-offset: 2px; }
+  .hk-for-d { margin: 8px 0 0; font-size: 13px; color: var(--ink-soft); }
   .gender-btn {
     flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;
     background: #fff; border: 2px solid var(--line-soft); border-radius: var(--radius); padding: 16px 12px;
@@ -507,6 +514,19 @@
       <!-- Step: Name & Age -->
       <div class="wizard-step" data-step="details" id="wizard-step-details">
         <div class="req-note"><span class="req-mark">*</span> <span data-i18n="personalize.required_note">Required</span></div>
+        <!-- Who the book is for (Dec 2026, SEO audience expansion). Shown only for the Completely Customised Story,
+             which is written from scratch, so it can star a grown-up, a couple or a whole family. Every other story
+             is a children's book and keeps the child name / age 2–8 rules unchanged. -->
+        <div class="field full hk-for" id="hk-for" hidden>
+          <span class="field-label" id="hk-for-label"></span>
+          <div class="hk-for-row" role="group" aria-labelledby="hk-for-label">
+            <button type="button" class="hk-for-btn" data-for="child" aria-pressed="true"></button>
+            <button type="button" class="hk-for-btn" data-for="adult" aria-pressed="false"></button>
+            <button type="button" class="hk-for-btn" data-for="couple" aria-pressed="false"></button>
+            <button type="button" class="hk-for-btn" data-for="family" aria-pressed="false"></button>
+          </div>
+          <p class="hk-for-d" id="hk-for-d" aria-live="polite"></p>
+        </div>
         <div class="form-grid">
           <div class="field full"><label class="field-label" for="child-name"><span data-i18n="personalize.child_name">Child's first name</span><span class="req-mark">*</span></label><input type="text" id="child-name" name="child_name" placeholder="e.g. Adam" required maxlength="20" autocomplete="off" aria-describedby="child-name-error" data-i18n-placeholder="personalize.child_name_ph" /><p class="field-error" id="child-name-error" role="alert" hidden></p></div>
           <div class="field"><label class="field-label" for="child-age"><span data-i18n="personalize.child_age">Child's age</span><span class="req-mark">*</span></label><input type="number" id="child-age" name="child_age" min="2" max="10" step="1" inputmode="numeric" placeholder="e.g. 5" data-i18n-placeholder="personalize.child_age_ph" aria-describedby="child-age-error" /><p class="field-error" id="child-age-error" role="alert" hidden></p></div>
@@ -849,6 +869,13 @@
   }
   function ageState() {
     const raw = String(ageInputEl.value || '').trim();
+    // Grown-up, couple or family book (Customised Story only): the age is optional and no age edition applies.
+    if (typeof audienceOn === 'function' && audienceOn()) {
+      const lim = { min: 1, max: 120 };
+      if (!raw) return { ok: true, empty: true, edition: '', lim };
+      if (!/^\d{1,3}$/.test(raw) || Number(raw) < 1 || Number(raw) > 120) return { ok: false, lim };
+      return { ok: true, years: Number(raw), edition: '', lim };
+    }
     const storyName = document.getElementById('story-input').value;
     const lim = ageLimits(storyName);
     if (!raw) return { ok: false, empty: true, lim };
@@ -858,6 +885,57 @@
     const edition = editionForAge(years, storyName);
     return edition ? { ok: true, years, edition, lim } : { ok: false, years, lim };
   }
+  // ---------- Who the book is for (Customised Story only, Dec 2026) ----------
+  // 'child' (default) | 'adult' | 'couple' | 'family'. Landing pages link here with ?story=completely-customised-story&for=couple.
+  const FOR_KEYS = ['child', 'adult', 'couple', 'family'];
+  let bookFor = (function () { const v = String(new URLSearchParams(location.search).get('for') || '').toLowerCase(); return FOR_KEYS.includes(v) ? v : 'child'; })();
+  // try/catch: may run before the story catalogue below exists (then it is a children's book).
+  function audienceOn() { try { return isCustomStory() && bookFor !== 'child'; } catch (_) { return false; } }
+  function bookAudience() { try { return isCustomStory() ? bookFor : 'child'; } catch (_) { return 'child'; } }
+  const FOR_TXT = {
+    label: ['Who is this book for?', 'لمن هذا الكتاب؟'],
+    child: ['A child', 'طفل'], adult: ['A grown-up', 'شخص بالغ'], couple: ['A couple', 'زوجان أو حبيبان'], family: ['A family', 'عائلة'],
+    child_d: ['Your child is the hero, written for their age.', 'طفلك بطل القصة، ونكتبها بما يناسب عمره'],
+    adult_d: ['A story written for a grown-up: a partner, a parent, a friend or yourself. Add anyone else in the next steps.', 'قصة مكتوبة لشخص بالغ: شريك أو أحد الوالدين أو صديق أو لنفسك، وأضف أي شخص آخر في الخطوات التالية'],
+    couple_d: ['Enter one of you here, then add your partner in the "Your story" step with an optional photo.', 'أدخل اسم أحدكما هنا، ثم أضف الشريك في خطوة «قصتك» مع صورة اختيارية'],
+    family_d: ['Enter the main character here, then add every family member in the "Your story" step.', 'أدخل اسم الشخصية الرئيسية هنا، ثم أضف كل أفراد العائلة في خطوة «قصتك»'],
+    name: ['First name of the main character', 'الاسم الأول للشخصية الرئيسية'],
+    name_ph: ['e.g. Sara', 'مثال: سارة'],
+    age: ['Their age (optional)', 'العمر (اختياري)'],
+    age_ph: ['e.g. 35', 'مثال: 35'],
+    consent: ['I authorise Hikaya by Maison Jaber to use the photo(s) I upload only to create this personalised book, and I have permission to share them. They will not be used for any other purpose, and they are automatically deleted from our records 15 days after delivery.', 'أفوّض حكاية من ميزون جابر باستخدام الصور التي أرفعها فقط لصنع هذا الكتاب المخصص، وأؤكد أن لدي إذنًا بمشاركتها، ولن تُستخدم لأي غرض آخر، وتُحذف تلقائيًا من سجلاتنا بعد 15 يومًا من التوصيل'],
+  };
+  const forTx = k => L2(FOR_TXT[k][0], FOR_TXT[k][1]);
+  function paintAudience() {
+    const box = document.getElementById('hk-for'); if (!box) return;
+    let custom = false; try { custom = isCustomStory(); } catch (_) {}
+    box.hidden = !custom;
+    document.getElementById('hk-for-label').textContent = forTx('label');
+    box.querySelectorAll('[data-for]').forEach(b => { b.textContent = forTx(b.dataset.for); const on = b.dataset.for === bookFor; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
+    document.getElementById('hk-for-d').textContent = custom ? forTx(bookFor + '_d') : '';
+    const on = audienceOn();
+    const nameLbl = document.querySelector('label[for="child-name"] [data-i18n="personalize.child_name"], label[for="child-name"] [data-aud="name"]');
+    const ageLbl = document.querySelector('label[for="child-age"] [data-i18n="personalize.child_age"], label[for="child-age"] [data-aud="age"]');
+    const ageReq = document.querySelector('label[for="child-age"] .req-mark');
+    const consent = document.querySelector('#photo-consent-box [data-i18n="bl.photo_consent"], #photo-consent-box [data-aud="consent"]');
+    // Swap the data-i18n key out while a grown-up book is chosen, so the page translator doesn't put "Child's…" back.
+    [[nameLbl, 'name', 'personalize.child_name'], [ageLbl, 'age', 'personalize.child_age'], [consent, 'consent', 'bl.photo_consent']].forEach(([el, k, key]) => {
+      if (!el) return;
+      if (on) { el.removeAttribute('data-i18n'); el.setAttribute('data-aud', k); el.textContent = forTx(k); }
+      else if (el.getAttribute('data-aud')) { el.removeAttribute('data-aud'); el.setAttribute('data-i18n', key); el.textContent = t(key, el.textContent); }
+    });
+    if (ageReq) ageReq.hidden = on;
+    const nameEl = document.getElementById('child-name'); // not nameInput: this can run before that const exists
+    if (on) { nameEl.placeholder = forTx('name_ph'); ageInputEl.placeholder = forTx('age_ph'); }
+    else { nameEl.placeholder = t('personalize.child_name_ph', 'e.g. Adam'); ageInputEl.placeholder = t('personalize.child_age_ph', 'e.g. 5'); }
+  }
+  document.querySelectorAll('#hk-for [data-for]').forEach(b => b.addEventListener('click', () => {
+    bookFor = FOR_KEYS.includes(b.dataset.for) ? b.dataset.for : 'child';
+    try { const u = new URL(location.href); if (bookFor === 'child') u.searchParams.delete('for'); else u.searchParams.set('for', bookFor); history.replaceState(history.state, '', u); } catch (_) {}
+    paintAudience(); renderAge(false);
+    if (typeof checkDetailsComplete === 'function') checkDetailsComplete();
+  }));
+  document.addEventListener('hikaya:langchange', () => setTimeout(paintAudience, 0));
   function ageErrorText(lim) {
     return t('pz.age_err', 'Please enter a whole-number age from {min} to {max} for this story.').replace('{min}', lim.min).replace('{max}', lim.max);
   }
@@ -865,9 +943,10 @@
   function renderAge(showError) {
     const st = ageState();
     ageInputEl.min = st.lim.min; ageInputEl.max = st.lim.max;
+    paintAudience();
     const errEl = document.getElementById('child-age-error');
     document.getElementById('age-input').value = st.ok ? st.edition : '';
-    document.getElementById('summary-age').textContent = st.ok ? (window.Hikaya ? window.Hikaya.rangeText(...st.edition.split('-')) : 'Ages ' + st.edition) : '—';
+    document.getElementById('summary-age').textContent = st.ok && !st.edition ? (st.years ? String(st.years) : '—') : st.ok ? (window.Hikaya ? window.Hikaya.rangeText(...st.edition.split('-')) : 'Ages ' + st.edition) : '—';
     const show = !st.ok && !st.empty && (showError || ageTouched);
     errEl.hidden = !show; errEl.textContent = show ? ageErrorText(st.lim) : '';
     if (show) ageInputEl.setAttribute('aria-invalid', 'true'); else ageInputEl.removeAttribute('aria-invalid');
@@ -1848,7 +1927,7 @@
 
   const STEP_LABELS = {
     story: () => t('lx.st_story', 'Story'),
-    details: () => t('lx.st_child', 'Child'),
+    details: () => (audienceOn() ? L2('Who', 'لمن') : t('lx.st_child', 'Child')),
     photo: () => t('lx.st_photo', 'Photo'),
     extra: () => t('lx.st_extra', 'Extra character'),
     custom: () => t('cs.st', 'Your story'),
@@ -2237,6 +2316,7 @@
     const fire = (el, ev) => el && el.dispatchEvent(new Event(ev, { bubbles: true }));
     const langEl = document.getElementById('book-language');
     if (langEl && c.bookLanguage && [...langEl.options].some(o => o.value === c.bookLanguage)) { langEl.value = c.bookLanguage; langEl.dataset.touched = '1'; }
+    if (c.audience && FOR_KEYS.includes(c.audience)) { bookFor = c.audience; paintAudience(); }
     const typed = c.childNameTyped || c.childName || '';
     if (typed) { nameInput.value = typed; fire(nameInput, 'input'); }
     if (c.childName && typed && c.childName !== typed) bookNameConfirmed = { typed, lang: c.bookLanguage === 'ar' ? 'ar' : 'en', name: c.childName };
@@ -2429,6 +2509,9 @@
       coverUrl: (storyInfo && (styleFor(storyInfo) === 'cartoon3d' ? cartoonCoverOf(storyInfo) : ((bookLang() === 'ar' && storyInfo.cover_image_url_ar) || storyInfo.cover_image_url_en || storyInfo.cover_image_url))) || null,
       // Completely Customised Story look (3 Dec 2026): 'real' | 'cartoon3d'; null for every other story.
       storyStyle: styleFor(storyInfo),
+      // Who the book is for (Dec 2026): 'child' for every collection story; the Customised Story can also be
+      // 'adult', 'couple' or 'family'. Used by the team, the admin and analytics (never sent with any personal detail).
+      audience: bookAudience(),
       // The free character preview the parent chose for this book (Dec 2026); kept with the order for the team.
       characterPreviewId: (storyInfo && storyInfo.custom_story && cpCharacterId) || null,
       theme: STORY_THEMES[document.getElementById('story-input').value] || 'courage',
@@ -2593,7 +2676,7 @@
     if (window.hikayaTrackEvent) {
       // Fired only here, after the book is really in the cart (GA4 ecommerce shape, Nov 2026).
       const ecomItem = window.hikayaEcom ? window.hikayaEcom.item(item) : null;
-      window.hikayaTrackEvent('add_to_cart', Object.assign({ story: item.slug || item.story, age_edition: item.ageEdition },
+      window.hikayaTrackEvent('add_to_cart', Object.assign({ story: item.slug || item.story, age_edition: item.ageEdition, book_audience: item.audience || 'child' },
         ecomItem ? { currency: (window.hikayaRegion && window.hikayaRegion().currency) || 'AED', value: ecomItem.price, items: [ecomItem] } : {}));
     }
     try { window.hikayaCpHandoff && window.hikayaCpHandoff.clear(); } catch (_) {}

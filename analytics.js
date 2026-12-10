@@ -213,11 +213,14 @@ window.HIKAYA_ANALYTICS_CONFIG = {
     try { const r = window.hikayaRegion && window.hikayaRegion(); if (r && r.currency) return r; } catch (e) {}
     return { currency: 'AED', bookNow: 169, deliveryFee: 0 };
   }
+  const AUD_LABEL = { child: 'children', adult: 'adults', couple: 'couples', family: 'family' };
   function ecomItem(item, r) {
     return {
       item_id: String(item.slug || item.story || 'story').slice(0, 100),
       item_name: String(item.story || item.slug || 'Story').slice(0, 100),
       item_category: 'Personalised storybook',
+      // Who the book is for (Dec 2026): splits children's vs grown-up orders in GA4. A category only, never a name or detail.
+      item_category2: AUD_LABEL[item.audience] || 'children',
       item_variant: [item.bookLanguage, item.ageEdition].filter(Boolean).join(' / ') || undefined,
       price: (item.fixedPriceAed && window.hikayaCodeAmount) ? window.hikayaCodeAmount(item.fixedPriceAed, r) : r.bookNow, quantity: 1,
     };
@@ -291,6 +294,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
       const it = { item_id: String(i.item_id || 'story').slice(0, 100), item_name: String(i.item_name || i.item_id || 'Story').slice(0, 100), item_category: 'Personalised storybook', quantity: Number(i.quantity) > 0 ? Number(i.quantity) : 1 };
       if (Number.isFinite(Number(i.price)) && i.price !== null && i.price !== '') it.price = Math.round(Number(i.price) * 100) / 100;
       const v = [i.book_language, i.age_edition].filter(Boolean).join(' / '); if (v) it.item_variant = v;
+      it.item_category2 = AUD_LABEL[i.audience] || 'children';
       return it;
     });
     if (s.kind === 'complimentary' || !(value > 0)) {

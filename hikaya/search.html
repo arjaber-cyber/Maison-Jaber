@@ -47,7 +47,12 @@
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
   var H = window.Hikaya, t = H.t, esc = H.esc;
-  var PAGES = [['stories.html','home6.nav_stories','stories browse collection all'],['age-groups.html','home6.nav_ages','age ages 2-4 4-6 6-8 toddler'],['our-world.html','home6.nav_world','themes moments courage kindness emotions family'],['about.html','home6.nav_about','about brand maison jaber'],['help.html','home6.nav_faq','faq help delivery shipping photo returns gift'],['contact.html','home6.foot_contact','contact email support'],['track-order.html','home6.foot_track','track order status'],['refund-policy.html','home6.foot_refund','refund return cancel']];
+  var PAGES = [['stories.html','home6.nav_stories','stories browse collection all'],['age-groups.html','home6.nav_ages','age ages 2-4 4-6 6-8 toddler'],['our-world.html','home6.nav_world','themes moments courage kindness emotions family'],['about.html','home6.nav_about','about brand maison jaber'],['help.html','home6.nav_faq','faq help delivery shipping photo returns gift'],['contact.html','home6.foot_contact','contact email support'],['track-order.html','home6.foot_track','track order status'],['refund-policy.html','home6.foot_refund','refund return cancel'],
+    /* Audience pages (Dec 2026): grown-up, couple and family searches find their pages, in English and Arabic. */
+    ['personalised-books-for-children.html','home6.nav_kids','kids children child baby toddler اطفال طفل'],
+    ['personalised-books-for-adults.html','home6.nav_adults','adult adults grown-up grownup him her friend birthday retirement graduation كبار بالغ صديق تقاعد تخرج'],
+    ['personalised-books-for-couples.html','home6.nav_couples','couple couples love romantic wedding engagement anniversary husband wife boyfriend girlfriend valentine زوج زوجة زوجين حب رومانسي زفاف خطوبة ذكرى'],
+    ['customised-storybooks.html','home6.nav_custom','custom customised customized bespoke own idea family مخصصه بالكامل عائله']];
   var all = await H.loadCatalog(); var input = document.getElementById('q');
   function norm(s) { return String(s || '').toLowerCase().replace(/[–—]/g, '-').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
   /* QA004: stories are matched on stable theme IDs plus their labels in BOTH languages,
@@ -63,7 +68,9 @@ document.addEventListener('DOMContentLoaded', async function () {
   }
   function hay(s) {
     var p = s.premise && typeof s.premise === 'object' ? [s.premise.en, s.premise.ar].join(' ') : H.premise(s);
-    return norm([s.title, H.arTitle(s), H.titlePlain(s), p, s.description, s.collection, (s.moments || []).map(themeWords).join(' '), (s.age_bands || []).join(' ')].join(' '));
+    // The Customised Story is for anyone (Dec 2026): grown-up, couple and family searches find it too.
+    var forAll = s.custom_story ? ' adult adults grown-up couple couples love wife husband anniversary family parents grandparents كبار زوج زوجة زوجين عائله اجداد' : '';
+    return norm([s.title, H.arTitle(s), H.titlePlain(s), p, s.description, s.collection, (s.moments || []).map(themeWords).join(' '), (s.age_bands || []).join(' ')].join(' ') + forAll);
   }
   function themeQueryWords(id) { var w = [id]; (THEME_KEYS[id] || []).forEach(function (k) { w.push(H.tIn(k, 'en'), H.tIn(k, 'ar')); }); return w.map(norm).filter(Boolean); }
   var current = { q: '', theme: null, age: null };

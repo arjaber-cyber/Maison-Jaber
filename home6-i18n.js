@@ -19,6 +19,10 @@
     cp_try: { en: 'Not sure yet? Try their cover free', ar: 'لست متأكدًا بعد؟ جرّب غلاف طفلك مجانًا' },
     cp_learn: { en: 'How the free cover preview works', ar: 'كيف تعمل معاينة الغلاف المجانية' },
     nav_guides: { en: 'Gift guides', ar: 'أدلة الهدايا' },
+    nav_kids: { en: 'Books for children', ar: 'قصص للأطفال' },
+    nav_adults: { en: 'Books for grown-ups', ar: 'كتب للكبار' },
+    nav_couples: { en: 'Books for couples', ar: 'كتب للأزواج' },
+    nav_custom: { en: 'Customised storybooks', ar: 'قصص مخصّصة بالكامل' },
     foot_deliver: { en: 'We deliver to', ar: 'نوصل إلى' },
     nav_home: { en: 'Home', ar: 'الرئيسية' },
     nav_about: { en: 'Our Story', ar: 'قصتنا' },
@@ -134,7 +138,7 @@
     final_alt: { en: 'A Hikaya book and card on a warm desk', ar: 'كتاب وبطاقة من حكاية على مكتب دافئ' },
 
     // Footer
-    foot_about: { en: 'Personalised hardcover storybooks, made for one child at a time and delivered gift-boxed across the UAE and GCC.', ar: 'كتب قصص مخصّصة بغلاف مقوّى، تُصنع لكل طفل على حدة وتصل في علبة هدية إلى الإمارات ودول الخليج' },
+    foot_about: { en: 'Every life has a story. Personalised hardcover storybooks for children, and books written from scratch for grown-ups, couples and families, delivered gift-boxed across the UAE and GCC.', ar: 'لكل حياة حكاية، كتب قصص مخصّصة بغلاف مقوّى للأطفال، وكتب نكتبها من البداية للكبار والأزواج والعائلات، وتصل في علبة هدية إلى الإمارات ودول الخليج' },
     foot_explore: { en: 'Explore', ar: 'استكشف' },
     foot_help: { en: 'Help', ar: 'المساعدة' },
     foot_track: { en: 'Track your order', ar: 'تتبّع طلبك' },

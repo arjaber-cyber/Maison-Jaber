@@ -55,17 +55,29 @@ const PAGE_TYPE = {
   "our-world.html": { type: "CollectionPage", en: "Our World", ar: "عالمنا" },
   "about.html": { type: "AboutPage", en: "Our Story", ar: "قصتنا" },
   "contact.html": { type: "ContactPage", en: "Contact", ar: "تواصل معنا" },
+  // Audience landing pages (Dec 2026): landing pages, not single products, so no Product data here.
+  "personalised-books-for-children.html": { type: "CollectionPage", en: "Personalised books for children", ar: "قصص أطفال مخصصة" },
+  "personalised-books-for-adults.html": { type: "WebPage", en: "Personalised books for adults", ar: "كتب قصص مخصصة للكبار" },
+  "customised-storybooks.html": { type: "WebPage", en: "Completely customised storybooks", ar: "قصص مخصّصة بالكامل" },
+  "personalised-books-for-couples.html": { type: "WebPage", en: "Personalised books for couples", ar: "كتاب قصة مخصص للأزواج" },
+  "our-love-story-book.html": { type: "WebPage", en: "Our love story book", ar: "كتاب قصة حبنا" },
+  "anniversary-gifts.html": { type: "WebPage", en: "Personalised anniversary gifts", ar: "هدية ذكرى الزواج المخصصة" },
+  "birthday-gifts-for-adults.html": { type: "WebPage", en: "Birthday gifts for adults", ar: "هدايا عيد ميلاد للكبار" },
+  "gifts-for-husband-and-wife.html": { type: "WebPage", en: "Gifts for husband and wife", ar: "هدايا للزوج والزوجة" },
+  "family-memory-books.html": { type: "WebPage", en: "Family memory books", ar: "كتاب ذكريات العائلة" },
+  "gifts-for-parents-and-grandparents.html": { type: "WebPage", en: "Gifts for parents and grandparents", ar: "هدايا للوالدين والأجداد" },
 };
 
 export const PAGES = {
   "index.html": {
     en: {
-      title: "Hikaya by Maison Jaber | Personalised Kids' Books & Gifts UAE",
-      desc: "Hikaya by Maison Jaber makes personalised storybooks starring your child: their name, age and photo in a hardcover book, gift-boxed across the UAE & GCC.",
+      // Dec 2026: Hikaya also writes completely customised books for grown-ups, couples and families.
+      title: "Personalised Storybooks for Kids & Adults UAE | Hikaya",
+      desc: "Every life has a story. Hikaya turns yours into a hardcover book: personalised storybooks for kids, and fully customised books for couples, adults and families.",
     },
     ar: {
-      title: "حكاية من ميزون جابر | قصص أطفال مخصصة باسم طفلك وصورته",
-      desc: "حكاية من ميزون جابر: كتاب قصة مطبوع بغلاف مقوّى يكون طفلك بطله، باسمه وعمره وصورته، في علبة هدية مع التوصيل في الإمارات ودول الخليج",
+      title: "قصص مخصصة للأطفال والكبار في الإمارات | حكاية من ميزون جابر",
+      desc: "لكل حياة حكاية، ونحن نحوّل حكايتك إلى كتاب: قصص مخصصة للأطفال وكتب مخصّصة بالكامل للأزواج والكبار والعائلات، في علبة هدية مع التوصيل في الإمارات والخليج",
     },
   },
   "stories.html": {
@@ -227,6 +239,46 @@ export const PAGES = {
     en: { title: "New Year Reading Resolutions for Kids: 8 Ideas | Hikaya", desc: "A fresh year is a good moment to make reading part of family life. Eight simple, realistic ideas for children aged 2 to 8 that you can start in January." },
     ar: { title: "قرارات القراءة للعام الجديد: 8 طرق لبناء عادة القراءة في العائلة | حكاية", desc: "العام الجديد فرصة جميلة لجعل القراءة جزءًا من حياة العائلة، وهذه ثماني أفكار بسيطة وواقعية للأطفال من 2 إلى 8 سنوات يمكنك أن تبدأ بها في يناير" },
   },
+  "personalised-books-for-adults.html": {
+    en: { title: "Personalised Books for Adults UAE | Custom Storybook | Hikaya", desc: "A storybook written about a grown-up you love: their name, their face, their real memories, illustrated from scratch. Hardcover, gift-boxed, UAE & GCC delivery." },
+    ar: { title: "كتب مخصصة للكبار في الإمارات | قصة مكتوبة عنهم | حكاية", desc: "كتاب قصة نكتبه عن شخص بالغ تحبه، باسمه وملامحه وذكرياته الحقيقية، ونرسمه من البداية بغلاف مقوّى في علبة هدية مع التوصيل في الإمارات والخليج" },
+  },
+  "personalised-books-for-children.html": {
+    en: { title: "Personalised Books for Children UAE | Ages 2–8 | Hikaya", desc: "Personalised children’s books with your child as the hero: their name, age and photo in a hardcover story for ages 2–8. Gift-boxed, free UAE delivery." },
+    ar: { title: "قصص أطفال مخصصة باسم طفلك وصورته | من 2 إلى 8 سنوات | حكاية", desc: "قصص أطفال مخصصة يكون طفلك بطلها، باسمه وعمره وصورته في كتاب بغلاف مقوّى للأعمار من 2 إلى 8 سنوات، في علبة هدية مع توصيل مجاني في الإمارات" },
+  },
+  "customised-storybooks.html": {
+    en: { title: "Customised Storybooks: Written From Scratch | Hikaya UAE", desc: "A storybook written and illustrated from scratch around your idea, for a child, a grown-up, a couple or a family. AED 199, hardcover, gift-boxed, GCC delivery." },
+    ar: { title: "قصص مخصّصة بالكامل تُكتب من البداية | حكاية", desc: "كتاب قصة نكتبه ونرسمه من البداية حول فكرتك، لطفل أو لشخص بالغ أو لزوجين أو لعائلة، بسعر 199 درهمًا وبغلاف مقوّى في علبة هدية مع التوصيل في الخليج" },
+  },
+  "personalised-books-for-couples.html": {
+    en: { title: "Personalised Books for Couples UAE | Your Story | Hikaya", desc: "A storybook about the two of you: how you met, your adventures and your plans, written and illustrated from scratch. Hardcover, gift-boxed, UAE & GCC delivery." },
+    ar: { title: "كتاب قصة مخصص للأزواج في الإمارات | قصتكما | حكاية", desc: "كتاب قصة عنكما: كيف تعارفتما ومغامراتكما وأحلامكما، نكتبه ونرسمه من البداية بغلاف مقوّى في علبة هدية مع التوصيل في الإمارات والخليج" },
+  },
+  "our-love-story-book.html": {
+    en: { title: "Our Love Story Book: Personalised & Illustrated | Hikaya", desc: "Turn your love story into an illustrated hardcover book: how you met, your moments and your promises, written for the two of you. Gift-boxed, UAE & GCC delivery." },
+    ar: { title: "كتاب قصة حبنا مخصص ومرسوم | حكاية", desc: "حوّل قصة حبكما إلى كتاب مرسوم بغلاف مقوّى: كيف تعارفتما ولحظاتكما ووعودكما، مكتوب لكما وحدكما، في علبة هدية مع التوصيل في الإمارات والخليج" },
+  },
+  "anniversary-gifts.html": {
+    en: { title: "Personalised Anniversary Gifts UAE | Story Book | Hikaya", desc: "A personalised anniversary gift that tells your story: an illustrated hardcover book about your years together. Gift-boxed, delivered across the UAE & GCC." },
+    ar: { title: "هدية ذكرى الزواج مخصصة في الإمارات | كتاب قصتكما | حكاية", desc: "هدية ذكرى زواج تحكي قصتكما: كتاب مرسوم بغلاف مقوّى عن سنواتكما معًا، في علبة هدية مع التوصيل في الإمارات ودول الخليج" },
+  },
+  "birthday-gifts-for-adults.html": {
+    en: { title: "Personalised Birthday Gifts for Adults UAE | Hikaya", desc: "A birthday gift for the grown-up who has everything: a storybook written about them, with their name, face and memories. Gift-boxed, UAE & GCC delivery." },
+    ar: { title: "هدية عيد ميلاد مخصصة للكبار في الإمارات | حكاية", desc: "هدية عيد ميلاد لمن لديه كل شيء: كتاب قصة مكتوب عنه باسمه وملامحه وذكرياته، في علبة هدية مع التوصيل في الإمارات ودول الخليج" },
+  },
+  "gifts-for-husband-and-wife.html": {
+    en: { title: "Personalised Gifts for Husband & Wife UAE | Hikaya", desc: "A meaningful gift for your husband or wife: a storybook written about your life together, illustrated from your photos. Hardcover, gift-boxed, GCC delivery." },
+    ar: { title: "هدية مخصصة للزوج والزوجة في الإمارات | حكاية", desc: "هدية مميزة لزوجك أو زوجتك: كتاب قصة مكتوب عن حياتكما معًا ومرسوم من صوركما، بغلاف مقوّى في علبة هدية مع التوصيل في الخليج" },
+  },
+  "family-memory-books.html": {
+    en: { title: "Family Memory Books: Your Family as a Story | Hikaya", desc: "Your family as an illustrated storybook: grandparents, parents and children together, written from your memories. Hardcover, gift-boxed, UAE & GCC delivery." },
+    ar: { title: "كتاب ذكريات العائلة كقصة مرسومة | حكاية", desc: "عائلتك في كتاب قصة مرسوم: الأجداد والآباء والأبناء معًا، مكتوب من ذكرياتكم، بغلاف مقوّى في علبة هدية مع التوصيل في الإمارات والخليج" },
+  },
+  "gifts-for-parents-and-grandparents.html": {
+    en: { title: "Gifts for Parents & Grandparents: A Story Book | Hikaya", desc: "A thoughtful gift for mum, dad or the grandparents: a storybook about them and the family they built, illustrated from your photos. Gift-boxed, GCC delivery." },
+    ar: { title: "هدية للوالدين والأجداد: كتاب قصة عنهم | حكاية", desc: "هدية مميزة للأم أو الأب أو الأجداد: كتاب قصة عنهم وعن العائلة التي بنوها، مرسوم من صوركم، في علبة هدية مع التوصيل في الخليج" },
+  },
   // END PAGES (tools/seo/register_pages.py adds new pages above this line)
 };
 
@@ -236,6 +288,12 @@ export const PAGES = {
 // the page, and the real footer replaces them as soon as the page script runs.
 const SITE_LINKS = [
   ["index.html", "Home", "الرئيسية"], ["stories.html", "All stories", "جميع القصص"], ["age-groups.html", "Stories by age", "القصص حسب العمر"],
+  // Audience pages (Dec 2026): children, grown-ups, couples and families.
+  ["personalised-books-for-children.html", "Books for children", "قصص للأطفال"], ["personalised-books-for-adults.html", "Books for adults", "كتب للكبار"],
+  ["customised-storybooks.html", "Customised storybooks", "قصص مخصّصة بالكامل"], ["personalised-books-for-couples.html", "Books for couples", "كتب للأزواج"],
+  ["our-love-story-book.html", "Our love story book", "كتاب قصة حبنا"], ["anniversary-gifts.html", "Anniversary gifts", "هدايا ذكرى الزواج"],
+  ["birthday-gifts-for-adults.html", "Birthday gifts for adults", "هدايا عيد ميلاد للكبار"], ["gifts-for-husband-and-wife.html", "Gifts for husband & wife", "هدايا للزوج والزوجة"],
+  ["family-memory-books.html", "Family memory books", "كتاب ذكريات العائلة"], ["gifts-for-parents-and-grandparents.html", "Gifts for parents & grandparents", "هدايا للوالدين والأجداد"],
   ["gifts.html", "Personalised gifts", "هدايا مخصصة"], ["free-cover-preview.html", "Free cover preview", "معاينة الغلاف المجانية"], ["gift-birthday.html", "Birthday gifts", "هدايا عيد الميلاد"], ["gift-eid-ramadan.html", "Eid & Ramadan gifts", "هدايا العيد ورمضان"],
   ["gift-christmas.html", "Christmas gifts", "هدايا الكريسماس"], ["gift-new-sibling.html", "New sibling gifts", "هدايا المولود الجديد"], ["gift-first-day-of-school.html", "First day of school", "أول يوم في المدرسة"],
   ["guides.html", "Gift guides", "أدلة الهدايا"], ["personalised-books-uae.html", "UAE", "الإمارات"], ["personalised-books-saudi-arabia.html", "Saudi Arabia", "السعودية"],
@@ -534,7 +592,8 @@ function storyPageFill(html, s, all, l) {
   const title = storyTitle(s, l);
   const bands = Array.isArray(s.age_bands) ? s.age_bands : String(s.age_ranges || "").split(",").filter(Boolean);
   const cover = (ar && s.cover_image_url_ar) || s.cover_image_url || "";
-  const ages = [ageTextL(bands, l), s.page_count ? String(tAr("pg.pages")).replace("{n}", s.page_count) : ""].filter(Boolean).join(" · ");
+  const forAllTxt = ar ? "للأطفال والكبار والأزواج والعائلات" : "For children, grown-ups, couples and families";
+  const ages = [s.custom_story ? forAllTxt : ageTextL(bands, l), s.page_count ? String(tAr("pg.pages")).replace("{n}", s.page_count) : ""].filter(Boolean).join(" · ");
   const chips = [...new Set((s.moments || []).map(m => tAr("home6.th_" + m) || tAr("pg.w_" + (groupOf(m) || "courage"))).filter(Boolean))];
   const learns = [...new Set((s.moments || []).map(m => groupOf(m) || "courage"))].slice(0, 4).map(g => tAr("pg.w_" + g)).filter(Boolean);
   const happens = ar ? arPunct(localized(s.synopsis, "ar") || s.description_ar || storyPremise(s, "ar"))
@@ -546,7 +605,12 @@ function storyPageFill(html, s, all, l) {
   html = html.replace('<p class="ages" id="st-ages"></p>', `<p class="ages" id="st-ages">${esc(ages)}</p>`);
   if (chips.length) html = html.replace('<ul class="chips" id="st-chips"></ul>', `<ul class="chips" id="st-chips">${chips.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`);
   if (cover) html = html.replace('<div class="main" id="st-main"></div>', `<div class="main" id="st-main"><div class="cover"><img src="${esc(cover)}"${/\/story-assets\/[^/]+\/cover(-ar)?\.jpg$/.test(cover) ? coverSrcset(cover, "(max-width: 767px) 100vw, 46vw") : ""} alt="${esc(String(tAr("lx.cover_alt")).replace("{title}", title))}" fetchpriority="high" decoding="async" width="560" height="560" /></div></div>`);
-  html = html.replace('<div class="pdp-price" id="st-price"></div>', `<div class="pdp-price" id="st-price"><span class="now">${UAE.now}</span><span class="was"><span class="sr-only">${esc(tAr("lx.was"))} </span>${UAE.was}</span></div>`);
+  // Fixed-price stories (the Completely Customised Story, AED 199) show their own flat price, no "was" (Dec 2026 fix:
+  // the server HTML used to show AED 169 / was 199 for it, which didn't match the page, checkout or Merchant feed).
+  const fixedAed = Number(s.fixed_price_aed) > 0 ? Number(s.fixed_price_aed) : 0;
+  html = html.replace('<div class="pdp-price" id="st-price"></div>', fixedAed
+    ? `<div class="pdp-price" id="st-price"><span class="now">AED ${fixedAed}</span></div>`
+    : `<div class="pdp-price" id="st-price"><span class="now">${UAE.now}</span><span class="was"><span class="sr-only">${esc(tAr("lx.was"))} </span>${UAE.was}</span></div>`);
   html = html.replace('<a class="btn btn-primary" id="st-cta" href="personalize.html"', `<a class="btn btn-primary" id="st-cta" href="personalize.html?story=${encodeURIComponent(s.slug)}"`);
   if (happens) html = html.replace('<p class="prose" id="st-happens"></p>', `<p class="prose" id="st-happens">${esc(happens)}</p>`);
   if (learns.length) html = html.replace('<ul class="learn" id="st-learns"></ul>', `<ul class="learn" id="st-learns">${learns.map(l => `<li><span>${esc(l)}</span></li>`).join("")}</ul>`);
@@ -661,7 +725,14 @@ async function seoPage(request, context, state) {
       const noteEn = localized(s.card_note, "en"), noteAr = arNoStops(localized(s.card_note, "ar"));
       const lineEn = (premEn.match(/^.+?[.!?](?=\s|$)/) || [premEn])[0].trim();
       const lineAr = arNoStops((premAr.match(/^.+?[.!?؟](?=\s|$)/) || [premAr])[0].trim());
-      meta = lang === "ar"
+      // Completely Customised Story (Dec 2026): written from scratch for a child, a grown-up, a couple or a family,
+      // so its Google title, description and Product data are not limited to children aged 2–8.
+      const forAll = !!s.custom_story;
+      meta = forAll
+        ? (lang === "ar"
+          ? { title: "قصة مخصّصة بالكامل للأطفال والكبار والأزواج | حكاية", desc: "كتاب نكتبه ونرسمه من البداية عن أي شخص: طفل أو شريك حياة أو زوجين أو عائلة كاملة، بقصتكم وشخصياتكم ورسالتكم، بغلاف مقوّى في علبة هدية مع التوصيل في الإمارات والخليج" }
+          : { title: "Completely Customised Storybook for Kids & Adults | Hikaya", desc: "A storybook written and illustrated from scratch about anyone: a child, a partner, a couple or a whole family. Your story, your characters, hardcover and gift-boxed." })
+        : lang === "ar"
         ? { title: `${tAr} | قصة مخصصة باسم طفلك | حكاية`, desc: fitDesc(`${tAr}: قصة مخصصة يكون طفلك بطلها باسمه وصورته، بغلاف مقوّى في علبة هدية مع التوصيل في الإمارات والخليج`, [lineAr && `- ${lineAr}`, noteAr && `- ${noteAr}`], 160) }
         : { title: `${tEn} – Personalised Children's Book | Hikaya`, desc: fitDesc(`${tEn}: a personalised storybook starring your child.${agesEn} Hardcover, gift-boxed, UAE & GCC delivery.`, [lineEn, noteEn && noteEn.replace(/[.!]?$/, ".")], 160) };
       html = html.replace('<h1 id="st-title"></h1>', `<h1 id="st-title">${esc(lang === "ar" ? tAr : tEn)}</h1>`);
@@ -679,9 +750,11 @@ async function seoPage(request, context, state) {
         description: lang === "ar" ? premAr : premEn,
         image: image || undefined,
         sku: "HIKAYA-" + slug,
-        category: "Personalised children's books",
+        category: forAll ? "Personalised books" : "Personalised children's books",
         brand: { "@type": "Brand", name: BRAND_EN },
-        audience: { "@type": "PeopleAudience", suggestedMinAge: bands.length ? Number(bands[0].split("-")[0]) : 2, suggestedMaxAge: bands.length ? Number(bands[bands.length - 1].split("-")[1]) : 8 },
+        audience: forAll
+          ? { "@type": "PeopleAudience", audienceType: "Children, adults, couples and families" }
+          : { "@type": "PeopleAudience", suggestedMinAge: bands.length ? Number(bands[0].split("-")[0]) : 2, suggestedMaxAge: bands.length ? Number(bands[bands.length - 1].split("-")[1]) : 8 },
         offers: {
           "@type": "Offer",
           url: offerUrl,
@@ -727,7 +800,7 @@ async function seoPage(request, context, state) {
   }
 
   const isCountry = file.startsWith("personalised-books-");
-  if (file === "stories.html" || file === "gifts.html" || GIFT_OCC[file] || isCountry) {
+  if (file === "stories.html" || file === "gifts.html" || GIFT_OCC[file] || isCountry || file === "personalised-books-for-children.html") {
     const loaded = await loadStories();
     const all = loaded && loaded.length ? [...loaded].sort((a, b) => shopRank(a) - shopRank(b) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0)) : loaded;
     if (all && all.length) {
@@ -864,6 +937,16 @@ export const config = {
   cache: "manual",
   path: [
     // PATHS (tools/seo/register_pages.py adds new pages below this line)
+    "/hikaya/gifts-for-parents-and-grandparents.html",
+    "/hikaya/family-memory-books.html",
+    "/hikaya/gifts-for-husband-and-wife.html",
+    "/hikaya/birthday-gifts-for-adults.html",
+    "/hikaya/anniversary-gifts.html",
+    "/hikaya/our-love-story-book.html",
+    "/hikaya/personalised-books-for-couples.html",
+    "/hikaya/customised-storybooks.html",
+    "/hikaya/personalised-books-for-children.html",
+    "/hikaya/personalised-books-for-adults.html",
     "/hikaya/guide-new-year-reading-resolutions.html",
     "/hikaya/guide-personalised-gifts-for-kids.html",
     "/hikaya/guide-arabic-stories-for-kids.html",
