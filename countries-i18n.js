@@ -15,8 +15,12 @@
   "ar": "باختصار"
  },
  "f_price": {
-  "en": "Price per book",
-  "ar": "سعر الكتاب"
+  "en": "Any story from our collection",
+  "ar": "أي قصة من مجموعتنا"
+ },
+ "f_price_cs": {
+  "en": "Completely Customised Story",
+  "ar": "القصة المخصّصة بالكامل"
  },
  "f_del": {
   "en": "Delivery",
@@ -107,8 +111,8 @@
   "ar": "قصص أطفال مخصصة باسم طفلك في الإمارات"
  },
  "uae_lede": {
-  "en": "Your child as the hero of a hardcover storybook, in Arabic, English, German, French, Mandarin Chinese or Russian. AED 169 per book, gift-boxed and delivered in about 5 working days.",
-  "ar": "طفلك بطل كتاب قصة بغلاف مقوّى بالعربية أو الإنجليزية أو الألمانية أو الفرنسية أو الصينية (الماندرين) أو الروسية، 169 درهم للكتاب، في علبة هدية مع التوصيل خلال نحو 5 أيام عمل"
+  "en": "Your child as the hero of a hardcover storybook, in Arabic, English, German, French, Mandarin Chinese or Russian. AED 169 for any story from our collection (AED 199 for a Completely Customised Story), gift-boxed and delivered in about 5 working days.",
+  "ar": "طفلك بطل كتاب قصة بغلاف مقوّى بالعربية أو الإنجليزية أو الألمانية أو الفرنسية أو الصينية (الماندرين) أو الروسية، 169 درهم لأي قصة من مجموعتنا (199 للقصة المخصّصة بالكامل)، في علبة هدية مع التوصيل خلال نحو 5 أيام عمل"
  },
  "uae_intro": {
   "en": "Hikaya by Maison Jaber is a UAE family business making personalised storybooks where your child is the hero. Choose a story, add their name, age and one photo, and we illustrate them on every page, print a hardcover book and deliver it gift-boxed to Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain and Al Ain. Delivery is free anywhere in the Emirates, and you can pay by card or split the price into four payments with Tabby or Tamara.",
@@ -163,8 +167,8 @@
   "ar": "قصص أطفال مخصصة باسم طفلك في السعودية"
  },
  "saudi_lede": {
-  "en": "Your child as the hero of a hardcover storybook, in Arabic, English, German, French, Mandarin Chinese or Russian. SAR 169 per book, gift-boxed and delivered in about 7 working days.",
-  "ar": "طفلك بطل كتاب قصة بغلاف مقوّى بالعربية أو الإنجليزية أو الألمانية أو الفرنسية أو الصينية (الماندرين) أو الروسية، 169 ريال سعودي للكتاب، في علبة هدية مع التوصيل خلال نحو 7 أيام عمل"
+  "en": "Your child as the hero of a hardcover storybook, in Arabic, English, German, French, Mandarin Chinese or Russian. SAR 169 for any story from our collection (SAR 199 for a Completely Customised Story), gift-boxed and delivered in about 7 working days.",
+  "ar": "طفلك بطل كتاب قصة بغلاف مقوّى بالعربية أو الإنجليزية أو الألمانية أو الفرنسية أو الصينية (الماندرين) أو الروسية، 169 ريال سعودي لأي قصة من مجموعتنا (199 للقصة المخصّصة بالكامل)، في علبة هدية مع التوصيل خلال نحو 7 أيام عمل"
  },
  "saudi_intro": {
   "en": "Give a child in Saudi Arabia a book where they are the hero. Every Hikaya story is available in Arabic, English, German, French, Mandarin Chinese or Russian, with your child's name and illustrated likeness on every page and your own message on the first. We print each hardcover book to order and deliver it gift-boxed to homes in Riyadh, Jeddah, Dammam, Khobar, Makkah and Madinah, usually in about 7 working days.",
@@ -219,8 +223,8 @@
   "ar": "قصص أطفال مخصصة باسم طفلك في قطر"
  },
  "qatar_lede": {
-  "en": "Your child as the hero of a hardcover storybook, in Arabic, English, German, French, Mandarin Chinese or Russian. QAR 169 per book, gift-boxed and delivered in about 7 working days.",
-  "ar": "طفلك بطل كتاب قصة بغلاف مقوّى بالعربية أو الإنجليزية أو الألمانية أو الفرنسية أو الصينية (الماندرين) أو الروسية، 169 ريال قطري للكتاب، في علبة هدية مع التوصيل خلال نحو 7 أيام عمل"
+  "en": "Your child as the hero of a hardcover storybook, in Arabic, English, German, French, Mandarin Chinese or Russian. QAR 169 for any story from our collection (QAR 199 for a Completely Customised Story), gift-boxed and delivered in about 7 working days.",
+  "ar": "طفلك بطل كتاب قصة بغلاف مقوّى بالعربية أو الإنجليزية أو الألمانية أو الفرنسية أو الصينية (الماندرين) أو الروسية، 169 ريال قطري لأي قصة من مجموعتنا (199 للقصة المخصّصة بالكامل)، في علبة هدية مع التوصيل خلال نحو 7 أيام عمل"
  },
  "qatar_intro": {
   "en": "Looking for a gift that a child in Qatar will keep for years? Hikaya turns any of our stories into a book about them, in Arabic, English, German, French, Mandarin Chinese or Russian: their name, their age and an illustrated version of their face, with your message on the first page. Each hardcover book is printed to order and delivered gift-boxed to Doha, Al Wakrah, Al Rayyan and Lusail in about 7 working days.",

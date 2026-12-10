@@ -22,6 +22,8 @@
   var H1 = { en: 'A storybook where your child is the hero', ar: 'قصة يكون طفلك بطلها' };
   var ALT = { en: 'Example photos: a child, the same child illustrated as the hero, holding their book, and the book in its gift box', ar: 'صور توضيحية: طفل، ثم الطفل نفسه مرسومًا بطل القصة، ثم يحمل كتابه، ثم الكتاب في علبة الهدية' };
   var NEXT = { en: 'Next photo', ar: 'الصورة التالية' };
+  // Corner note: photos 1–2 show no book, so they say "photos"; 3–4 keep the page's usual "Example book" note.
+  var NOTE = { en: ['Example photos for illustration', 'Example book for illustration'], ar: ['صور توضيحية للعرض فقط', 'كتاب توضيحي للعرض فقط'] };
   // Where each photo's subject sits (object-position y), so the face and the book stay in view on short screens.
   var FOCUS = ['30%', '34%', '70%', '60%'];
   var PERIOD = 2500;
@@ -60,6 +62,7 @@
     copy.insertBefore(cap, copy.firstChild);
     if (h1) { h1.removeAttribute('data-i18n-html'); h1.textContent = H1[L]; }
 
+    var note = hero.querySelector('.hero-note'); if (note) note.removeAttribute('data-i18n');
     var i = 0, done = false, tapped = false, timer = null;
     function show(k) {
       i = (k + 4) % 4;
@@ -67,6 +70,7 @@
       var b = bars.children; for (var j = 0; j < 4; j++) b[j].classList.toggle('on', j <= i);
       var c = CAP[kid][lang()][i];
       cap.firstChild.textContent = c[0]; cap.lastChild.textContent = c[1];
+      if (note) note.textContent = NOTE[lang()][i < 2 ? 0 : 1];
       if (i === 3 && !done) { done = true; track('hero_rot_done'); }
     }
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

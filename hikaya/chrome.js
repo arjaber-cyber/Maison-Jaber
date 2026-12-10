@@ -226,7 +226,7 @@
       const want = (el.getAttribute('data-hk-offer') || 'price box delivery eta privacy').split(/\s+/);
       const del = (k || regionKey()) === 'UAE' ? t('home6.del_uae_short', 'Free UAE delivery') : deliveryText(k);
       const parts = {
-        price: `<li class="o-price">${priceHtml()}</li>`,
+        price: `<li class="o-price">${priceHtml()} <span class="o-tier">· ${esc(t('lx.collection_tag', 'any story from our collection'))}</span></li>`, // 169 = collection stories (11 Dec 2026)
         box: `<li>${esc(t('lx.tr_box', 'Gift packaging included'))}</li>`,
         delivery: `<li>${esc(del)}</li>`,
         eta: `<li>${esc(t('lx.offer_eta', 'Delivered in about {n} working days').replace('{n}', etaDays(k)))}</li>`,
@@ -540,7 +540,7 @@
     tag = tag || 'li';
     return `<${tag} class="story-card">${coverHtml(s)}
       <div class="body"><h3><a href="${esc(storyHref(s))}">${titleHtml(s)}</a></h3>
-      <div class="meta">${age ? `<span class="age">${esc(age)}</span>` : ''}${th ? `<span class="theme">${esc(th)}</span>` : ''}${familyCopy(s.slug) ? `<span class="hk-special">${esc(familyCopy(s.slug).badge)}</span>` : ''}</div>
+      <div class="meta">${age ? `<span class="age">${esc(age)}</span>` : ''}${th ? `<span class="theme">${esc(th)}</span>` : ''}${familyCopy(s.slug) ? `<span class="hk-special">${esc(familyCopy(s.slug).badge)}</span>` : ''}${s.custom_story ? `<span class="hk-special hk-cs-badge">${esc(t('cs.card_badge', 'Written & illustrated just for your child'))}</span>` : ''}</div>
       ${line ? `<p class="line">${esc(line)}</p>` : ''}
       <p class="card-price" data-hk-price-now${fixedAed(s) ? ` data-hk-fixed="${fixedAed(s)}"` : ''}>${priceHtml(s)}</p>
       <div class="card-ctas"><a class="btn btn-primary btn-sm" href="${esc(personaliseHref(s))}">${esc(t('lx.personalise', 'Personalise this story'))}</a>${(Array.isArray(s.preview_images) && s.preview_images.some(Boolean) && s.cover_image_url) ? `<a class="card-link" href="${esc(storyHref(s))}#inside">${esc(t('lx.see_inside', 'See inside'))}</a>` : ''}</div>

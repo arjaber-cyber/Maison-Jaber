@@ -86,7 +86,7 @@ const chromeSrc = fs.readFileSync(path.join(ROOT, "hikaya/chrome.js"), "utf8");
 for (const m of chromeSrc.matchAll(KEY_ATTR)) keys.add(m[1]);
 // Keys the SEO layer itself uses for the price/delivery lines, story details and occasion tiles.
 const SERVER_KEYS = [
-  "lx.price_line", "lx.tr_box", "lx.tr_private", "lx.offer_eta", "lx.eta", "lx.eta_short", "lx.was", "lx.now", "lx.cover_alt",
+  "lx.price_line", "lx.collection_tag", "lx.tr_box", "lx.tr_private", "lx.offer_eta", "lx.eta", "lx.eta_short", "lx.was", "lx.now", "lx.cover_alt",
   "lx.personalise", "lx.see_inside", "home6.del_uae", "home6.del_uae_short", "home6_regions.UAE", "a11y.age_range", "pg.pages",
   "occ.birthday", "occ.eid", "occ.christmas", "occ.newbaby", "occ.school", "occ.justbecause",
   "occ.birthday_d", "occ.eid_d", "occ.christmas_d", "occ.newbaby_d", "occ.school_d", "occ.justbecause_d",
