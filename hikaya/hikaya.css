@@ -1902,6 +1902,15 @@ html.vx-social #track-new > li:nth-child(n+4) { display: none; }
 @media (max-width: 767px) {
   html.hx-rot .hero.hx { --hx-below: 300px; }
   html.hx-rot .hero.hx .hero-media { cursor: pointer; -webkit-tap-highlight-color: transparent; overflow: hidden; }
+  /* Never crop (11 Dec 2026): the photos are 4:5, so the box is a centred 4:5 card that always shows the whole
+     photo (heads and the book never cut). Height = what is left of the screen, but never under 360px. */
+  html.hx-rot .hero.hx .hero-media { aspect-ratio: 4 / 5; width: auto; max-width: calc(100% - 24px); margin: 8px auto 0; border-radius: 18px;
+    box-shadow: 0 14px 30px -18px rgba(60, 36, 20, .55);
+    height: clamp(360px, calc(100vh - var(--hx-top, 110px) - var(--hx-below, 196px)), 125vw); }
+  @supports (height: 100svh) {
+    html.hx-rot .hero.hx .hero-media { height: clamp(360px, calc(100svh - var(--hx-top, 110px) - var(--hx-below, 196px)), 125vw); }
+  }
+  html.hx-rot .hero.hx .hero-media img, .hx-rot-f { object-fit: cover; object-position: 50% 50% !important; }
   html.hx-rot .hero.hx .hero-media::after { display: none; }
   html.hx-rot .hero.hx .hero-media:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
   .hx-rot-f { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; pointer-events: none; z-index: 1; }
