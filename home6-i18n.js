@@ -257,6 +257,15 @@
   T.home6.bnpl_with = { en: 'with', ar: 'مع' };
   T.home6.bnpl_or = { en: 'or', ar: 'أو' };
 
+  // --- Inside a real book (11 Dec 2026, phone homepage under the hero): 4 sample pages, tap to look inside the whole book ---
+  T.ins = {
+    kicker: { en: 'Inside a real Hikaya book', ar: 'من داخل كتاب حكاية حقيقي' },
+    title: { en: 'Your child, on every page', ar: 'طفلك في كل صفحة' },
+    note: { en: 'Sample pages: your child takes the hero’s place, with their name in the story', ar: 'صفحات توضيحية: يأخذ طفلك مكان البطل واسمه في القصة' },
+    open: { en: 'Look inside the whole book', ar: 'تصفّح الكتاب كاملًا' },
+    alt: { en: 'Sample inside page from a Hikaya storybook', ar: 'صفحة توضيحية من داخل قصة حكاية' },
+  };
+
   // --- Value-first homepage (Nov 2026): hero value lines + "Everything that arrives at your door" price card ---
   T.vx = {
     h1: { en: '<b>20 illustrated pages</b> in a keepsake hardcover, with your child as the hero', ar: '<b>20 صفحة مرسومة</b> بغلاف مقوّى يبقى ذكرى، وطفلك بطل كل صفحة' },
