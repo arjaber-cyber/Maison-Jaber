@@ -257,6 +257,20 @@
   T.home6.bnpl_with = { en: 'with', ar: 'مع' };
   T.home6.bnpl_or = { en: 'or', ar: 'أو' };
 
+  // --- Story page (11 Dec 2026): gift buyers without a photo yet ---
+  T.sp2 = {
+    gift_later: { en: 'Buying as a gift? You can add the child’s photo after ordering', ar: 'تشتريها هدية؟ يمكنك إضافة صورة الطفل بعد الطلب' },
+  };
+
+  // --- Inside a real book (11 Dec 2026, phone homepage under the hero): 4 sample pages, tap to look inside the whole book ---
+  T.ins = {
+    kicker: { en: 'Inside a real Hikaya book', ar: 'من داخل كتاب حكاية حقيقي' },
+    title: { en: 'Your child, on every page', ar: 'طفلك في كل صفحة' },
+    note: { en: 'Sample pages: your child takes the hero’s place, with their name in the story', ar: 'صفحات توضيحية: يأخذ طفلك مكان البطل واسمه في القصة' },
+    open: { en: 'Look inside the whole book', ar: 'تصفّح الكتاب كاملًا' },
+    alt: { en: 'Sample inside page from a Hikaya storybook', ar: 'صفحة توضيحية من داخل قصة حكاية' },
+  };
+
   // --- Value-first homepage (Nov 2026): hero value lines + "Everything that arrives at your door" price card ---
   T.vx = {
     h1: { en: '<b>20 illustrated pages</b> in a keepsake hardcover, with your child as the hero', ar: '<b>20 صفحة مرسومة</b> بغلاف مقوّى يبقى ذكرى، وطفلك بطل كل صفحة' },
@@ -288,6 +302,7 @@
     arrive_short: { en: 'Estimated delivery {date} if you order today', ar: 'التوصيل المتوقع {date} إذا طلبت اليوم' },
     sib: { en: 'Two little ones?', ar: 'عندك طفلان؟' },
     sib_link: { en: '2 books 10% off', ar: 'كتابان بخصم 10%' },
+    sib_each: { en: '2 books: {amount} each', ar: 'كتابان: {amount} للكتاب' },
     help_q: { en: 'Questions before you order?', ar: 'عندك سؤال قبل الطلب؟' },
     help_wa: { en: 'We reply on WhatsApp within a few hours', ar: 'نرد عليك على واتساب خلال ساعات قليلة' },
     wa_msg: { en: 'Hi Hikaya, I have a question before I order', ar: 'مرحبًا حكاية، عندي سؤال قبل الطلب' },

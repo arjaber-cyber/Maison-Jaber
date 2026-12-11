@@ -110,6 +110,11 @@ window.HIKAYA_REVIEWS = {
     const q = shorts.length ? clean(shorts[pickIdx % shorts.length].text) : '';
     els.forEach(el => {
       const kind = el.getAttribute('data-hk-rating');
+      if (kind === 'chip') { // compact chip on the phone hero photo (Dec 2026): "★ 4.9 · 10 reviews"
+        el.innerHTML = `<span class="hk-rt-stars" aria-hidden="true">★</span> <b dir="ltr">${avg}</b> <span>· ${ar ? `${list.length} تقييمات` : `${list.length} reviews`}</span>`;
+        el.setAttribute('aria-label', ar ? `التقييم ${avg} من 5، ${list.length} تقييمات` : `Rated ${avg} out of 5 from ${list.length} reviews`);
+        el.hidden = false; return;
+      }
       el.innerHTML = `<span class="hk-rt-line"><span class="hk-rt-stars" aria-hidden="true" dir="ltr">★★★★★</span> <b dir="ltr">${avg}</b> <span>${esc(tt('ux.sp_rating', '· {n} reviews from Hikaya families').replace('{n}', list.length))}</span>${kind === 'link' ? ` <a href="#hk-reviews">${esc(tt('ux.hp_read', 'read them'))}</a>` : ''}</span>`
         + (kind === 'quote' && q ? `<span class="hk-rt-q" dir="${ar ? 'rtl' : 'ltr'}">${ar ? '«' + esc(q) + '»' : '“' + esc(q) + '”'}</span>` : '');
       el.hidden = false;

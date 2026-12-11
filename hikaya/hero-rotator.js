@@ -7,22 +7,32 @@
    Photos 3 and 4 show the book cover, so they come in English and Arabic; 1 and 2 are shared. */
 (function () {
   var html = document.documentElement;
+  // Hero test (Dec 2026): phone visitors on the classic hero are counted too (step = classic), so the three groups compare.
+  if (window.hkHeroAB === 'classic') {
+    var once = function () { try { if (window.hikayaTrackEvent) window.hikayaTrackEvent('hero_rot_view', { step: 'classic' }); } catch (e) {} };
+    if (document.readyState === 'complete') setTimeout(once, 0); else window.addEventListener('load', once);
+    return;
+  }
   if (!/\bhx-rot\b/.test(html.className)) return;
   var kid = window.hkKid === 'boy' ? 'boy' : 'girl';
+  // Order (11 Dec 2026, mums panel): the book first, so the product is clear in the first second, then how it is made.
+  // ORDER[k] = which photo (1 real child, 2 illustrated hero, 3 holding their book, 4 gift box) slide k shows.
+  var ORDER = [3, 1, 2, 4];
   var CAP = {
     girl: {
-      en: [['This is Lara.', 'One photo from your phone'], ['Now she’s the hero.', 'Drawn into every page of her story'], ['Her very own book.', 'Her name and face on the cover'], ['Ready to give.', 'Hardcover in our luxury gift box']],
-      ar: [['هذه لارا', 'صورة واحدة من هاتفك'], ['والآن هي البطلة', 'مرسومة في كل صفحة من قصتها'], ['كتابها الخاص', 'اسمها وصورتها على الغلاف'], ['جاهز للإهداء', 'غلاف مقوّى في علبة هدية فاخرة']]
+      en: [['Lara’s very own book.', 'Her name and face on the cover'], ['It started with one photo.', 'Just one from your phone'], ['We drew her as the hero.', 'On every page of her story'], ['Ready to give.', 'Hardcover in our luxury gift box']],
+      ar: [['كتاب لارا الخاص', 'اسمها وصورتها على الغلاف'], ['البداية صورة واحدة', 'صورة واحدة فقط من هاتفك'], ['رسمناها بطلة القصة', 'في كل صفحة من قصتها'], ['جاهز للإهداء', 'غلاف مقوّى في علبة هدية فاخرة']]
     },
     boy: {
-      en: [['This is Adam.', 'One photo from your phone'], ['Now he’s the hero.', 'Drawn into every page of his story'], ['His very own book.', 'His name and face on the cover'], ['Ready to give.', 'Hardcover in our luxury gift box']],
-      ar: [['هذا آدم', 'صورة واحدة من هاتفك'], ['والآن هو البطل', 'مرسوم في كل صفحة من قصته'], ['كتابه الخاص', 'اسمه وصورته على الغلاف'], ['جاهز للإهداء', 'غلاف مقوّى في علبة هدية فاخرة']]
+      en: [['Adam’s very own book.', 'His name and face on the cover'], ['It started with one photo.', 'Just one from your phone'], ['We drew him as the hero.', 'On every page of his story'], ['Ready to give.', 'Hardcover in our luxury gift box']],
+      ar: [['كتاب آدم الخاص', 'اسمه وصورته على الغلاف'], ['البداية صورة واحدة', 'صورة واحدة فقط من هاتفك'], ['رسمناه بطل القصة', 'في كل صفحة من قصته'], ['جاهز للإهداء', 'غلاف مقوّى في علبة هدية فاخرة']]
     }
   };
   var H1 = { en: 'A storybook where your child is the hero', ar: 'قصة يكون طفلك بطلها' };
-  var ALT = { en: 'Example photos: a child, the same child illustrated as the hero, holding their book, and the book in its gift box', ar: 'صور توضيحية: طفل، ثم الطفل نفسه مرسومًا بطل القصة، ثم يحمل كتابه، ثم الكتاب في علبة الهدية' };
+  var ALT = { en: 'Example photos: a child holding their personalised book, the child’s photo, the same child illustrated as the hero, and the book in its gift box', ar: 'صور توضيحية: طفل يحمل كتابه المخصص، ثم صورته، ثم الطفل نفسه مرسومًا بطل القصة، ثم الكتاب في علبة الهدية' };
+  var BUY = { en: 'Try your child’s cover free', ar: 'جرّب غلاف طفلك مجانًا' };
   var NEXT = { en: 'Next photo', ar: 'الصورة التالية' };
-  // Corner note: photos 1–2 show no book, so they say "photos"; 3–4 keep the page's usual "Example book" note.
+  // Corner note: photos 1–2 show no book, so they say "photos"; 3–4 keep the page's usual "Example book" note (by photo number).
   var NOTE = { en: ['Example photos for illustration', 'Example book for illustration'], ar: ['صور توضيحية للعرض فقط', 'كتاب توضيحي للعرض فقط'] };
   // Where each photo's subject sits (object-position y), so the face and the book stay in view on short screens.
   var FOCUS = ['30%', '34%', '70%', '60%'];
@@ -38,15 +48,15 @@
     var base = media && media.querySelector('picture img'); if (!media || !copy || !base) return;
     var L = lang();
 
-    // Frame 1 is the page's own hero photo (already loading); make sure it is this visitor's child.
+    // Slide 1 is the page's own hero photo (already loading): this visitor's child holding their book, in the page language.
     var srcEl = media.querySelector('picture source[media]');
-    if (srcEl && srcEl.getAttribute('srcset') !== src(1, L)) srcEl.setAttribute('srcset', src(1, L));
-    base.style.objectPosition = '50% ' + FOCUS[0];
+    if (srcEl && srcEl.getAttribute('srcset') !== src(ORDER[0], L)) srcEl.setAttribute('srcset', src(ORDER[0], L));
+    base.style.objectPosition = '50% ' + FOCUS[ORDER[0] - 1];
     base.setAttribute('alt', ALT[L]);
 
     var frames = [null];
-    for (var n = 2; n <= 4; n++) {
-      var im = document.createElement('img');
+    for (var k = 1; k < 4; k++) {
+      var n = ORDER[k], im = document.createElement('img');
       im.className = 'hx-rot-f'; im.alt = ''; im.decoding = 'async'; im.setAttribute('aria-hidden', 'true');
       im.style.objectPosition = '50% ' + FOCUS[n - 1];
       im.src = src(n, L);
@@ -55,6 +65,24 @@
     var bars = document.createElement('div'); bars.className = 'hx-rot-bars'; bars.setAttribute('aria-hidden', 'true');
     bars.innerHTML = '<i></i><i></i><i></i><i></i>';
     media.appendChild(bars);
+
+    // On the photo (11 Dec 2026, mums panel): the star rating at the top and the price + free cover button at the bottom,
+    // so both are in the first screen even though the photo is full width. Rating filled by reviews.js (data-hk-rating="chip").
+    var stars = document.createElement('a'); stars.className = 'hx-rot-stars'; stars.href = '#hk-reviews';
+    stars.setAttribute('data-hk-rating', 'chip'); stars.hidden = true;
+    media.appendChild(stars);
+    var buy = document.createElement('a'); buy.className = 'hx-rot-buy'; buy.href = 'cover-preview.html';
+    buy.setAttribute('data-cp-entry', 'home_hero_photo'); buy.setAttribute('data-hero-cta', 'cover_photo');
+    buy.innerHTML = '<span class="hx-rot-p"></span><span class="hx-rot-t"></span><span class="arr" aria-hidden="true">→</span>';
+    media.appendChild(buy);
+    var priceSrc = hero.querySelector('.vx-hero-price .hk-now bdi') || hero.querySelector('.hk-now bdi');
+    function syncBuy() {
+      var p = priceSrc ? priceSrc.textContent.trim() : '';
+      buy.firstChild.textContent = p; buy.firstChild.hidden = !p;
+      buy.children[1].textContent = BUY[lang()];
+    }
+    syncBuy();
+    if (priceSrc && window.MutationObserver) new MutationObserver(syncBuy).observe(hero.querySelector('.vx-hero-price') || priceSrc, { childList: true, subtree: true, characterData: true });
     media.setAttribute('role', 'button'); media.setAttribute('tabindex', '0'); media.setAttribute('aria-label', NEXT[L]);
 
     var cap = document.createElement('div'); cap.className = 'hx-rot-cap';
@@ -70,7 +98,7 @@
       var b = bars.children; for (var j = 0; j < 4; j++) b[j].classList.toggle('on', j <= i);
       var c = CAP[kid][lang()][i];
       cap.firstChild.textContent = c[0]; cap.lastChild.textContent = c[1];
-      if (note) note.textContent = NOTE[lang()][i < 2 ? 0 : 1];
+      if (note) note.textContent = NOTE[lang()][ORDER[i] < 3 ? 0 : 1];
       if (i === 3 && !done) { done = true; track('hero_rot_done'); }
     }
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,10 +110,11 @@
 
     document.addEventListener('hikaya:langchange', function () {
       var l = lang();
-      if (srcEl) srcEl.setAttribute('srcset', src(1, l));
-      for (var f = 1; f < 4; f++) frames[f].src = src(f + 1, l);
+      if (srcEl) srcEl.setAttribute('srcset', src(ORDER[0], l));
+      for (var f = 1; f < 4; f++) frames[f].src = src(ORDER[f], l);
       base.setAttribute('alt', ALT[l]); media.setAttribute('aria-label', NEXT[l]);
       if (h1) h1.textContent = H1[l];
+      syncBuy();
       show(i);
     });
 

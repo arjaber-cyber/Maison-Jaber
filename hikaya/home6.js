@@ -64,6 +64,14 @@
       const tot = sec.querySelector(`[data-sib-total="${n}"]`); if (tot) tot.innerHTML = `<bdi>${fmt(b.total)}</bdi>`;
       const sv = sec.querySelector(`[data-sib-save="${n}"]`); if (sv) sv.innerHTML = b.saving > 0 ? tr('sib.save', 'You save {amount}').replace('{amount}', `<bdi>${fmt(b.saving)}</bdi>`) : '';
     });
+    // Per-book bundle price (11 Dec 2026): "2 books: AED 152 each" reads easier than "10% off" for parents of two.
+    const b2 = window.hikayaCart.bundleTotalFor(2, region);
+    document.querySelectorAll('[data-sib-each]').forEach(el => {
+      if (!(b2 && b2.total > 0 && b2.saving > 0)) return;
+      const each = Math.round((b2.total / 2) * 100) / 100;
+      el.removeAttribute('data-i18n');
+      el.innerHTML = tr('vx.sib_each', '2 books: {amount} each').replace('{amount}', `<bdi>${fmt(each)}</bdi>`);
+    });
     try {
       const ar = (window.hikayaLang && window.hikayaLang()) === 'ar';
       const covers = (await H.loadCatalog()).map(s => (ar && s.cover_image_url_ar) || s.cover_image_url).filter(Boolean);
