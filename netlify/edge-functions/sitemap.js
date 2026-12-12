@@ -44,13 +44,14 @@ const STATIC_PAGES = [
   ["guide-arabic-stories-for-kids.html", "0.7", "monthly"],
   ["guide-personalised-gifts-for-kids.html", "0.7", "monthly"],
   ["guide-new-year-reading-resolutions.html", "0.7", "monthly"],
+  ["personalised-storybooks-for-adults.html", "0.7", "monthly", "personalised-storybooks-for-adults-ar.html"],
   // END STATIC_PAGES (tools/seo/register_pages.py adds new pages above this line)
 ];
 
 const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-function entry(en, priority, freq, lastmod, image) {
-  const ar = en + (en.includes("?") ? "&" : "?") + "lang=ar";
+function entry(en, priority, freq, lastmod, image, arabicUrl) {
+  const ar = arabicUrl || en + (en.includes("?") ? "&" : "?") + "lang=ar";
   const alts = `<xhtml:link rel="alternate" hreflang="en" href="${x(en)}"/><xhtml:link rel="alternate" hreflang="ar" href="${x(ar)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${x(en)}"/>`;
   const img = image ? `<image:image><image:loc>${x(image)}</image:loc></image:image>` : "";
   const lm = lastmod ? `<lastmod>${lastmod}</lastmod>` : "";
@@ -72,7 +73,7 @@ export default async (request, context) => {
   const today = new Date().toISOString().slice(0, 10);
   const day = v => (v ? String(v).slice(0, 10) : today);
   const rows = [`  <url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`];
-  STATIC_PAGES.forEach(([p, pr, f]) => rows.push(entry(BASE + p, pr, f, today)));
+  STATIC_PAGES.forEach(([p, pr, f, ar]) => rows.push(entry(BASE + p, pr, f, today, undefined, ar ? BASE + ar : undefined)));
   // Policy pages (indexable from Nov 2026; English only, so no language alternates).
   ["privacy.html", "terms.html", "refund-policy.html"].forEach(p => rows.push(`  <url><loc>${BASE}${p}</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>`));
   stories.forEach(s => rows.push(entry(`${BASE}story.html?s=${encodeURIComponent(s.slug)}`, "0.8", "weekly", day(s.updated_at || s.created_at), s.cover_image_url)));
