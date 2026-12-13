@@ -129,7 +129,7 @@ for c in C:
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q[0], "acceptedAnswer": {"@type": "Answer", "text": q[2]}} for q in fq]}
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Hikaya", "item": SITE}, {"@type": "ListItem", "position": 2, "name": h1[0], "item": url}]}
-    head = head_tpl + f'''<link rel="canonical" href="{url}" />
+    head = head_tpl.replace('<html lang="en" dir="ltr">', f'<html lang="en" dir="ltr" data-hikaya-country="{c["cc"]}">', 1) + f'''<link rel="canonical" href="{url}" />
 <meta property="og:url" content="{url}" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Hikaya by Maison Jaber" />
@@ -153,7 +153,7 @@ for c in C:
     <p class="ctry-note" data-i18n="ctry.bundles">2 books save 10% and 3 or more save 15%.</p>'''
     faq_html = ''.join(f'<details><summary><span data-i18n="ctry.{kk}_q{i}">{e(q[0])}</span></summary><div class="faq-a"><p data-i18n="ctry.{kk}_a{i}">{e(q[2])}</p></div></details>' for i, q in enumerate(fq))
     others = ''.join(f'<a class="pill" href="{o["file"]}" data-i18n="ctry.{o["key"].lower()}_name">{e(o["name"][0][4:] if o["name"][0].startswith("the ") else o["name"][0])}</a>' for o in C if o['key'] != key)
-    occ = ''.join(f'<a class="pill" href="{f}" data-i18n="ctry.o_{f[:-5].replace("-", "_")}">{e(en)}</a>' for f, en, ar in OCC)
+    occ = ''.join(f'<a class="pill" href="{f}?country={c["cc"]}" data-i18n="ctry.o_{f[:-5].replace("-", "_")}">{e(en)}</a>' for f, en, ar in OCC)
     body = f'''
 <body data-page="country" data-occasion="" data-country="{key}">
 <div id="hk-top"></div>
@@ -165,7 +165,7 @@ for c in C:
     <nav class="crumbs" aria-label="Breadcrumb" data-i18n-aria="a11y.breadcrumb"><ol><li><a href="index.html" data-i18n="ctry.crumb_home">Home</a></li><li aria-current="page" data-i18n="ctry.{kk}_name">{e(n_en[4:] if n_en.startswith('the ') else n_en)}</li></ol></nav>
     <h1 id="ctry-title" data-i18n="ctry.{kk}_h1">{e(h1[0])}</h1>
     <p class="lede" data-i18n="ctry.{kk}_lede">{e(lede[0])}</p>
-    <p class="ctry-cta"><a class="btn btn-primary" href="personalize.html"><span data-i18n="home6.cta_create">Create Their Story</span> <span class="arr" aria-hidden="true">→</span></a> <button type="button" class="text-link ctry-region" data-region="{key}" hidden></button></p>
+    <p class="ctry-cta"><a class="btn btn-primary" href="personalize.html?country={c['cc']}"><span data-i18n="home6.cta_create">Create Their Story</span> <span class="arr" aria-hidden="true">→</span></a> <button type="button" class="text-link ctry-region" data-region="{key}" hidden></button></p>
     <p class="cp-try"><a href="free-cover-preview.html"><span aria-hidden="true">✨</span> <span data-i18n="home6.cp_try">Not sure yet? Try their cover free</span></a></p>
   </div></div>
 </section>
@@ -177,7 +177,7 @@ for c in C:
 <section class="sec wrap" aria-labelledby="shelf-h">
   <div class="sec-head"><h2 id="shelf-h" class="small" data-i18n="ctry.shelf">Stories you can personalise</h2></div>
   <ul class="sgrid" id="gift-shelf" aria-busy="true"></ul>
-  <p style="margin-top:22px"><a class="text-link" href="stories.html"><span data-i18n="ctry.browse">Browse all stories</span> <span aria-hidden="true">→</span></a></p>
+  <p style="margin-top:22px"><a class="text-link" href="stories.html?country={c['cc']}"><span data-i18n="ctry.browse">Browse all stories</span> <span aria-hidden="true">→</span></a></p>
 </section>
 <section class="sec wrap" aria-labelledby="occ-h">
   <div class="sec-head"><h2 id="occ-h" class="small" data-i18n="ctry.occ">Gift ideas</h2></div>
@@ -195,7 +195,7 @@ for c in C:
   <div class="wrap"><div class="band">
     <div class="band-media"><img src="images/hom-cta-01.webp" srcset="images/hom-cta-01-900.webp 900w, images/hom-cta-01.webp 2000w" sizes="(max-width: 767px) 100vw, 60vw" width="1400" height="933" loading="lazy" alt="" /></div>
     <div class="band-copy"><h2 id="final-title" data-i18n-html="home6.final_title">Every child has a story.<br>Let's make theirs unforgettable.</h2>
-      <a class="btn btn-primary" href="personalize.html"><span data-i18n="home6.cta_create">Create Their Story</span> <span class="arr" aria-hidden="true">→</span></a></div>
+      <a class="btn btn-primary" href="personalize.html?country={c['cc']}"><span data-i18n="home6.cta_create">Create Their Story</span> <span class="arr" aria-hidden="true">→</span></a></div>
   </div></div>
 </section>
 </main>
