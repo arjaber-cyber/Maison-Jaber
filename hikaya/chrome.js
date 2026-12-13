@@ -489,8 +489,23 @@
   /* Brand rule: no full stops in Arabic copy (dashboard text included). */
   function arPunct(v) { return lang() === 'ar' ? String(v).replace(/([\u0600-\u06FF)»])\.\s+(?=[\u0600-\u06FF«])/g, '$1، ').replace(/\.\s*$/, '') : v; }
   function premise(s) { return arPunct(localized(s.premise) || s.description || localized(s.card_note) || ''); }
-  function storyHref(s) { return `story.html?s=${encodeURIComponent(s.slug)}`; }
-  function personaliseHref(s) { return `personalize.html?story=${encodeURIComponent(s.slug)}`; }
+  /* Country landing pages (personalised-books-*.html, <html data-hikaya-country="OM">) keep their market on every
+     purchase link: story and personalise links carry ?country=OM, so the next page stays in that country's
+     currency and delivery (13 Dec 2026). Arabic links also keep lang=ar. Pages without the attribute are unchanged. */
+  function fixedMarketParams() {
+    const p = new URLSearchParams();
+    const country = (document.documentElement.dataset.hikayaCountry || '').toUpperCase();
+    if (/^[A-Z]{2}$/.test(country)) p.set('country', country);
+    if (lang() === 'ar') p.set('lang', 'ar');
+    return p;
+  }
+  function marketHref(path, params) {
+    const p = new URLSearchParams(params || {});
+    fixedMarketParams().forEach((v, k) => p.set(k, v));
+    return `${path}?${p.toString()}`;
+  }
+  function storyHref(s) { return marketHref('story.html', { s: s.slug }); }
+  function personaliseHref(s) { return marketHref('personalize.html', { story: s.slug }); }
   /* One short emotional line for cards: the first sentence of the story's premise. */
   function oneLiner(s) {
     const p = premise(s); if (!p) return '';

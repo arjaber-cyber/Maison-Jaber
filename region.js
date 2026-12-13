@@ -197,9 +197,14 @@ window.hikayaAedHtml = function (total, region) {
 (function () {
   const REGION_KEY = 'hikaya_region';
   /* Links from Google Shopping (Merchant Center feed) and ads carry ?country=SA etc. (ISO code), so the
-     page opens in that country's currency and the price matches the listing. Counts as a manual pick. */
+     page opens in that country's currency and the price matches the listing. Counts as a manual pick.
+     Country landing pages (personalised-books-*.html) are fixed-market pages: <html data-hikaya-country="OM">
+     wins over ?country= and over any stored or IP-detected country, so the Oman page always shows OMR and
+     Oman delivery, even in a browser that picked the UAE before (13 Dec 2026). Other pages are unchanged. */
   try {
-    const cc = (new URLSearchParams(location.search).get('country') || '').toUpperCase();
+    const fixedMarketCode = (document.documentElement.dataset.hikayaCountry || '').toUpperCase();
+    const urlMarketCode = (new URLSearchParams(location.search).get('country') || '').toUpperCase();
+    const cc = /^[A-Z]{2}$/.test(fixedMarketCode) ? fixedMarketCode : urlMarketCode;
     if (/^[A-Z]{2}$/.test(cc)) {
       const key = Object.keys(window.HIKAYA_REGIONS).find(k => window.HIKAYA_REGIONS[k].zone === 'GCC' && window.HIKAYA_REGIONS[k].countryCodes.includes(cc));
       if (key) localStorage.setItem(REGION_KEY, key);
