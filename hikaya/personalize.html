@@ -838,7 +838,12 @@
     const raw = (Array.isArray(rec.age_bands) && rec.age_bands.length) ? rec.age_bands.join(',') : DEFAULT_EDITIONS;
     return String(raw).split(',').map(r => r.trim().split('-').map(Number)).filter(([a, b]) => Number.isInteger(a) && Number.isInteger(b) && a <= b);
   }
+  /* Completely Customised Story (15 Dec 2026): no age groups. It is written from scratch for any age
+     (children and grown-ups), so the age is just a whole number, no edition/band is attached or shown. */
+  const CUSTOM_AGE = { min: 1, max: 99 };
+  const isCustomName = storyName => !!((STORY_CATALOG[storyName] || {}).custom_story);
   function ageLimits(storyName) {
+    if (isCustomName(storyName)) return CUSTOM_AGE;
     const eds = editionsFor(storyName);
     return eds.length ? { min: Math.min(...eds.map(e => e[0])), max: Math.max(...eds.map(e => e[1])) } : { min: 2, max: 10 };
   }
@@ -855,6 +860,7 @@
     // Only whole numbers: rejects 5.5, 1e1, -3, "" and anything the browser lets through.
     if (!/^\d{1,2}$/.test(raw)) return { ok: false, lim };
     const years = Number(raw);
+    if (isCustomName(storyName)) return (years >= lim.min && years <= lim.max) ? { ok: true, years, edition: '', lim } : { ok: false, years, lim };
     const edition = editionForAge(years, storyName);
     return edition ? { ok: true, years, edition, lim } : { ok: false, years, lim };
   }
@@ -867,7 +873,9 @@
     ageInputEl.min = st.lim.min; ageInputEl.max = st.lim.max;
     const errEl = document.getElementById('child-age-error');
     document.getElementById('age-input').value = st.ok ? st.edition : '';
-    document.getElementById('summary-age').textContent = st.ok ? (window.Hikaya ? window.Hikaya.rangeText(...st.edition.split('-')) : 'Ages ' + st.edition) : '—';
+    document.getElementById('summary-age').textContent = !st.ok ? '—'
+      : !st.edition ? t('personalize.summary_age_label', 'Age') + ' ' + st.years
+      : (window.Hikaya ? window.Hikaya.rangeText(...st.edition.split('-')) : 'Ages ' + st.edition);
     const show = !st.ok && !st.empty && (showError || ageTouched);
     errEl.hidden = !show; errEl.textContent = show ? ageErrorText(st.lim) : '';
     if (show) ageInputEl.setAttribute('aria-invalid', 'true'); else ageInputEl.removeAttribute('aria-invalid');

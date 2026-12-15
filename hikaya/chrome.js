@@ -432,7 +432,8 @@
         const res = await fetch('/.netlify/functions/get-stories', { headers: { Accept: 'application/json' } });
         if (res.ok) { const data = await res.json(); const r = Array.isArray(data) ? data : data.stories; if (Array.isArray(r) && r.length) rows = r.filter(s => s.active !== false); }
       } catch (_) { /* fallback */ }
-      return rows.map(localizeStory);
+      // Completely Customised Story: no age groups anywhere on the shop (15 Dec 2026).
+      return rows.map(s => (s && s.custom_story) ? { ...s, age_bands: [], age_ranges: null } : s).map(localizeStory);
     })();
     return catalogPromise;
   }

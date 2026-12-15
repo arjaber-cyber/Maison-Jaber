@@ -235,7 +235,7 @@
     const s = suggest();
     const body = {
       customer: { fullName: $('mo-name').value, phone, email: $('mo-email').value, country: $('mo-country').value, city: $('mo-city').value, address: $('mo-address').value, unitNumber: $('mo-unit').value },
-      books: books.map(b => ({ slug: b.slug, childName: b.childName, childAge: b.childAge, ageEdition: ageBand(b.childAge), gender: b.gender, bookLanguage: b.bookLanguage, dedication: b.dedication, storyBrief: b.storyBrief, storyStyle: isCustom(storyBy(b.slug)) ? (b.storyStyle || 'real') : null, photoPaths: b.photoPaths })),
+      books: books.map(b => ({ slug: b.slug, childName: b.childName, childAge: b.childAge, ageEdition: isCustom(storyBy(b.slug)) ? '' : ageBand(b.childAge), /* customised story: no age group */ gender: b.gender, bookLanguage: b.bookLanguage, dedication: b.dedication, storyBrief: b.storyBrief, storyStyle: isCustom(storyBy(b.slug)) ? (b.storyStyle || 'real') : null, photoPaths: b.photoPaths })),
       orderType: $('mo-type').value,
       totalAed: sale ? Number($('mo-total').value) : 0,
       listValueAed: s.list,

@@ -54,7 +54,8 @@ export default async (request) => {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
     });
     if (!r.ok) throw new Error("stories " + r.status);
-    stories = await r.json();
+    // Completely Customised Story: no age groups in the product text (15 Dec 2026).
+    stories = (await r.json()).map(s => (s && s.custom_story) ? { ...s, age_bands: [], age_ranges: null } : s);
   } catch (e) {
     return new Response("Feed temporarily unavailable", { status: 503, headers: { "retry-after": "600" } });
   }

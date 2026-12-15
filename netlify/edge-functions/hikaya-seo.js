@@ -283,7 +283,8 @@ async function loadStories() {
     });
     if (!r.ok) return STORIES; // keep the last good copy, if any
     const rows = await r.json();
-    if (Array.isArray(rows)) { STORIES = rows; STORIES_AT = Date.now(); }
+    // Completely Customised Story: no age groups on its page, cards or age pages (15 Dec 2026).
+    if (Array.isArray(rows)) { STORIES = rows.map(s => (s && s.custom_story) ? { ...s, age_bands: [], age_ranges: null } : s); STORIES_AT = Date.now(); }
     return STORIES;
   } catch (_) {
     return STORIES;
@@ -681,7 +682,7 @@ async function seoPage(request, context, state) {
         sku: "HIKAYA-" + slug,
         category: "Personalised children's books",
         brand: { "@type": "Brand", name: BRAND_EN },
-        audience: { "@type": "PeopleAudience", suggestedMinAge: bands.length ? Number(bands[0].split("-")[0]) : 2, suggestedMaxAge: bands.length ? Number(bands[bands.length - 1].split("-")[1]) : 8 },
+        ...(s.custom_story ? {} : { audience: { "@type": "PeopleAudience", suggestedMinAge: bands.length ? Number(bands[0].split("-")[0]) : 2, suggestedMaxAge: bands.length ? Number(bands[bands.length - 1].split("-")[1]) : 8 } }),
         offers: {
           "@type": "Offer",
           url: offerUrl,
