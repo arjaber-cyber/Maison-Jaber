@@ -33,15 +33,16 @@ window.oaiq=h;q.forEach(function(x){h.apply(null,[].slice.call(x));});})();`;
 const results = [];
 const check = (name, fn) => { try { fn(); results.push(['PASS', name]); } catch (e) { results.push(['FAIL', name, e.message]); } };
 
-async function newPage(browser, { consent, mobile, log }) {
-  const page = await browser.newPage();
+async function newPage(browser, { consent, mobile, log, browserPixel = true, restore = true }) {
+  const ctx = await browser.createBrowserContext(); // fresh storage / cookies per journey
+  const page = await ctx.newPage();
   if (mobile) await page.emulate(puppeteer.KnownDevices['iPhone 13']);
   else await page.setViewport({ width: 1366, height: 900 });
-  await page.evaluateOnNewDocument((consent, pixel) => {
-    window.HIKAYA_OPENAI_PIXEL_ID = pixel;
+  await page.evaluateOnNewDocument((consent, pixel, bp, rs) => {
+    window.HIKAYA_OPENAI_PIXEL_ID = pixel; window.HIKAYA_OPENAI_BROWSER_PIXEL = bp; window.HIKAYA_OPENAI_OPPREF_RESTORE = rs;
     try { if (consent && !sessionStorage.getItem('__set')) { localStorage.setItem('hikaya_consent_v1', JSON.stringify(consent)); sessionStorage.setItem('__set', '1'); } } catch (e) {}
     try { localStorage.setItem('hikaya_nocount', '1'); } catch (e) {}
-  }, consent || null, PIXEL);
+  }, consent || null, PIXEL, browserPixel, restore);
   await page.setRequestInterception(true);
   page.on('request', req => {
     const u = req.url();
@@ -252,7 +253,7 @@ async function go(page, path) { await page.goto(ORIGIN + path, { waitUntil: 'dom
     } else results.push(['SKIP', 'Newsletter footer form not on this page']);
     await page.close();
 
-    const log2 = []; const p2 = await browser.newPage();
+    const log2 = []; const p2 = await (await browser.createBrowserContext()).newPage();
     await p2.setRequestInterception(true);
     p2.on('request', req => { log2.push({ url: req.url() }); if (!req.url().startsWith(ORIGIN)) return req.respond({ status: 200, body: '' }); if (req.url().includes('/.netlify/functions/')) return req.respond({ status: 200, body: '{}' }); serveLocal(req); });
     await p2.evaluateOnNewDocument(c => localStorage.setItem('hikaya_consent_v1', JSON.stringify(c)), ACCEPT);
@@ -260,7 +261,35 @@ async function go(page, path) { await page.goto(ORIGIN + path, { waitUntil: 'dom
     check('Pixel ID empty (as shipped): OpenAI SDK never requested', () => assert.strictEqual(sdkRequests(log2), 0));
     const shipped = await p2.evaluate(() => window.HIKAYA_ANALYTICS_CONFIG.OPENAI_PIXEL_ID);
     check('Shipped config: OPENAI_PIXEL_ID empty, no API key anywhere in the page', () => assert.strictEqual(shipped, ''));
+    const flags = await p2.evaluate(() => [window.HIKAYA_ANALYTICS_CONFIG.OPENAI_BROWSER_PIXEL, window.HIKAYA_ANALYTICS_CONFIG.OPENAI_OPPREF_RESTORE]);
+    check('Shipped config: browser Pixel and oppref restore both OFF', () => assert.deepStrictEqual(flags, [false, false]));
     await p2.close();
+  }
+
+  /* 6. As configured now: Pixel ID set, browser Pixel OFF (server-only mode) */
+  {
+    const log = []; const page = await newPage(browser, { consent: ACCEPT, log, browserPixel: false, restore: false });
+    await go(page, '/hikaya/?oppref=opp-SRV');
+    await page.evaluate(() => window.hikayaTrackEvent('view_item', { currency: 'AED', value: 169, items: [] }));
+    const st = await page.evaluate(() => ({ url: location.href, ctx: window.hikayaOaiContext('ct'), attr: window.hikayaAttribution(), q: sessionStorage.getItem('hk_oai_q_v1') }));
+    check('Server-only: no OpenAI script, nothing queued', () => { assert.strictEqual(sdkRequests(log), 0); assert.strictEqual(st.q, null); });
+    check('Server-only: oppref still removed from URL and kept for the server', () => { assert.ok(!/oppref/.test(st.url)); assert.strictEqual(st.ctx.oppref, 'opp-SRV'); assert.strictEqual(st.attr.oai.oppref, 'opp-SRV'); assert.strictEqual(st.ctx.marketing, true); });
+    check('Server-only: lead id still generated for the server', () => assert.match(st.ctx.lead_id, /^lead_ct_/));
+    await page.close();
+  }
+
+  /* 7. Browser Pixel ON but oppref restore OFF: a later accept never edits the address bar */
+  {
+    const log = []; const page = await newPage(browser, { log, restore: false });
+    await go(page, '/hikaya/?oppref=opp-NORESTORE'); await go(page, '/hikaya/stories.html');
+    await page.waitForSelector('#hikaya-consent-accept', { timeout: 5000 });
+    const urls = [];
+    await page.exposeFunction('__u', u => urls.push(u));
+    await page.evaluate(() => { const r = history.replaceState; history.replaceState = function (s, t, u) { window.__u(String(u)); return r.apply(this, arguments); }; });
+    await page.click('#hikaya-consent-accept'); await wait(1600);
+    const o = await oai(page);
+    check('Restore off: Pixel loads without oppref put back in the URL', () => { assert.strictEqual(measures(o, 'page_viewed').length, 1); assert.strictEqual(o.initOppref, null); assert.ok(!urls.some(u => /oppref/.test(u)), urls.join(' ')); });
+    await page.close();
   }
 
   /* 5. Front door forwards oppref + UTMs to the shop */

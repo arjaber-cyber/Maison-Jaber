@@ -37,6 +37,13 @@ window.HIKAYA_ANALYTICS_CONFIG = {
   // equal the server's OPENAI_PIXEL_ID env var (Netlify), which the Conversions API uses. Empty = OpenAI Pixel off.
   // The Conversions API key is NEVER put here or in any page: it only lives in Netlify as OPENAI_CAPI_KEY.
   OPENAI_PIXEL_ID: '',
+  // Browser Pixel switch (Dec 2026). OFF = server-only mode: the Conversions API still reports confirmed orders and
+  // leads (with the saved oppref, marketing consent only), but no OpenAI script loads in the browser. Kept OFF because
+  // the Pixel's automatic advanced matching has no documented way to turn it off: turn ON only once that is approved.
+  OPENAI_BROWSER_PIXEL: false,
+  // Put a saved oppref back in the address bar for the Pixel when cookies were accepted on a later page. Not a
+  // documented Pixel feature: leave OFF unless it is confirmed in an Ads Manager Pixel test session.
+  OPENAI_OPPREF_RESTORE: false,
 };
 
 (function () {
@@ -98,12 +105,15 @@ window.HIKAYA_ANALYTICS_CONFIG = {
   var oaiLoaded = false, oaiScriptReady = false, oaiConsentOff = false;
   function oaiPixelId() { var id = String(window.HIKAYA_OPENAI_PIXEL_ID || (cfg && cfg.OPENAI_PIXEL_ID) || '').trim(); return /^[A-Za-z0-9_-]{4,80}$/.test(id) ? id : ''; }
   function oaiConfigured() { return !!oaiPixelId(); }
+  // The browser Pixel itself: needs the Pixel ID AND the explicit switch (automatic advanced matching approved).
+  function oaiBrowserOn() { return oaiConfigured() && (window.HIKAYA_OPENAI_BROWSER_PIXEL === true || cfg.OPENAI_BROWSER_PIXEL === true); }
+  function oaiRestoreOn() { return window.HIKAYA_OPENAI_OPPREF_RESTORE === true || cfg.OPENAI_OPPREF_RESTORE === true; }
   function oaiPrivatePage() { return OAI_PRIVATE.test(page); }
-  function oaiWillLoadHere() { return !untracked && oaiConfigured() && !oaiPrivatePage() && hasConsent('marketing'); }
+  function oaiWillLoadHere() { return !untracked && oaiBrowserOn() && !oaiPrivatePage() && hasConsent('marketing'); }
   // The SDK script has really loaded (or failed / timed out): only then are queued events handed over, so a page
   // change right after can't lose them in the loader's in-page queue.
   function oaiReady() { return oaiLoaded && oaiScriptReady && typeof window.oaiq === 'function'; }
-  function oaiDone(e) { return !!(e.oa || e.ev !== 'purchase' || !oaiConfigured()); }
+  function oaiDone(e) { return !!(e.oa || e.ev !== 'purchase' || !oaiBrowserOn()); }
   function oaiRefused() { try { var c = window.hikayaConsent && window.hikayaConsent(); return !!(c && c.marketing === false); } catch (e) { return false; } }
   function oaiId(prefix) {
     var a = new Uint8Array(12), s = '';
@@ -152,14 +162,14 @@ window.HIKAYA_ANALYTICS_CONFIG = {
   function oaiExposeOppref() {
     try {
       var u = new URL(location.href), saved = oaiSaved();
-      if (u.searchParams.get('oppref') || !saved || cookie('__oppref')) return;
+      if (!oaiRestoreOn() || u.searchParams.get('oppref') || !saved || cookie('__oppref')) return;
       u.searchParams.set('oppref', saved.opr);
       history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     } catch (e) {}
   }
   function oaiHideOppref() { stripTags(['oppref']); }
   function loadOpenAI() {
-    if (untracked || oaiLoaded || !oaiConfigured() || oaiPrivatePage() || !hasConsent('marketing')) return;
+    if (untracked || oaiLoaded || !oaiBrowserOn() || oaiPrivatePage() || !hasConsent('marketing')) return;
     oaiLoaded = true;
     oaiExposeOppref();
     var done = function () {
@@ -206,7 +216,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
   }
   // One entry point. Nothing at all without marketing consent (events are never replayed after a later "yes").
   function oaiMeasure(name, data, opts, defer) {
-    if (untracked || !oaiConfigured() || !hasConsent('marketing')) return false;
+    if (untracked || !oaiBrowserOn() || !hasConsent('marketing')) return false;
     if (defer || !oaiReady()) { oaiQueue(name, data, opts); if (!defer) loadOpenAI(); return true; }
     window.oaiq('measure', name, data, opts);
     return true;
@@ -250,7 +260,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
        body.oai = window.hikayaOaiContext('ct')  ->  { marketing, oppref, obref, page, lead_id } (or { marketing: false })
        after the server says OK: window.hikayaOaiLead(reply.oai_lead_id)  ->  the Pixel's lead_created, same id. */
   window.hikayaOaiContext = function (leadPrefix) {
-    if (untracked || !hasConsent('marketing')) return { marketing: false };
+    if (untracked || !oaiConfigured() || !hasConsent('marketing')) return { marketing: false };
     var s = oaiSaved(), out = { marketing: true, oppref: s ? s.opr : null, oppref_ts: s ? s.ts : null, obref: cookie('__obref'), page: location.pathname.slice(0, 120) };
     if (leadPrefix) out.lead_id = 'lead_' + leadPrefix + '_' + oaiId('l').slice(2);
     return out;

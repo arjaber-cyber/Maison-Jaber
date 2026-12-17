@@ -3,8 +3,9 @@
 -- and openai-capi-check.js (admin status). NOT applied yet: apply before switching OPENAI_CAPI_LIVE=1.
 -- Additive only: one new table, nothing existing is changed.
 --
--- One row per (event_type, event_id). No customer data: no email, phone, name, address, child details,
--- oppref or obref values. Only the order number, the amount sent, the outcome and a short error code.
+-- One row per (event_type, event_id) = the dedup key OpenAI uses, so a retry can never become a second conversion.
+-- Orders: no customer data at all (the order is rebuilt from public.orders on retry). Leads: a short-lived
+-- retry_payload only while a send has failed (see below). Never child details, names, messages or addresses.
 
 create table if not exists public.openai_capi_events (
   event_type     text not null check (event_type in ('order_created','lead_created')),
@@ -20,6 +21,9 @@ create table if not exists public.openai_capi_events (
   currency       text,
   has_oppref     boolean not null default false,
   event_ts       timestamptz,                   -- the conversion time sent as timestamp_ms (reused on retries)
+  retry_payload  jsonb,                         -- leads only, and only while status = 'failed': the exact event to resend
+                                                -- (hashed email, oppref, IP / browser; no name or message). Cleared once
+                                                -- sent, rejected, or 7 days old (the API's limit) by openai-capi-sweep.
   sent_at        timestamptz,
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now(),

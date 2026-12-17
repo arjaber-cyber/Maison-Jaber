@@ -283,13 +283,17 @@ async function sendLeadCreated(lead) {
     const h = (lead.event && lead.event.headers) || {};
     const ip = h['x-nf-client-connection-ip'] || String(h['x-forwarded-for'] || '').split(',')[0].trim();
     const ev = leadCreatedEvent({ id: lead.id, sourcePath: lead.sourcePath, email: lead.email, phone: lead.phone, oai: lead.oai, ip, ua: h['user-agent'] });
+    const prev = await ledgerGet('lead_created', ev.id);
+    if (prev && (prev.status === 'sent' || (prev.status === 'validated' && !isLive()))) return 'already:' + prev.status;
     const res = await post([ev]);
     const status = res.ok ? (res.validateOnly ? 'validated' : 'sent') : (res.status >= 400 && res.status < 500 && res.status !== 429 ? 'rejected' : 'failed');
     await ledgerWrite({
-      event_type: 'lead_created', event_id: ev.id, order_number: null, status, attempts: 1, validate_only: res.validateOnly,
+      event_type: 'lead_created', event_id: ev.id, order_number: null, status, attempts: (prev && prev.attempts ? prev.attempts : 0) + 1, validate_only: res.validateOnly,
       http_status: res.status || null, last_error: res.ok ? null : res.error, amount_minor: null, currency: null,
       has_oppref: Boolean(ev.oppref), lead_kind: clip(lead.kind, 30), event_ts: new Date(ev.timestamp_ms).toISOString(),
       sent_at: res.ok ? new Date().toISOString() : null,
+      // Only a temporary failure keeps the exact event (same id + timestamp) for openai-capi-sweep to resend.
+      retry_payload: status === 'failed' ? ev : null,
     });
     if (!res.ok) console.warn('OpenAI CAPI lead_created', status, res.error);
     return status;
@@ -315,7 +319,28 @@ function cleanOaiContext(o) {
   return { marketing: true, oppref: fresh ? cleanOppref(o.oppref) : null, obref: cleanObref(o.obref), page };
 }
 
+// Sweep: resend a stored lead event as is (same id and timestamp), then log the outcome.
+async function retryLead(row) {
+  try {
+    const ev = row && row.retry_payload;
+    if (!ev || ev.type !== 'lead_created' || ev.id !== row.event_id) return 'skipped:no_payload';
+    if (Date.now() - Number(ev.timestamp_ms) > 7 * 864e5 - 60e3) {
+      await ledgerWrite({ event_type: 'lead_created', event_id: row.event_id, retry_payload: null, last_error: 'expired_7_days' });
+      return 'skipped:older_than_7_days';
+    }
+    const res = await post([ev], { retry: true });
+    const status = res.ok ? (res.validateOnly ? 'validated' : 'sent') : (res.status >= 400 && res.status < 500 && res.status !== 429 ? 'rejected' : 'failed');
+    await ledgerWrite({
+      event_type: 'lead_created', event_id: row.event_id, status, attempts: (row.attempts || 0) + 1, validate_only: res.validateOnly,
+      http_status: res.status || null, last_error: res.ok ? null : res.error, sent_at: res.ok ? new Date().toISOString() : null,
+      retry_payload: status === 'failed' ? ev : null,
+    });
+    return status;
+  } catch (e) { return 'error'; }
+}
+
 module.exports = {
+  retryLead,
   enabled, isLive, pixelId, toMinor, hashEmail, hashPhone, orderEligible, orderCreatedEvent, leadCreatedEvent,
   sendOrderCreated, sendLeadCreated, post, newsletterLeadId, cleanClientLeadId, cleanOaiContext, cleanOppref, cleanObref,
   MINOR_UNITS, _ledgerGet: ledgerGet,

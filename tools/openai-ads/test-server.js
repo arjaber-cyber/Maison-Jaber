@@ -27,7 +27,9 @@ global.fetch = async (url, opts = {}) => {
   if (url.includes('/rest/v1/openai_capi_events')) {
     if (!ledgerTable) return res(404, { message: 'relation does not exist' });
     if (method === 'POST') { const row = JSON.parse(opts.body); ledger[row.event_type + ':' + row.event_id] = Object.assign({}, ledger[row.event_type + ':' + row.event_id], row); return res(201, ''); }
+    if (method === 'PATCH') return res(204, '');
     const t = (url.match(/event_type=eq\.([^&]+)/) || [])[1];
+    if (t === 'lead_created' && /status=eq\.failed/.test(url)) return res(200, Object.values(ledger).filter(r => r.event_type === 'lead_created' && r.status === 'failed' && r.retry_payload));
     const id = decodeURIComponent((url.match(/event_id=eq\.([^&]+)/) || [])[1] || '');
     if (t && id) return res(200, ledger[t + ':' + id] ? [ledger[t + ':' + id]] : []);
     const ins = (url.match(/event_id=in\.\(([^)]*)\)/) || [])[1];
@@ -256,6 +258,32 @@ test('newsletter / welcome offer: lead only for a NEW subscriber, fixed id per e
   const again = await h(httpEvent({ email: 'new@example.com', oai: { marketing: true } }));
   assert.strictEqual(JSON.parse(again.body).oai_lead_id, undefined);
   assert.strictEqual(oaiCalls().length, 0);
+});
+
+test('failed lead: kept for retry, resent unchanged by the sweep, then cleared; never twice', async () => {
+  reset(); subscribers = new Set();
+  oaiResponse = { status: 502, body: 'bad gateway' };
+  const st = await O.sendLeadCreated({ id: 'lead_ct_retry0001abc', kind: 'contact', email: 'a@b.co', oai: { marketing: true, oppref: 'opp-L' }, event: { headers: {} } });
+  assert.strictEqual(st, 'failed');
+  const row = ledger['lead_created:lead_ct_retry0001abc'];
+  assert.strictEqual(row.retry_payload.id, 'lead_ct_retry0001abc');
+  assert.ok(!JSON.stringify(row.retry_payload).includes('a@b.co'), 'only the hashed email is stored');
+  const firstBody = JSON.parse(oaiCalls()[0].body).events[0];
+  oaiResponse = { status: 200, body: '{}' }; calls.length = 0; sweepOrders = [];
+  const out = await F('openai-capi-sweep.js')._run();
+  assert.strictEqual(out.leads['lead_ct_retry0001abc'], 'validated');
+  const resent = JSON.parse(oaiCalls()[0].body).events[0];
+  assert.deepStrictEqual(resent, firstBody, 'same id, same timestamp, same data');
+  assert.strictEqual(ledger['lead_created:lead_ct_retry0001abc'].retry_payload, null);
+  calls.length = 0;
+  assert.strictEqual(await O.sendLeadCreated({ id: 'lead_ct_retry0001abc', kind: 'contact', email: 'a@b.co', oai: { marketing: true }, event: { headers: {} } }), 'already:validated');
+  assert.strictEqual(oaiCalls().length, 0);
+});
+
+test('a rejected lead (payload problem) keeps no payload and is not retried', async () => {
+  reset(); oaiResponse = { status: 400, body: '{"error":{"code":"invalid"}}' };
+  assert.strictEqual(await O.sendLeadCreated({ id: 'lead_ct_reject0001ab', kind: 'contact', email: 'a@b.co', oai: { marketing: true }, event: { headers: {} } }), 'rejected');
+  assert.strictEqual(ledger['lead_created:lead_ct_reject0001ab'].retry_payload, null);
 });
 
 /* ---------- go links ---------- */
