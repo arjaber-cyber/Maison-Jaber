@@ -91,8 +91,8 @@ window.HIKAYA_ANALYTICS_CONFIG = {
      - Not loaded on pages where a child's name / photo or account details are typed or shown (OAI_PRIVATE), so
        the Pixel's automatic matching can never see them. Events that happen there (add to cart) are kept for this
        tab and sent from the next page, with the same event id.
-     - Events: page_viewed, contents_viewed (story page), items_added, checkout_started, lead_created (contact form,
-       newsletter, welcome offer: same id as the server), order_created (server-confirmed paid orders only, order
+     - Events: page_viewed, contents_viewed (story page), items_added, checkout_started, lead_created (contact-form
+       enquiries only), custom newsletter_signup (newsletter / welcome offer; never a lead), both with the server's id, order_created (server-confirmed paid orders only, order
        number as event_id = the Conversions API id), custom whatsapp_click (any real WhatsApp link).
      - Amounts are integers in the currency's minor unit (AED/SAR/QAR 2 decimals, KWD/BHD/OMR 3).
      - oppref: saved on landing on this device (30 days, like the Pixel's own cookie) so a ChatGPT ad click is kept
@@ -266,8 +266,11 @@ window.HIKAYA_ANALYTICS_CONFIG = {
     return out;
   };
   window.hikayaOaiLead = function (leadId) {
-    if (!/^lead_[a-z]{2}_[A-Za-z0-9_-]{8,64}$/.test(String(leadId || ''))) return false;
-    return oaiMeasure('lead_created', { type: 'customer_action' }, { event_id: String(leadId) });
+    var id = String(leadId || '');
+    // Newsletter / welcome-offer subscribers: custom newsletter_signup, never a lead or a purchase.
+    if (/^nl_[A-Za-z0-9_-]{8,64}$/.test(id)) return oaiMeasure('custom', { type: 'custom' }, { event_id: id, custom_event_name: 'newsletter_signup' });
+    if (!/^lead_ct_[A-Za-z0-9_-]{8,64}$/.test(id)) return false;
+    return oaiMeasure('lead_created', { type: 'customer_action' }, { event_id: id });
   };
   if (!untracked && oaiRefused()) oaiForget(); // Marketing cookies refused earlier: nothing from ChatGPT Ads is kept
 

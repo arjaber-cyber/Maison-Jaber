@@ -11,7 +11,14 @@
 //   order_created  once per CONFIRMED PAID sale, from sendConfirmation() in _ziina.js (Ziina, Tabby and
 //                  Tamara all end there, and only the caller that flipped the order to 'paid' runs it).
 //                  id = the order number (same as the browser's event_id).
-//   lead_created   a contact-form enquiry or a NEW newsletter / welcome-offer sign-up.
+//   lead_created   a contact-form ENQUIRY (the only event sent as a lead).
+//   custom newsletter_signup
+//                  a NEW newsletter / welcome-offer subscriber. Deliberately a custom event, never lead_created or
+//                  order_created, so subscriptions can't be counted as purchases or sales enquiries.
+// The three stay apart in OpenAI (event names) and in our log (event_type: order_created / lead_created /
+// newsletter_signup).
+// Customer matching data (hashed email / phone, IP, browser, obref) is attached only to events from a visitor who
+// accepted Marketing cookies; without that consent no event is sent at all.
 //
 // Never sent: test / sandbox / gift / influencer / free-code / complimentary / manual orders, unpaid or
 // failed orders, or anything from a visitor who did not accept marketing cookies.
@@ -148,27 +155,45 @@ function orderCreatedEvent(order, opts = {}) {
   };
   const opp = cleanOppref(oai.oppref);
   if (opp) ev.oppref = opp;
-  const meta = (order.attribution && order.attribution.marketing === true && order.attribution.meta) || {};
-  const user = userBlock({ email: order.email, phone: order.phone, country: order.country, oai, ip: oai.ip || meta.ip, ua: oai.ua || meta.ua });
+  // Customer matching data only with Marketing consent. (The admin check validates payloads of orders without
+  // consent too: those carry no email, phone, IP, browser or oppref at all.)
+  const consented = Boolean(order.attribution && order.attribution.marketing === true);
+  const meta = (consented && order.attribution.meta) || {};
+  const user = consented ? userBlock({ email: order.email, phone: order.phone, country: order.country, oai, ip: oai.ip || meta.ip, ua: oai.ua || meta.ua }) : null;
   if (user) ev.user = user;
   return ev;
 }
 
-function leadCreatedEvent({ id, sourcePath, email, phone, oai, ip, ua, timestampMs }) {
+// Enquiries vs newsletter sign-ups: which OpenAI event each one becomes.
+const CUSTOMER_EVENTS = {
+  contact:       { logType: 'lead_created',      idPrefix: 'lead_ct_', event: () => ({ type: 'lead_created', data: { type: 'customer_action' } }) },
+  newsletter:    { logType: 'newsletter_signup', idPrefix: 'nl_',      event: () => ({ type: 'custom', custom_event_name: 'newsletter_signup', data: { type: 'custom' } }) },
+  welcome_popup: { logType: 'newsletter_signup', idPrefix: 'nl_',      event: () => ({ type: 'custom', custom_event_name: 'newsletter_signup', data: { type: 'custom' } }) },
+};
+
+function customerEvent({ kind, id, sourcePath, email, phone, oai, ip, ua, timestampMs }) {
+  const def = CUSTOMER_EVENTS[kind];
+  if (!def) return null;
+  const e = def.event();
   const ev = {
     id: String(id),
-    type: 'lead_created',
+    type: e.type,
     timestamp_ms: Number.isFinite(timestampMs) ? timestampMs : Date.now(),
     action_source: 'web',
     source_url: `${SITE}${sourcePath || '/hikaya/'}`,
-    data: { type: 'customer_action' },
+    data: e.data,
   };
-  const opp = cleanOppref(oai && oai.oppref);
-  if (opp) ev.oppref = opp;
-  const user = userBlock({ email, phone, oai, ip, ua });
-  if (user) ev.user = user;
+  if (e.custom_event_name) ev.custom_event_name = e.custom_event_name;
+  // Matching data only with Marketing consent (the caller already refuses to send without it: belt and braces).
+  if (oai && oai.marketing === true) {
+    const opp = cleanOppref(oai.oppref);
+    if (opp) ev.oppref = opp;
+    const user = userBlock({ email, phone, oai, ip, ua });
+    if (user) ev.user = user;
+  }
   return ev;
 }
+const leadCreatedEvent = (args) => customerEvent(Object.assign({ kind: 'contact' }, args));
 
 /* ---------- transport ---------- */
 
@@ -274,28 +299,33 @@ async function sendOrderCreated(order, { force = false, retry = false } = {}) {
 }
 
 // lead: { id, kind: 'contact'|'newsletter'|'welcome_popup', sourcePath, email, phone, oai, event }
+// contact -> lead_created; newsletter / welcome_popup -> custom newsletter_signup (never a lead or a purchase).
 // oai comes from the browser (window.hikayaOaiContext) and must say marketing: true.
-async function sendLeadCreated(lead) {
+async function sendCustomerEvent(lead) {
   try {
     if (!enabled()) return 'not_configured';
     if (!lead || !lead.oai || lead.oai.marketing !== true) return 'skipped:no_marketing_consent';
-    if (!/^lead_[a-z]{2}_[A-Za-z0-9_-]{8,64}$/.test(String(lead.id || ''))) return 'skipped:bad_id';
+    const def = CUSTOMER_EVENTS[lead.kind];
+    if (!def) return 'skipped:unknown_kind';
+    const idRe = new RegExp('^' + def.idPrefix + '[A-Za-z0-9_-]{8,64}$');
+    if (!idRe.test(String(lead.id || ''))) return 'skipped:bad_id';
     const h = (lead.event && lead.event.headers) || {};
     const ip = h['x-nf-client-connection-ip'] || String(h['x-forwarded-for'] || '').split(',')[0].trim();
-    const ev = leadCreatedEvent({ id: lead.id, sourcePath: lead.sourcePath, email: lead.email, phone: lead.phone, oai: lead.oai, ip, ua: h['user-agent'] });
-    const prev = await ledgerGet('lead_created', ev.id);
+    const ev = customerEvent({ kind: lead.kind, id: lead.id, sourcePath: lead.sourcePath, email: lead.email, phone: lead.phone, oai: lead.oai, ip, ua: h['user-agent'] });
+    const logType = def.logType;
+    const prev = await ledgerGet(logType, ev.id);
     if (prev && (prev.status === 'sent' || (prev.status === 'validated' && !isLive()))) return 'already:' + prev.status;
     const res = await post([ev]);
     const status = res.ok ? (res.validateOnly ? 'validated' : 'sent') : (res.status >= 400 && res.status < 500 && res.status !== 429 ? 'rejected' : 'failed');
     await ledgerWrite({
-      event_type: 'lead_created', event_id: ev.id, order_number: null, status, attempts: (prev && prev.attempts ? prev.attempts : 0) + 1, validate_only: res.validateOnly,
+      event_type: logType, event_id: ev.id, order_number: null, status, attempts: (prev && prev.attempts ? prev.attempts : 0) + 1, validate_only: res.validateOnly,
       http_status: res.status || null, last_error: res.ok ? null : res.error, amount_minor: null, currency: null,
       has_oppref: Boolean(ev.oppref), lead_kind: clip(lead.kind, 30), event_ts: new Date(ev.timestamp_ms).toISOString(),
       sent_at: res.ok ? new Date().toISOString() : null,
       // Only a temporary failure keeps the exact event (same id + timestamp) for openai-capi-sweep to resend.
       retry_payload: status === 'failed' ? ev : null,
     });
-    if (!res.ok) console.warn('OpenAI CAPI lead_created', status, res.error);
+    if (!res.ok) console.warn('OpenAI CAPI ' + logType, status, res.error);
     return status;
   } catch (e) {
     console.warn('OpenAI CAPI lead error', e && e.message);
@@ -305,7 +335,7 @@ async function sendLeadCreated(lead) {
 
 // Stable lead ids. Contact: the browser's per-submission id (a resend of the same message reuses it).
 // Newsletter: one per email address, ever, so re-subscribing is never a second lead.
-function newsletterLeadId(email) { return 'lead_nl_' + sha('hikaya-nl:' + String(email).trim().toLowerCase()).slice(0, 32); }
+function newsletterEventId(email) { return 'nl_' + sha('hikaya-nl:' + String(email).trim().toLowerCase()).slice(0, 32); }
 function cleanClientLeadId(id, prefix) {
   const s = String(id || '');
   return new RegExp(`^lead_${prefix}_[A-Za-z0-9_-]{8,64}$`).test(s) ? s : null;
@@ -323,15 +353,17 @@ function cleanOaiContext(o) {
 async function retryLead(row) {
   try {
     const ev = row && row.retry_payload;
-    if (!ev || ev.type !== 'lead_created' || ev.id !== row.event_id) return 'skipped:no_payload';
+    const logType = row && row.event_type;
+    const okType = (logType === 'lead_created' && ev && ev.type === 'lead_created') || (logType === 'newsletter_signup' && ev && ev.type === 'custom' && ev.custom_event_name === 'newsletter_signup');
+    if (!ev || !okType || ev.id !== row.event_id) return 'skipped:no_payload';
     if (Date.now() - Number(ev.timestamp_ms) > 7 * 864e5 - 60e3) {
-      await ledgerWrite({ event_type: 'lead_created', event_id: row.event_id, retry_payload: null, last_error: 'expired_7_days' });
+      await ledgerWrite({ event_type: logType, event_id: row.event_id, retry_payload: null, last_error: 'expired_7_days' });
       return 'skipped:older_than_7_days';
     }
     const res = await post([ev], { retry: true });
     const status = res.ok ? (res.validateOnly ? 'validated' : 'sent') : (res.status >= 400 && res.status < 500 && res.status !== 429 ? 'rejected' : 'failed');
     await ledgerWrite({
-      event_type: 'lead_created', event_id: row.event_id, status, attempts: (row.attempts || 0) + 1, validate_only: res.validateOnly,
+      event_type: logType, event_id: row.event_id, status, attempts: (row.attempts || 0) + 1, validate_only: res.validateOnly,
       http_status: res.status || null, last_error: res.ok ? null : res.error, sent_at: res.ok ? new Date().toISOString() : null,
       retry_payload: status === 'failed' ? ev : null,
     });
@@ -342,6 +374,6 @@ async function retryLead(row) {
 module.exports = {
   retryLead,
   enabled, isLive, pixelId, toMinor, hashEmail, hashPhone, orderEligible, orderCreatedEvent, leadCreatedEvent,
-  sendOrderCreated, sendLeadCreated, post, newsletterLeadId, cleanClientLeadId, cleanOaiContext, cleanOppref, cleanObref,
+  sendOrderCreated, sendCustomerEvent, sendLeadCreated: sendCustomerEvent, customerEvent, post, newsletterEventId, cleanClientLeadId, cleanOaiContext, cleanOppref, cleanObref,
   MINOR_UNITS, _ledgerGet: ledgerGet,
 };

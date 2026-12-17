@@ -7,7 +7,8 @@
 // POST { action: 'validate' }
 //      -> sends validate_only = true requests (OpenAI checks them and SAVES NOTHING, whatever
 //         OPENAI_CAPI_LIVE says): the order_created payload of up to 5 recent real paid orders, and one
-//         lead_created payload with a fixed check id. Nothing is recorded as a conversion.
+//         lead_created (enquiry) and one custom newsletter_signup payload with fixed check ids. Nothing is
+//         recorded as a conversion.
 
 const { isAdminRequest } = require('./_admin-check');
 const O = require('./_openai');
@@ -63,6 +64,9 @@ async function validate() {
   const lead = O.leadCreatedEvent({ id: 'lead_ct_validation-check-0001', sourcePath: '/hikaya/contact.html', oai: { marketing: true } });
   const lr = await O.post([lead], { validateOnly: true });
   results.push({ event: 'lead_created', id: lead.id, note: 'fixed check id, validate_only', ok: lr.ok, http: lr.status, error: lr.error, response: lr.response });
+  const nl = O.customerEvent({ kind: 'newsletter', id: 'nl_validation-check-0001', sourcePath: '/hikaya/', oai: { marketing: true } });
+  const nr = await O.post([nl], { validateOnly: true });
+  results.push({ event: 'custom:newsletter_signup', id: nl.id, note: 'fixed check id, validate_only', ok: nr.ok, http: nr.status, error: nr.error, response: nr.response });
   return { validate_only: true, saved_by_openai: false, results };
 }
 

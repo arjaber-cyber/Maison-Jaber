@@ -58,7 +58,7 @@ async function newPage(browser, { consent, mobile, log, browserPixel = true, res
       try { body = JSON.parse(req.postData() || '{}'); } catch (e) {}
       if (fn === 'get-stories') return req.respond({ status: 404, body: '' });
       if (fn === 'contact-submit') return req.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(body.oai && body.oai.marketing ? { success: true, oai_lead_id: body.oai.lead_id } : { success: true }) });
-      if (fn === 'subscribe-newsletter') return req.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(body.oai && body.oai.marketing ? { success: true, oai_lead_id: 'lead_nl_0123456789abcdef0123456789abcdef' } : { success: true }) });
+      if (fn === 'subscribe-newsletter') return req.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(body.oai && body.oai.marketing ? { success: true, oai_lead_id: 'nl_0123456789abcdef0123456789abcdef' } : { success: true }) });
       return req.respond({ status: 200, contentType: 'application/json', body: '{}' });
     }
     if (!u.startsWith(ORIGIN)) return req.respond({ status: 200, body: '' });
@@ -247,9 +247,9 @@ async function go(page, path) { await page.goto(ORIGIN + path, { waitUntil: 'dom
       await page.evaluate(() => { const f = document.querySelector('#foot-news'); f.querySelector('input[type=email]').value = 'new@example.com'; f.requestSubmit(); });
       await wait(1000);
       o = await oai(page);
-      const ld = measures(o, 'lead_created')[0];
+      const ld = measures(o, 'custom').filter(c => c[3].custom_event_name === 'newsletter_signup')[0];
       const req = log.filter(r => r.url && r.url.includes('/subscribe-newsletter')).pop();
-      check('Newsletter: request carries consent context; lead_created with the server id', () => { assert.strictEqual(JSON.parse(req.body).oai.marketing, true); assert.ok(ld); assert.strictEqual(ld[3].event_id, 'lead_nl_0123456789abcdef0123456789abcdef'); });
+      check('Newsletter: custom newsletter_signup with the server id, never lead_created', () => { assert.strictEqual(JSON.parse(req.body).oai.marketing, true); assert.ok(ld); assert.strictEqual(ld[3].event_id, 'nl_0123456789abcdef0123456789abcdef'); assert.strictEqual(measures(o, 'lead_created').length, 0); });
     } else results.push(['SKIP', 'Newsletter footer form not on this page']);
     await page.close();
 

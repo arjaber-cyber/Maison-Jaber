@@ -2,7 +2,8 @@
 //
 // ChatGPT Ads safety net (Dec 2026). Every 2 hours (netlify.toml): re-sends order_created for confirmed paid
 // orders whose Conversions API call failed (timeout, network, OpenAI 5xx / 429) or never ran (the function
-// stopped between "paid" and the call), and lead_created events whose send failed (the stored event, unchanged).
+// stopped between "paid" and the call), and enquiry (lead_created) / newsletter_signup events whose send failed
+// (the stored event, unchanged).
 // Same event id every time (order number / lead id), so OpenAI keeps one; the log's primary key is that id too.
 //
 // Never resends an order that was 'sent' or 'rejected' (a payload problem a retry won't fix: see
@@ -26,7 +27,7 @@ async function run() {
 
   // Leads whose send failed: resend the stored event as is (same id + timestamp), max 5 attempts, 7 days.
   const leadResults = {};
-  const fl = await fetch(`${SUPABASE_URL}/rest/v1/openai_capi_events?event_type=eq.lead_created&status=eq.failed&attempts=lt.${MAX_ATTEMPTS}&retry_payload=not.is.null&select=event_id,attempts,retry_payload&limit=${PER_RUN}`, { headers: H() });
+  const fl = await fetch(`${SUPABASE_URL}/rest/v1/openai_capi_events?event_type=in.(lead_created,newsletter_signup)&status=eq.failed&attempts=lt.${MAX_ATTEMPTS}&retry_payload=not.is.null&select=event_type,event_id,attempts,retry_payload&limit=${PER_RUN}`, { headers: H() });
   if (fl.ok) for (const row of await fl.json()) leadResults[row.event_id] = await retryLead(row);
   // Privacy: no stored lead event outlives the 7-day window, whatever happened to it.
   await fetch(`${SUPABASE_URL}/rest/v1/openai_capi_events?retry_payload=not.is.null&updated_at=lt.${encodeURIComponent(new Date(Date.now() - 7 * 864e5).toISOString())}`, {

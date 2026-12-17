@@ -11,7 +11,7 @@
 
 const { sendEmail } = require('./_email');
 const { newsletterWelcome, welcomeOffer } = require('./_templates');
-const { sendLeadCreated, newsletterLeadId, cleanOaiContext } = require('./_openai');
+const { sendCustomerEvent, newsletterEventId, cleanOaiContext } = require('./_openai');
 
 const SUPABASE_URL = 'https://zxzlarlpoctpnnnvzced.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4emxhcmxwb2N0cG5ubnZ6Y2VkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg0NTIwODUsImV4cCI6MjEwNDAyODA4NX0.NURv-OB9GIU23fsMAlsMFD59oxuKqc1hDHNuoUHQ21E';
@@ -76,13 +76,14 @@ exports.handler = async (event) => {
       const m = newsletterWelcome(lang);
       await sendEmail({ to: email, subject: m.subject, html: m.html }).catch(e => console.warn('newsletter welcome failed', e));
     }
-    // ChatGPT Ads (Dec 2026): a NEW subscriber is a lead_created conversion (re-subscribing never counts again:
-    // the id is fixed per email address), only with marketing consent. Only the hashed email goes.
+    // ChatGPT Ads (Dec 2026): a NEW subscriber is sent as the custom event newsletter_signup, never as a lead or a
+    // purchase, so subscriptions stay separate from enquiries and sales. Re-subscribing never counts again (the id is
+    // fixed per email address). Only with marketing consent; only the hashed email goes.
     let oaiLeadId = null;
     const oai = cleanOaiContext(payload.oai);
     if (saved && isNew && oai.marketing) {
-      oaiLeadId = newsletterLeadId(email);
-      await sendLeadCreated({ id: oaiLeadId, kind: source, sourcePath: oai.page || '/hikaya/', email, oai, event });
+      oaiLeadId = newsletterEventId(email);
+      await sendCustomerEvent({ id: oaiLeadId, kind: source, sourcePath: oai.page || '/hikaya/', email, oai, event });
     }
     // Always a friendly success to the visitor -- a missing table is our
     // setup issue, not something they should see as an error.

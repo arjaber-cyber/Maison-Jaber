@@ -8,8 +8,10 @@
 -- retry_payload only while a send has failed (see below). Never child details, names, messages or addresses.
 
 create table if not exists public.openai_capi_events (
-  event_type     text not null check (event_type in ('order_created','lead_created')),
-  event_id       text not null,                 -- order number for orders; lead_ct_… / lead_nl_… for leads
+  -- Kept apart on purpose: order_created = confirmed paid purchase; lead_created = contact-form enquiry;
+  -- newsletter_signup = new subscriber (sent to OpenAI as a custom event, never as a lead or a purchase).
+  event_type     text not null check (event_type in ('order_created','lead_created','newsletter_signup')),
+  event_id       text not null,                 -- order number / lead_ct_… (enquiry) / nl_… (newsletter)
   order_number   text,
   lead_kind      text,                          -- contact | newsletter | welcome_popup
   status         text not null check (status in ('validated','sent','failed','rejected')),
@@ -21,7 +23,7 @@ create table if not exists public.openai_capi_events (
   currency       text,
   has_oppref     boolean not null default false,
   event_ts       timestamptz,                   -- the conversion time sent as timestamp_ms (reused on retries)
-  retry_payload  jsonb,                         -- leads only, and only while status = 'failed': the exact event to resend
+  retry_payload  jsonb,                         -- enquiries / newsletter only, and only while status = 'failed': the exact event to resend
                                                 -- (hashed email, oppref, IP / browser; no name or message). Cleared once
                                                 -- sent, rejected, or 7 days old (the API's limit) by openai-capi-sweep.
   sent_at        timestamptz,

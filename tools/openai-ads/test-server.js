@@ -29,7 +29,7 @@ global.fetch = async (url, opts = {}) => {
     if (method === 'POST') { const row = JSON.parse(opts.body); ledger[row.event_type + ':' + row.event_id] = Object.assign({}, ledger[row.event_type + ':' + row.event_id], row); return res(201, ''); }
     if (method === 'PATCH') return res(204, '');
     const t = (url.match(/event_type=eq\.([^&]+)/) || [])[1];
-    if (t === 'lead_created' && /status=eq\.failed/.test(url)) return res(200, Object.values(ledger).filter(r => r.event_type === 'lead_created' && r.status === 'failed' && r.retry_payload));
+    if (/event_type=in\.\(lead_created,newsletter_signup\)/.test(url) && /status=eq\.failed/.test(url)) return res(200, Object.values(ledger).filter(r => ['lead_created', 'newsletter_signup'].includes(r.event_type) && r.status === 'failed' && r.retry_payload));
     const id = decodeURIComponent((url.match(/event_id=eq\.([^&]+)/) || [])[1] || '');
     if (t && id) return res(200, ledger[t + ':' + id] ? [ledger[t + ':' + id]] : []);
     const ins = (url.match(/event_id=in\.\(([^)]*)\)/) || [])[1];
@@ -246,14 +246,18 @@ test('contact form: lead_created with the browser id, consent only, no name / me
   assert.strictEqual(oaiCalls().length, 0);
 });
 
-test('newsletter / welcome offer: lead only for a NEW subscriber, fixed id per email', async () => {
+test('newsletter / welcome offer: custom newsletter_signup (never a lead / purchase), NEW subscribers only', async () => {
   reset(); subscribers = new Set();
   const h = F('subscribe-newsletter.js').handler;
   const r = await h(httpEvent({ email: 'New@Example.com', source: 'welcome_popup', oai: { marketing: true, page: '/hikaya/' } }));
   const id = JSON.parse(r.body).oai_lead_id;
-  assert.match(id, /^lead_nl_[0-9a-f]{32}$/);
-  assert.strictEqual(id, O.newsletterLeadId('new@example.com'));
+  assert.match(id, /^nl_[0-9a-f]{32}$/);
+  assert.strictEqual(id, O.newsletterEventId('new@example.com'));
   assert.strictEqual(oaiCalls().length, 1);
+  const ev = JSON.parse(oaiCalls()[0].body).events[0];
+  assert.strictEqual(ev.type, 'custom'); assert.strictEqual(ev.custom_event_name, 'newsletter_signup'); assert.deepStrictEqual(ev.data, { type: 'custom' });
+  assert.strictEqual(ledger['newsletter_signup:' + id].event_type, 'newsletter_signup');
+  assert.strictEqual(ledger['lead_created:' + id], undefined);
   calls.length = 0;
   const again = await h(httpEvent({ email: 'new@example.com', oai: { marketing: true } }));
   assert.strictEqual(JSON.parse(again.body).oai_lead_id, undefined);
@@ -284,6 +288,27 @@ test('a rejected lead (payload problem) keeps no payload and is not retried', as
   reset(); oaiResponse = { status: 400, body: '{"error":{"code":"invalid"}}' };
   assert.strictEqual(await O.sendLeadCreated({ id: 'lead_ct_reject0001ab', kind: 'contact', email: 'a@b.co', oai: { marketing: true }, event: { headers: {} } }), 'rejected');
   assert.strictEqual(ledger['lead_created:lead_ct_reject0001ab'].retry_payload, null);
+});
+
+test('three event kinds stay distinct; ids cannot cross over', async () => {
+  reset();
+  assert.strictEqual(O.customerEvent({ kind: 'contact', id: 'lead_ct_abcdefgh12', oai: { marketing: true } }).type, 'lead_created');
+  assert.strictEqual(O.customerEvent({ kind: 'newsletter', id: 'nl_abcdefgh12', oai: { marketing: true } }).custom_event_name, 'newsletter_signup');
+  assert.strictEqual(O.orderCreatedEvent(baseOrder()).type, 'order_created');
+  // A newsletter id can't be sent as an enquiry, nor an enquiry id as a newsletter sign-up.
+  assert.strictEqual(await O.sendCustomerEvent({ id: 'nl_abcdefgh12', kind: 'contact', oai: { marketing: true }, event: { headers: {} } }), 'skipped:bad_id');
+  assert.strictEqual(await O.sendCustomerEvent({ id: 'lead_ct_abcdefgh12', kind: 'newsletter', oai: { marketing: true }, event: { headers: {} } }), 'skipped:bad_id');
+  assert.strictEqual(oaiCalls().length, 0);
+});
+
+test('matching data only with marketing consent', () => {
+  const withC = O.customerEvent({ kind: 'contact', id: 'lead_ct_abcdefgh12', email: 'a@b.co', oai: { marketing: true, oppref: 'o1' }, ip: '1.2.3.4', ua: 'UA' });
+  assert.ok(withC.user && withC.user.emails_sha256 && withC.oppref);
+  const without = O.customerEvent({ kind: 'contact', id: 'lead_ct_abcdefgh12', email: 'a@b.co', oai: { marketing: false, oppref: 'o1' }, ip: '1.2.3.4', ua: 'UA' });
+  assert.strictEqual(without.user, undefined); assert.strictEqual(without.oppref, undefined);
+  const ord = O.orderCreatedEvent(baseOrder({ attribution: { marketing: false, oai: { oppref: 'x' }, meta: { ip: '1.1.1.1' } } }));
+  assert.strictEqual(ord.oppref, undefined);
+  assert.strictEqual(ord.user, undefined, 'no hashed email / phone / IP without consent');
 });
 
 /* ---------- go links ---------- */
