@@ -10,6 +10,7 @@
 // never stop someone from ordering.
 
 const { _sourceOf: sourceOf } = require('./visit');
+const { cleanOaiContext } = require('./_openai');
 
 const SUPABASE_URL = 'https://zxzlarlpoctpnnnvzced.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -35,7 +36,7 @@ function cleanTouch(t) {
   return {
     src: clip(t.src, 60), med: clip(t.med, 60), cmp: clip(t.cmp), cnt: clip(t.cnt), trm: clip(t.trm),
     hk: CODE.test(String(t.hk || '').toLowerCase()) ? String(t.hk).toLowerCase() : null,
-    rh: clip(t.rh), lp: clip(t.lp, 160), clk: ['meta', 'google', 'tiktok'].includes(t.clk) ? t.clk : null,
+    rh: clip(t.rh), lp: clip(t.lp, 160), clk: ['meta', 'google', 'tiktok', 'openai'].includes(t.clk) ? t.clk : null,
     // Google ad click ids from the landing URL (Nov 2026).
     gc: CLICK.test(String(t.gc || '')) ? String(t.gc) : null,
     gb: CLICK.test(String(t.gb || '')) ? String(t.gb) : null,
@@ -65,6 +66,7 @@ function describe(t, links, ua) {
   let source = sourceOf({ utmSource: t.src, utmMedium: t.med, refHost: t.rh, ua: '' });
   if (source === 'Direct' && t.clk === 'meta') source = /instagram/i.test(ua || '') ? 'Instagram ad' : 'Meta ad';
   if (source === 'Direct' && t.clk === 'google') source = 'Google ad';
+  if (source === 'Direct' && t.clk === 'openai') source = 'ChatGPT ad';
   if (source === 'Internal') source = 'Direct';
   const detail = [...new Set([t.cmp, t.cnt].filter(Boolean))].join(' · ') || (source === 'Google' && t.trm ? `search: ${t.trm}` : null);
   return { source, detail, link: t.hk || null };
@@ -100,6 +102,12 @@ async function buildAttribution(input, event) {
       ip: clip(h['x-nf-client-connection-ip'] || (h['x-forwarded-for'] || '').split(',')[0].trim(), 64),
       ua: clip(ua, 400),
     };
+    // ChatGPT Ads (Dec 2026): the oppref click reference and the Pixel's __obref browser reference, only with
+    // marketing consent, for the OpenAI Conversions API (_openai.js). Passed on unmodified.
+    const oai = cleanOaiContext(input.oai);
+    if (oai.marketing && (oai.oppref || oai.obref)) {
+      out.oai = { oppref: oai.oppref || null, obref: oai.obref || null, ip: out.meta.ip, ua: out.meta.ua };
+    }
   }
   return out;
 }

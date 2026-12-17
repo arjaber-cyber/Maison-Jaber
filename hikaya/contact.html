@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var form = document.getElementById('cform'), btn = document.getElementById('contact-submit'), msg = document.getElementById('contact-msg');
   var F = { name: document.getElementById('contact-name'), email: document.getElementById('contact-email'), order: document.getElementById('contact-order'), message: document.getElementById('contact-message') };
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var busy = false, lastSent = '';
+  var busy = false, lastSent = '', oaiCtx = null;
   function fieldError(el, text) {
     var id = el.id + '-err', e = document.getElementById(id);
     if (!e) { e = document.createElement('span'); e.id = id; e.className = 'field-err'; el.insertAdjacentElement('afterend', e); }
@@ -80,8 +80,11 @@ document.addEventListener('DOMContentLoaded', function () {
     busy = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = t('pg.ct_sending', 'Sending…');
     msg.className = 'form-msg'; msg.textContent = '';
     try {
-      var res = await fetch('/.netlify/functions/contact-submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, email: email, orderNumber: orderNumber, message: message, lang: (window.hikayaLang ? window.hikayaLang() : 'en') }) });
+      // ChatGPT Ads (Dec 2026): one lead id per message (a retry of the same message reuses it); marketing consent only.
+      if (!oaiCtx || oaiCtx.sig !== sig) oaiCtx = { sig: sig, oai: window.hikayaOaiContext ? window.hikayaOaiContext('ct') : null };
+      var res = await fetch('/.netlify/functions/contact-submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, email: email, orderNumber: orderNumber, message: message, lang: (window.hikayaLang ? window.hikayaLang() : 'en'), oai: oaiCtx.oai }) });
       var data = {}; try { data = await res.json(); } catch (_) {}
+      if (res.ok && data.oai_lead_id && window.hikayaOaiLead) window.hikayaOaiLead(data.oai_lead_id);
       if (res.ok) { lastSent = sig; msg.className = 'form-msg success'; msg.textContent = t('lx.ct_ok', "Thank you, your message is with us. We'll reply by email, usually within a day."); form.reset(); lastSent = ''; }
       else { msg.className = 'form-msg error'; msg.textContent = t('pg.ct_err', 'Something went wrong. Please try again, or email hello@maison-jaber.com.'); }
     } catch (_) { msg.className = 'form-msg error'; msg.textContent = t('pg.ct_err', 'Something went wrong. Please try again, or email hello@maison-jaber.com.'); }

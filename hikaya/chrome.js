@@ -352,8 +352,10 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = t('qa.news_bad', 'Please enter a valid email address.'); msg.className = 'fn-msg bad'; input.focus(); return; }
     btn.disabled = true; msg.className = 'fn-msg'; msg.textContent = t('qa.news_sending', 'Signing you up…');
     try {
-      const r = await fetch('/.netlify/functions/subscribe-newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, lang: lang() }) });
+      const r = await fetch('/.netlify/functions/subscribe-newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, lang: lang(), oai: window.hikayaOaiContext ? window.hikayaOaiContext() : null }) });
       if (!r.ok) throw new Error();
+      // ChatGPT Ads (Dec 2026): a NEW subscriber only; the server gives the lead id it also sent (marketing consent only).
+      try { const j = await r.clone().json(); if (j && j.oai_lead_id && window.hikayaOaiLead) window.hikayaOaiLead(j.oai_lead_id); } catch (_) {}
       msg.textContent = t('qa.news_ok', "You're on the list. Check your inbox for a welcome note."); msg.className = 'fn-msg ok'; input.value = '';
       if (window.hikayaTrackEvent) window.hikayaTrackEvent('newsletter_signup', {});
     } catch (_) { msg.textContent = t('qa.news_err', 'Something went wrong. Please try again.'); msg.className = 'fn-msg bad'; }

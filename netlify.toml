@@ -44,6 +44,11 @@
 [functions."gads-conversions"]
   schedule = "37 * * * *"
 
+# ChatGPT Ads (OpenAI Conversions API) safety net: re-sends order_created for paid orders whose call failed.
+# Every 2 hours. Does nothing until OPENAI_PIXEL_ID + OPENAI_CAPI_KEY are set and the log table exists.
+[functions."openai-capi-sweep"]
+  schedule = "53 */2 * * *"
+
 # Deletes customer photos 15 days after delivery (15 days after upload if no order / cancelled; 60-day safety net).
 [functions."purge-child-photos"]
   schedule = "30 2 * * *"

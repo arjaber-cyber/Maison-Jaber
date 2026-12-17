@@ -63,6 +63,22 @@
     <a class="enter" href="/hikaya/">Enter <span aria-hidden="true">→</span></a>
     <a class="ar-link" href="/hikaya/?lang=ar" lang="ar" dir="rtl">ادخل بالعربية</a>
   </main>
+<script>
+/* ChatGPT Ads / campaign links (Dec 2026): an ad that lands on this front door keeps its click reference (oppref)
+   and utm_* tags when the visitor taps Enter, so the shop still knows where they came from. */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search), keep = new URLSearchParams();
+    ['oppref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'].forEach(function (k) { var v = q.get(k); if (v) keep.set(k, v); });
+    if (!keep.toString()) return;
+    document.querySelectorAll('a[href^="/hikaya/"]').forEach(function (a) {
+      var u = new URL(a.getAttribute('href'), location.origin);
+      keep.forEach(function (v, k) { if (!u.searchParams.has(k)) u.searchParams.set(k, v); });
+      a.setAttribute('href', u.pathname + u.search + u.hash);
+    });
+  } catch (e) {}
+})();
+</script>
 <script src="/analytics.js" defer></script>
 </body>
 </html>
