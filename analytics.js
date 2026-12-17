@@ -213,12 +213,22 @@ window.HIKAYA_ANALYTICS_CONFIG = {
     try { const r = window.hikayaRegion && window.hikayaRegion(); if (r && r.currency) return r; } catch (e) {}
     return { currency: 'AED', bookNow: 169, deliveryFee: 0 };
   }
+  /* Non-personal context on every GA event (17 Dec 2026): page language and shopping country. */
+  function ctxParams() {
+    let cc = null; try { cc = window.hikayaRegionKey ? window.hikayaRegionKey() : null; } catch (e) {}
+    return { site_language: (document.documentElement.lang || 'en').slice(0, 2), shop_country: cc || undefined };
+  }
+  window.hikayaCtxParams = ctxParams;
   function ecomItem(item, r) {
+    const custom = /completely-customised/.test(String(item.slug || '')) || !!item.fixedPriceAed;
+    const style = item.storyStyle === 'cartoon3d' ? '3D Cartoon' : item.storyStyle === 'real' ? 'Realistic' : '';
     return {
       item_id: String(item.slug || item.story || 'story').slice(0, 100),
       item_name: String(item.story || item.slug || 'Story').slice(0, 100),
       item_category: 'Personalised storybook',
-      item_variant: [item.bookLanguage, item.ageEdition].filter(Boolean).join(' / ') || undefined,
+      item_category2: 'Children',
+      item_category3: custom ? 'Completely customised' : 'Collection story',
+      item_variant: [style, item.bookLanguage, item.ageEdition].filter(Boolean).join(' / ') || undefined,
       price: (item.fixedPriceAed && window.hikayaCodeAmount) ? window.hikayaCodeAmount(item.fixedPriceAed, r) : r.bookNow, quantity: 1,
     };
   }
@@ -314,7 +324,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
       // GA4: needs the real Google tag; marked sent only from GA's callback.
       if (!e.ga && !inFlight[id] && gaLoaded && window.gtag) { // sent cookieless until consent (Consent Mode)
         inFlight[id] = true;
-        const params = Object.assign({}, e.p, {
+        const params = Object.assign(ctxParams(), e.p, {
           transport_type: 'beacon', event_timeout: 4000,
           event_callback: function () {
             delete inFlight[id];
@@ -680,8 +690,9 @@ window.HIKAYA_ANALYTICS_CONFIG = {
     const eventId = params.event_id || null;
     delete params.event_id;
     countEvent(eventName, params);
-    if (gaLoaded && window.gtag) window.gtag('event', eventName, params);
-    else if (earlyEvents.length < 30) earlyEvents.push([eventName, params]);
+    const gaParams = Object.assign(ctxParams(), params); // + site_language / shop_country (17 Dec 2026), never personal data
+    if (gaLoaded && window.gtag) window.gtag('event', eventName, gaParams);
+    else if (earlyEvents.length < 30) earlyEvents.push([eventName, gaParams]);
     if (clarityLoaded && window.clarity) window.clarity('event', eventName);
     if (pixelLoaded && window.fbq) {
       // Meta uses its own standard-event names for the common ones; fall

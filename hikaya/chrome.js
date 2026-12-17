@@ -98,6 +98,9 @@
       <li><a href="age-groups.html" data-i18n="home6.nav_ages">Age Groups</a></li>
       <li><a href="gifts.html" data-i18n="home6.nav_gifts">Gifts</a></li>
       <li><a href="guides.html" data-i18n="home6.nav_guides">Gift guides</a></li>
+      <li><a href="story.html?s=completely-customised-story" data-i18n="home6.foot_custom">Completely customised story</a></li>
+      <li><a href="free-cover-preview.html" data-i18n="home6.foot_fcp">Free cover preview</a></li>
+      <li><a href="personalised-storybooks-for-adults.html" data-i18n="home6.foot_adults">Storybooks for adults</a></li>
       <li><a href="search.html" data-i18n="home6.foot_search">Search</a></li>
     </ul></div>
     <div><h2 data-i18n="home6.foot_help">Help</h2><ul>
@@ -311,9 +314,9 @@
   function initLang() {
     document.querySelectorAll('.util-btn[data-lang]').forEach(b => b.addEventListener('click', () => {
       if (window.hikayaSetLang) { window.hikayaSetLang(b.dataset.lang); return; }
-      /* Safety net: if the translation engine failed to load, persist the choice and reload. */
-      try { localStorage.setItem('hikaya_lang', b.dataset.lang); } catch (_) {}
-      location.reload();
+      /* Safety net: if the translation engine failed to load, persist the choice and open that language's address. */
+      try { localStorage.setItem('hikaya_lang', b.dataset.lang); localStorage.setItem('hikaya_lang_pick', b.dataset.lang); } catch (_) {}
+      try { const u = new URL(location.href); if (b.dataset.lang === 'ar') u.searchParams.set('lang', 'ar'); else u.searchParams.delete('lang'); location.assign(u.pathname + u.search + u.hash); } catch (_) { location.reload(); }
     }));
     document.addEventListener('hikaya:langchange', () => { renderLang(); renderRegion(); });
   }
@@ -827,7 +830,7 @@
 
   function setQS(q) {
     /* Arabic pages keep their Arabic address (?lang=ar) when a filter or age band changes the query (SEO, Nov 2026). */
-    if (lang() === 'ar' && SEO_LANG) { const p = new URLSearchParams(q); p.set('lang', 'ar'); q = '?' + p.toString(); }
+    if (lang() === 'ar') { const p = new URLSearchParams(q); p.set('lang', 'ar'); q = '?' + p.toString(); }
     if (window.__PREVIEW_QS != null) { window.__PREVIEW_QS = q; return; } try { history.replaceState(null, '', location.pathname + q); } catch (_) {}
   }
   window.Hikaya = { familyRoles, shopRank, hasCartoon, cartoonCover, setCanonical, seoLang: () => SEO_LANG, refreshWhatsApp: () => renderWhatsApp(), priceHtml, arPunct, tpl, oneLiner, personaliseHref, skeletonHtml, etaText, etaShort, etaDays, renderSeason, arriveDate, arriveText, fmtDay, seasonInfo, seasonLeft, openPhotoPrivacy: () => openPrivacy(), tIn, arTitle, rangeText, title, THEMES, groupOf, groupLabel, qs: () => new URLSearchParams(qsStr()), setQS, t, lang, esc, isRTL, loadCatalog, localizeStory, cardHtml, coverHtml, ageText, themeLabel, familyCopy, titleHtml, titlePlain, premise, localized, storyHref, inBand, initCarousels, deliveryText, priceNow, priceWas, storyPriceValue, regionKey, ARR, OCCASIONS, occasion, occasionLabel, inOccasion, occasionRank, occIcon };
@@ -852,7 +855,8 @@
      ?lang=ar (story, age and filter parameters are kept), so search engines that run scripts and shared links
      stay on the Arabic pages; switching to English removes it again. The server (netlify/edge-functions/hikaya-seo.js)
      does the same in the HTML. Private pages (cart, checkout, account…) are left alone. KEEP IN SYNC with PRIVATE_PAGES there. */
-  const PRIVATE_PAGES = /^(admin|account|login|checkout|personalize|cart|book-added|invoice|track-order|search|feedback|ziina-result)\.html$/i;
+  const PRIVATE_PAGES = /^(admin|account|login|checkout|personalize|cart|book-added|invoice|track-order|search|feedback|add-photo|ziina-result)\.html$/i;
+  const SEPARATE_AR = { 'personalised-storybooks-for-adults.html': 'personalised-storybooks-for-adults-ar.html' };
   function keepLang(root) {
     if (!PROD_BASE) return;
     const ar = lang() === 'ar';
@@ -863,6 +867,12 @@
       if (u.origin !== location.origin || !/^\/hikaya\//.test(u.pathname)) return;
       const page = u.pathname.slice('/hikaya/'.length);
       if (page && (!/^[a-z0-9-]+\.html$/i.test(page) || PRIVATE_PAGES.test(page))) return;
+      /* Adult storybooks have a separate Arabic file: swap the file, never add ?lang=ar (17 Dec 2026). */
+      if (SEPARATE_AR[page] || Object.values(SEPARATE_AR).includes(page)) {
+        const want = ar ? (SEPARATE_AR[page] || page) : (Object.keys(SEPARATE_AR).find(k => SEPARATE_AR[k] === page) || page);
+        if (want !== page) a.setAttribute('href', raw.replace(page, want));
+        return;
+      }
       if (ar === (u.searchParams.get('lang') === 'ar')) return;
       if (ar) u.searchParams.set('lang', 'ar'); else u.searchParams.delete('lang');
       const cut = raw.search(/[?#]/); const q = u.searchParams.toString();
@@ -1051,7 +1061,7 @@
     try {
       if (['checkout', 'admin', 'invoice'].indexOf(PAGE) > -1) return;
       if (document.documentElement.lang !== 'en') return;
-      if (localStorage.getItem('hikaya_lang') || localStorage.getItem('hk_ar_offer')) return;
+      if (localStorage.getItem('hikaya_lang_pick') || localStorage.getItem('hk_ar_offer')) return; // only visitors who never chose a language (17 Dec 2026)
       const first = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
       if (first.indexOf('ar') !== 0) return;
       if (document.getElementById('hk-ar-offer')) return;
@@ -1068,8 +1078,8 @@
         el.remove();
         if (yes) {
           if (window.hikayaSetLang) window.hikayaSetLang('ar');
-          else { try { localStorage.setItem('hikaya_lang', 'ar'); } catch (_) {} location.reload(); }
-        } else { try { localStorage.setItem('hikaya_lang', 'en'); } catch (_) {} }
+          else { try { localStorage.setItem('hikaya_lang', 'ar'); localStorage.setItem('hikaya_lang_pick', 'ar'); const u = new URL(location.href); u.searchParams.set('lang', 'ar'); location.assign(u.pathname + u.search + u.hash); } catch (_) { location.reload(); } }
+        } else { try { localStorage.setItem('hikaya_lang', 'en'); localStorage.setItem('hikaya_lang_pick', 'en'); } catch (_) {} }
       });
     } catch (_) {}
   }

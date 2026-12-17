@@ -184,8 +184,8 @@ export const PAGES = {
   },
   // Country delivery pages (Nov 2026)
   "personalised-books-uae.html": {
-    en: { title: "Personalised Children's Books UAE | Dubai & Abu Dhabi | Hikaya", desc: "Personalised storybooks starring your child, in 6 languages. From AED 169, free UAE delivery in about 5 working days, gift-boxed. Pay by card, Tabby or Tamara." },
-    ar: { title: "قصص أطفال مخصصة باسم طفلك في الإمارات | دبي وأبوظبي | حكاية", desc: "قصص مخصصة يكون طفلك بطلها بست لغات، من 169 درهمًا مع توصيل مجاني في جميع الإمارات خلال نحو 5 أيام عمل، في علبة هدية والدفع بالبطاقة أو تابي أو تمارا" },
+    en: { title: "Personalised Children's Books in the UAE | Hikaya", desc: "Put your child's name and photo in a personalised hardcover storybook. From AED 169, gift-boxed, with free UAE delivery. Preview the cover for free." },
+    ar: { title: "قصص أطفال مخصصة بالاسم والصورة في الإمارات | حكاية", desc: "اجعل طفلك بطل قصة مصوّرة باسمه وصورته، كتاب بغلاف مقوّى في علبة هدية من 169 درهمًا مع توصيل مجاني داخل الإمارات، جرّب الغلاف مجانًا" },
   },
   "personalised-books-saudi-arabia.html": {
     en: { title: "Personalised Children's Books in Saudi Arabia | Hikaya", desc: "Personalised storybooks with your child as the hero, in 6 languages. From SAR 169, delivered across Saudi Arabia in about 7 working days, gift-boxed." },
@@ -227,6 +227,20 @@ export const PAGES = {
     en: { title: "New Year Reading Resolutions for Kids: 8 Ideas | Hikaya", desc: "A fresh year is a good moment to make reading part of family life. Eight simple, realistic ideas for children aged 2 to 8 that you can start in January." },
     ar: { title: "قرارات القراءة للعام الجديد: 8 طرق لبناء عادة القراءة في العائلة | حكاية", desc: "العام الجديد فرصة جميلة لجعل القراءة جزءًا من حياة العائلة، وهذه ثماني أفكار بسيطة وواقعية للأطفال من 2 إلى 8 سنوات يمكنك أن تبدأ بها في يناير" },
   },
+  // Policy pages (17 Dec 2026): each file holds an English and an Arabic body; ?lang=ar now gets its own Arabic
+  // canonical, hreflang and html lang instead of Arabic text under the English canonical.
+  "privacy.html": {
+    en: { title: "Privacy Policy | Hikaya by Maison Jaber", desc: "How Hikaya by Maison Jaber collects, uses and protects your family's information, including children's photos, which are deleted automatically." },
+    ar: { title: "سياسة الخصوصية | حكاية من ميزون جابر", desc: "كيف تجمع حكاية من ميزون جابر معلومات عائلتك وتستخدمها وتحميها، بما في ذلك صور الأطفال التي تُحذف تلقائيًا" },
+  },
+  "terms.html": {
+    en: { title: "Terms of Service | Hikaya by Maison Jaber", desc: "The terms that apply when you order a personalised storybook from Hikaya by Maison Jaber, operated by Maison Jaber FZ-LLC, UAE." },
+    ar: { title: "شروط الخدمة | حكاية من ميزون جابر", desc: "الشروط التي تنطبق عند طلب كتاب قصة مخصص من حكاية من ميزون جابر، التي تديرها شركة ميزون جابر م.م.ح في الإمارات" },
+  },
+  "refund-policy.html": {
+    en: { title: "Refund & Returns Policy | Hikaya by Maison Jaber", desc: "Our refund and returns policy for personalised Hikaya storybooks: what happens if a book arrives damaged or faulty, and how to contact us." },
+    ar: { title: "سياسة الاسترداد والإرجاع | حكاية من ميزون جابر", desc: "سياسة الاسترداد والإرجاع لكتب حكاية المخصصة: ماذا يحدث إذا وصل الكتاب تالفًا أو معيبًا وكيف تتواصل معنا" },
+  },
   // END PAGES (tools/seo/register_pages.py adds new pages above this line)
 };
 
@@ -238,13 +252,15 @@ const SITE_LINKS = [
   ["index.html", "Home", "الرئيسية"], ["stories.html", "All stories", "جميع القصص"], ["age-groups.html", "Stories by age", "القصص حسب العمر"],
   ["gifts.html", "Personalised gifts", "هدايا مخصصة"], ["free-cover-preview.html", "Free cover preview", "معاينة الغلاف المجانية"], ["gift-birthday.html", "Birthday gifts", "هدايا عيد الميلاد"], ["gift-eid-ramadan.html", "Eid & Ramadan gifts", "هدايا العيد ورمضان"],
   ["gift-christmas.html", "Christmas gifts", "هدايا الكريسماس"], ["gift-new-sibling.html", "New sibling gifts", "هدايا المولود الجديد"], ["gift-first-day-of-school.html", "First day of school", "أول يوم في المدرسة"],
-  ["guides.html", "Gift guides", "أدلة الهدايا"], ["personalised-books-uae.html", "UAE", "الإمارات"], ["personalised-books-saudi-arabia.html", "Saudi Arabia", "السعودية"],
+  ["guides.html", "Gift guides", "أدلة الهدايا"], ["story.html?s=completely-customised-story", "Completely customised story", "القصة المخصّصة بالكامل"], ["personalised-storybooks-for-adults.html", "Storybooks for adults", "قصص مخصصة للكبار"], ["personalised-books-uae.html", "UAE", "الإمارات"], ["personalised-books-saudi-arabia.html", "Saudi Arabia", "السعودية"],
   ["personalised-books-qatar.html", "Qatar", "قطر"], ["personalised-books-kuwait.html", "Kuwait", "الكويت"], ["personalised-books-bahrain.html", "Bahrain", "البحرين"],
   ["personalised-books-oman.html", "Oman", "عُمان"], ["our-world.html", "Our World", "عالمنا"], ["about.html", "Our Story", "قصتنا"], ["help.html", "FAQs", "الأسئلة الشائعة"], ["contact.html", "Contact", "تواصل معنا"],
+  ["privacy.html", "Privacy", "الخصوصية"], ["terms.html", "Terms", "الشروط"], ["refund-policy.html", "Refunds", "الاسترداد"],
 ];
 function siteLinksHtml(l) {
   const q = l === "ar" ? "?lang=ar" : "";
-  return `<nav class="ssr-links" aria-label="${l === "ar" ? "روابط الموقع" : "Site links"}"><ul>${SITE_LINKS.map(([f, en, ar]) => `<li><a href="${f}${q}">${esc(l === "ar" ? ar : en)}</a></li>`).join("")}</ul></nav>`;
+  const href = f => l === "ar" ? (SEPARATE_AR[f] || (f + (f.includes("?") ? "&amp;lang=ar" : "?lang=ar"))) : f.replace(/&/g, "&amp;");
+  return `<nav class="ssr-links" aria-label="${l === "ar" ? "روابط الموقع" : "Site links"}"><ul>${SITE_LINKS.map(([f, en, ar]) => `<li><a href="${href(f)}">${esc(l === "ar" ? ar : en)}</a></li>`).join("")}</ul></nav>`;
 }
 
 const AGE_BANDS = ["2-4", "4-6", "6-8"];
@@ -421,6 +437,8 @@ function translateBodyAr(body) {
 // Private and transactional pages (cart, checkout, account…) are left alone: they are not indexed
 // and already open in the visitor's chosen language.
 const PRIVATE_PAGES = /^(admin|account|login|checkout|personalize|cart|book-added|invoice|track-order|search|feedback|add-photo|ziina-result)\.html$/;
+// English page -> its separate Arabic file (keep in sync with i18n.js and chrome.js SEPARATE_AR).
+const SEPARATE_AR = { "personalised-storybooks-for-adults.html": "personalised-storybooks-for-adults-ar.html" };
 function arHref(href, pageUrl) {
   const raw = href.replace(/&amp;/g, "&");
   if (!raw || /^(#|mailto:|tel:|javascript:|data:|sms:|whatsapp:)/i.test(raw)) return null;
@@ -429,6 +447,9 @@ function arHref(href, pageUrl) {
   if (u.origin !== SITE || !/^\/hikaya\//.test(u.pathname)) return null;
   const page = u.pathname.slice("/hikaya/".length);
   if (page && (!/^[a-z0-9-]+\.html$/i.test(page) || PRIVATE_PAGES.test(page))) return null;
+  // Pages whose Arabic version is a separate file (adult storybooks): link to that file, never add ?lang=ar.
+  if (SEPARATE_AR[page]) return raw.replace(page, SEPARATE_AR[page]).replace(/&/g, "&amp;");
+  if (Object.values(SEPARATE_AR).includes(page)) return null;
   if (u.searchParams.get("lang") === "ar") return null;
   u.searchParams.set("lang", "ar");
   // Keep the link in the same form it was written (relative stays relative).
@@ -664,6 +685,14 @@ async function seoPage(request, context, state) {
       meta = lang === "ar"
         ? { title: `${tAr} | قصة مخصصة باسم طفلك | حكاية`, desc: fitDesc(`${tAr}: قصة مخصصة يكون طفلك بطلها باسمه وصورته، بغلاف مقوّى في علبة هدية مع التوصيل في الإمارات والخليج`, [lineAr && `- ${lineAr}`, noteAr && `- ${noteAr}`], 160) }
         : { title: `${tEn} – Personalised Children's Book | Hikaya`, desc: fitDesc(`${tEn}: a personalised storybook starring your child.${agesEn} Hardcover, gift-boxed, UAE & GCC delivery.`, [lineEn, noteEn && noteEn.replace(/[.!]?$/, ".")], 160) };
+      // Completely Customised Story (17 Dec 2026): one product, two illustration styles (Realistic / 3D Cartoon) chosen on
+      // the page (?style=cartoon3d only preselects; it canonicalises to this page). Its own title and description so it
+      // doesn't compete with the collection stories, and both style covers in its structured data.
+      if (s.custom_story) {
+        meta = lang === "ar"
+          ? { title: "قصة مخصّصة بالكامل بأسلوب واقعي أو كرتوني ثلاثي الأبعاد | حكاية", desc: "نكتب ونرسم كتابًا فريدًا من الصفر حول فكرتكم وعائلتكم وأسمائكم وصوركم، بأسلوب واقعي أو كرتوني ثلاثي الأبعاد، بغلاف مقوّى في علبة هدية" }
+          : { title: "Completely Customised Storybook: Realistic or 3D Cartoon | Hikaya", desc: "We write and illustrate a book from scratch around your idea, family, names and photos. Realistic or 3D Cartoon style, hardcover and gift-boxed." };
+      }
       html = html.replace('<h1 id="st-title"></h1>', `<h1 id="st-title">${esc(lang === "ar" ? tAr : tEn)}</h1>`);
       html = html.replace('<p class="premise" id="st-premise"></p>', `<p class="premise" id="st-premise">${esc(lang === "ar" ? premAr : premEn)}</p>`);
       image = (lang === "ar" && s.cover_image_url_ar) || s.cover_image_url || null;
@@ -675,9 +704,9 @@ async function seoPage(request, context, state) {
       ld.push({
         "@context": "https://schema.org",
         "@type": "Product",
-        name: lang === "ar" ? tAr : tEn,
+        name: s.custom_story ? (lang === "ar" ? `${tAr} (واقعي أو كرتوني ثلاثي الأبعاد)` : `${tEn} (Realistic or 3D Cartoon)`) : (lang === "ar" ? tAr : tEn),
         description: lang === "ar" ? premAr : premEn,
-        image: image || undefined,
+        image: s.custom_story && s.cartoon_option ? [image, s.cartoon_cover_url || SITE + "/story-assets/completely-customised-story/cover-3d.jpg"].filter(Boolean) : (image || undefined),
         sku: "HIKAYA-" + slug,
         category: "Personalised children's books",
         brand: { "@type": "Brand", name: BRAND_EN },
@@ -727,18 +756,21 @@ async function seoPage(request, context, state) {
   }
 
   const isCountry = file.startsWith("personalised-books-");
+  let listLd = null; // stories shown on a listing page, for its ItemList structured data (17 Dec 2026)
   if (file === "stories.html" || file === "gifts.html" || GIFT_OCC[file] || isCountry) {
     const loaded = await loadStories();
     const all = loaded && loaded.length ? [...loaded].sort((a, b) => shopRank(a) - shopRank(b) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0)) : loaded;
     if (all && all.length) {
       if (file === "stories.html") {
         html = html.replace(/(<ul class="sgrid" id="grid" aria-busy="true">)[\s\S]*?(<\/ul>)/, (m, a, b) => a + cardsHtml(all, lang) + b);
+        listLd = all;
       } else {
         const occ = GIFT_OCC[file];
         let list = occ ? all.filter(s => inOccasion(s, occ)) : all.slice();
         if (!list.length) list = all.slice();
         list = occasionRank(list, occ);
         html = html.replace('<ul class="sgrid" id="gift-shelf" aria-busy="true"></ul>', `<ul class="sgrid" id="gift-shelf" aria-busy="true">${cardsHtml(list.slice(0, occ || isCountry ? 8 : 24), lang)}</ul>`);
+        listLd = list.slice(0, occ || isCountry ? 8 : 24);
       }
     }
   }
@@ -749,15 +781,19 @@ async function seoPage(request, context, state) {
   const canonAr = canonEn + sep + "lang=ar";
   const canon = lang === "ar" ? canonAr : canonEn;
 
-  // Language: an explicit ?lang= wins and is remembered (set before the page's own language script runs).
-  if (qLang === "ar" || qLang === "en") {
-    html = html.replace(/<head>/i, `<head>\n<script>try{localStorage.setItem("hikaya_lang","${lang}")}catch(e){}</script>`);
-  } else if (ARABIC_FIRST.includes(geoCountry) && !BOT_UA.test(request.headers.get("user-agent") || "")) {
-    // Saudi Arabia and Oman open in Arabic by default (Dec 2026). Only when the visitor has never picked a
-    // language: anyone who chose English (language button, ?lang=en) keeps English. Runs before the page's own
-    // language script, so the first paint is already Arabic. Search engines are left out and see the same page.
-    html = html.replace(/<head>/i, `<head>\n<script>try{if(!localStorage.getItem("hikaya_lang"))localStorage.setItem("hikaya_lang","ar")}catch(e){}</script>`);
-  }
+  // Language comes from the ADDRESS (fix 17 Dec 2026, SEO audit): the clean URL is always English and ?lang=ar is
+  // always Arabic, whatever the visitor saw before. Before this, a visitor who had opened ?lang=ar and then came
+  // back to the clean URL saw Arabic text under an English canonical. This runs before the page's own language
+  // script: it records the page's language (window.HK_URL_LANG) and keeps the remembered language
+  // (hikaya_lang, used by cart/checkout) in step with the page being read. hikaya_lang_pick holds only an
+  // explicit choice (language button, ?lang= link); older visitors' saved language is carried over once.
+  // Saudi Arabia and Oman (Dec 2026): on a clean URL, a visitor who has not chosen English is sent to the Arabic
+  // address (?lang=ar) instead of being shown Arabic on the English address. Search engines are never redirected.
+  // To turn the Saudi/Oman default off, empty ARABIC_FIRST.
+  const geoAr = !qLang && ARABIC_FIRST.includes(geoCountry) && !BOT_UA.test(request.headers.get("user-agent") || "");
+  const pickJs = qLang === "ar" || qLang === "en" ? `s.setItem("hikaya_lang_pick","${lang}");` : "";
+  const geoJs = geoAr ? `if(s.getItem("hikaya_lang_pick")!=="en"){document.documentElement.style.visibility="hidden";location.replace(location.pathname+(location.search?location.search+"&":"?")+"lang=ar"+location.hash);return}` : "";
+  html = html.replace(/<head>/i, `<head>\n<script>window.HK_URL_LANG="${lang}";(function(){try{var s=localStorage;if(!s.getItem("hk_lang_v2")){var o=s.getItem("hikaya_lang");if(o&&!s.getItem("hikaya_lang_pick"))s.setItem("hikaya_lang_pick",o);s.setItem("hk_lang_v2","1")}${geoJs}s.setItem("hikaya_lang","${lang}");${pickJs}}catch(e){}})();</script>`);
   if (lang === "ar") html = html.replace(/<html lang="en"( dir="ltr")?/i, '<html lang="ar" dir="rtl"');
   // Homepage hero: the Arabic page shows the photo with the Arabic cover (Nov 2026).
   if (lang === "ar") html = html.replace(/images\/hom-hero-01(?=[.-])(?!-ar)/g, "images/hom-hero-01-ar");
@@ -798,7 +834,11 @@ async function seoPage(request, context, state) {
       const sh = shieldScripts(html.slice(bi));
       let body = translateBodyAr(sh.out);
       // Images with an Arabic version (e.g. Arabic sample covers): <img src="…" data-src-ar="…">
-      body = body.replace(/<img\b[^>]*\sdata-src-ar="([^"]+)"[^>]*>/gi, (tag, ar) => tag.replace(/\ssrc="[^"]*"/, ` src="${ar}"`));
+      body = body.replace(/<img\b[^>]*\sdata-src-ar="([^"]+)"[^>]*>/gi, (tag, ar) => {
+        tag = tag.replace(/\ssrc="[^"]*"/, ` src="${ar}"`);
+        const set = tag.match(/\sdata-srcset-ar="([^"]+)"/); // responsive Arabic versions (17 Dec 2026)
+        return set ? tag.replace(/\ssrcset="[^"]*"/, ` srcset="${set[1]}"`) : tag;
+      });
       body = regionFillsAr(body);
       body = arLinks(body, BASE + file);
       html = html.slice(0, bi) + sh.restore(body);
@@ -813,6 +853,17 @@ async function seoPage(request, context, state) {
     html = html.replace('<div id="hk-top"></div>', `<div id="hk-top">${topLinksHtml("en")}</div>`);
   }
 
+  // Listing pages (17 Dec 2026): the stories shown, as an ItemList. Country pages are landing pages, not product
+  // pages, so their generic Product/Offer block is replaced by CollectionPage + ItemList (each story page carries
+  // its own Product with the real price).
+  if (listLd && listLd.length && !noindex) {
+    const itemList = { "@context": "https://schema.org", "@type": "ItemList", name: meta && meta.title ? meta.title.split(" | ")[0] : file, numberOfItems: listLd.length,
+      itemListElement: listLd.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: `${BASE}story.html?s=${encodeURIComponent(s.slug)}${lang === "ar" ? "&lang=ar" : ""}`, name: storyTitle(s, lang) })) };
+    if (isCountry || GIFT_OCC[file] || file === "gifts.html") {
+      html = html.replace(/<script type="application\/ld\+json">\s*\{\s*"@context":\s*"https:\/\/schema.org",\s*"@type":\s*"Product"[\s\S]*?<\/script>/i, "");
+      ld.push({ "@context": "https://schema.org", "@type": "CollectionPage", name: meta && meta.title ? meta.title.split(" | ")[0] : file, description: meta && meta.desc, url: canon, inLanguage: lang, isPartOf: { "@type": "WebSite", name: lang === "ar" ? BRAND_AR : BRAND_EN, url: BASE }, mainEntity: itemList });
+    } else ld.push(itemList);
+  }
   // Pages without their own structured data get a page type and breadcrumb trail.
   if (PAGE_TYPE[file] && !noindex) {
     const t = PAGE_TYPE[file];
@@ -864,6 +915,9 @@ export const config = {
   cache: "manual",
   path: [
     // PATHS (tools/seo/register_pages.py adds new pages below this line)
+    "/hikaya/privacy.html",
+    "/hikaya/terms.html",
+    "/hikaya/refund-policy.html",
     "/hikaya/guide-new-year-reading-resolutions.html",
     "/hikaya/guide-personalised-gifts-for-kids.html",
     "/hikaya/guide-arabic-stories-for-kids.html",

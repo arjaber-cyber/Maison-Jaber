@@ -18,3 +18,9 @@ Rules: Arabic copy has no full stops; never claim a gift card/tag in the package
 prices, delivery times and policies must match `region.js` and the FAQs.
 
 The gift landing pages (`hikaya/gift*.html`) were generated once and then edited by hand; edit them directly.
+
+Note (17 Dec 2026): the GCC country pages have been edited by hand since they were generated (Completely Customised
+Story price row, finished-book gallery, how-it-works, two-ways and book-details sections on UAE + Oman). Do NOT re-run
+`gen_countries.py` without first porting those changes into it, or they will be lost.
+Language rule (17 Dec 2026): on public pages the address decides the language (clean URL = English, `?lang=ar` = Arabic);
+see the comments in `netlify/edge-functions/hikaya-seo.js` and `i18n.js`.

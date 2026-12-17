@@ -689,14 +689,55 @@ window.HIKAYA_TRANSLATIONS = {
   const LANG_NAMES = { en: 'EN', de: 'DE', ar: 'AR' };
   const LANG_LABELS = { en: 'English', de: 'Deutsch', ar: 'العربية' };
 
-  // An explicit ?lang=ar / ?lang=en in the address is the visitor's choice: it wins on first load and is remembered
-  // (so it survives sign-in and the return to the page), Nov 2026.
-  try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ar' || q === 'en') localStorage.setItem(LANG_KEY, q); } catch (_) {}
+  /* Language rule (fix 17 Dec 2026, SEO audit). On public shop pages (anything a search engine can index) the
+     ADDRESS decides: no ?lang -> English, ?lang=ar -> Arabic. The remembered language can no longer repaint the
+     English address in Arabic. On private steps (cart, checkout, personalise, account…) the remembered language
+     is used, as before. hikaya_lang = language now in use (kept in step with the page being read);
+     hikaya_lang_pick = an explicit choice (language button, ?lang= link). */
+  const PICK_KEY = 'hikaya_lang_pick';
+  const PRIVATE_RE = /^(admin|account|login|checkout|personalize|cart|book-added|invoice|track-order|search|feedback|add-photo|ziina-result)\.html$/i;
+  // English page -> its separate Arabic file (keep in sync with chrome.js and the SEO edge function).
+  const SEPARATE_AR = { 'personalised-storybooks-for-adults.html': 'personalised-storybooks-for-adults-ar.html' };
+  const SHOP = /^\/hikaya\//i;
+  function pageOf(path) { return String(path || '').replace(/^\/hikaya\//i, '') || 'index.html'; }
+  function isPublic(path) { return SHOP.test(path) && !PRIVATE_RE.test(pageOf(path)); }
+  const QLANG = (function () { try { const q = new URLSearchParams(location.search).get('lang'); return (q === 'ar' || q === 'en') ? q : null; } catch (_) { return null; } })();
+  const URL_LANG = isPublic(location.pathname) ? (window.HK_URL_LANG === 'ar' || window.HK_URL_LANG === 'en' ? window.HK_URL_LANG : (QLANG || 'en')) : null;
+  try {
+    if (QLANG) { localStorage.setItem(LANG_KEY, QLANG); localStorage.setItem(PICK_KEY, QLANG); }
+    else if (URL_LANG) localStorage.setItem(LANG_KEY, URL_LANG);
+  } catch (_) {}
 
   function getLang() {
+    if (URL_LANG) return URL_LANG;
     let l = null; try { l = localStorage.getItem(LANG_KEY); } catch (_) {}
     return (l === 'en' || l === 'ar') ? l : 'en'; // DE hidden for GCC launch
   }
+
+  /* The address of the same public page in another language. */
+  function langUrl(href, lang) {
+    const u = new URL(href, location.href);
+    const page = pageOf(u.pathname);
+    const arFile = SEPARATE_AR[page];
+    const enFile = Object.keys(SEPARATE_AR).find(k => SEPARATE_AR[k] === page);
+    if (arFile || enFile) { u.pathname = '/hikaya/' + (lang === 'ar' ? (arFile || page) : (enFile || page)); u.searchParams.delete('lang'); return u; }
+    if (lang === 'ar') u.searchParams.set('lang', 'ar'); else u.searchParams.delete('lang');
+    return u;
+  }
+  window.hikayaLangUrl = function (href, lang) { try { const u = langUrl(href, lang || getLang()); return u.origin === location.origin ? u.pathname + u.search + u.hash : u.href; } catch (_) { return href; } };
+
+  /* Links followed while reading in Arabic keep the Arabic address (covers links drawn later by scripts). */
+  function fixLink(e) {
+    const a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (!a || getLang() !== 'ar') return;
+    const raw = a.getAttribute('href');
+    if (!raw || /^(#|mailto:|tel:|javascript:|data:|sms:|whatsapp:)/i.test(raw)) return;
+    let u; try { u = new URL(raw, location.href); } catch (_) { return; }
+    if (u.origin !== location.origin || !isPublic(u.pathname) || u.searchParams.get('lang')) return;
+    const n = langUrl(u.href, 'ar');
+    if (n.href !== u.href) a.setAttribute('href', n.pathname + n.search + n.hash);
+  }
+  ['pointerdown', 'click', 'auxclick', 'contextmenu', 'focusin'].forEach(t => document.addEventListener(t, fixLink, true));
 
   function t(key) {
     const [ns, k] = key.split('.');
@@ -729,9 +770,13 @@ window.HIKAYA_TRANSLATIONS = {
   }
 
   function setLang(lang) {
-    localStorage.setItem(LANG_KEY, lang);
-    /* Arabic pages have their own address (?lang=ar) for Google; keep the address in step with the visitor's choice. */
-    try { const u = new URL(location.href); if (u.searchParams.has('lang') || (lang === 'ar' && document.querySelector('meta[name="hk-seo-lang"]'))) { if (lang === 'ar') u.searchParams.set('lang', 'ar'); else u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (_) {}
+    try { localStorage.setItem(LANG_KEY, lang); localStorage.setItem(PICK_KEY, lang); } catch (_) {}
+    /* Public pages: each language has its own address, so the language button OPENS that address
+       (clean URL = English, ?lang=ar = Arabic) instead of translating the current address in place. */
+    if (URL_LANG) {
+      if (lang === URL_LANG) return;
+      try { const u = langUrl(location.href, lang); location.assign(u.pathname + u.search + u.hash); return; } catch (_) {}
+    }
     applyTranslations();
     document.dispatchEvent(new CustomEvent('hikaya:langchange', { detail: { lang } }));
   }
