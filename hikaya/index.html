@@ -103,6 +103,19 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
   </div>
 </section>
 
+<!-- 01a HIKAYA MOMENTS (Nov 2026; moved up 18 Dec 2026 to sit right after the hero, above "Inside a real Hikaya book"): latest Instagram videos, read from Instagram (instagram-reels function).
+     Hidden until at least 2 videos load; nothing loads until the visitor scrolls near it. -->
+<div id="hk-reels-anchor" aria-hidden="true"></div>
+<section class="rl" id="hk-reels" aria-labelledby="rl-t" hidden>
+  <div class="wrap">
+    <div class="rl-hd">
+      <div><p class="kicker" data-i18n="reels.kick">Seen on Instagram</p><h2 id="rl-t" data-i18n="reels.title">Hikaya moments</h2></div>
+      <a class="rl-follow" href="https://www.instagram.com/hikaya.mj/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span dir="ltr">@hikaya.mj</span></a>
+    </div>
+    <ul class="rl-row"></ul>
+  </div>
+</section>
+
 <!-- 01a' INSIDE A REAL BOOK (11 Dec 2026, mums panel: "show me the inside pages"): 4 sample pages in a swipe row, then
      the whole book in the Look inside viewer. Pages follow the phone hero's girl/boy set and the page language (inside-strip.js). -->
 <section class="ins" id="inside-pages" aria-labelledby="ins-t">
@@ -199,19 +212,6 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
   </div>
 </section>
 
-<!-- 01d HIKAYA MOMENTS (Nov 2026): latest Instagram videos, read from Instagram (instagram-reels function).
-     Hidden until at least 2 videos load; nothing loads until the visitor scrolls near it. -->
-<div id="hk-reels-anchor" aria-hidden="true"></div>
-<section class="rl" id="hk-reels" aria-labelledby="rl-t" hidden>
-  <div class="wrap">
-    <div class="rl-hd">
-      <div><p class="kicker" data-i18n="reels.kick">Seen on Instagram</p><h2 id="rl-t" data-i18n="reels.title">Hikaya moments</h2></div>
-      <a class="rl-follow" href="https://www.instagram.com/hikaya.mj/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span dir="ltr">@hikaya.mj</span></a>
-    </div>
-    <ul class="rl-row"></ul>
-  </div>
-</section>
-<!-- (11 Dec 2026) Instagram unboxing videos moved up, right after the box and before reviews, and shown to ad visitors too. -->
 
 <!-- 01c' CUSTOMER REVIEWS (Nov 2026): text-only, filled by reviews.js. "Verified order" only for reviews from the
      site's feedback form; real reviews from other channels say "Customer review". Hidden if the list is empty. -->
