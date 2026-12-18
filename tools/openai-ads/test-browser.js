@@ -258,9 +258,9 @@ async function go(page, path) { await page.goto(ORIGIN + path, { waitUntil: 'dom
     p2.on('request', req => { log2.push({ url: req.url() }); if (!req.url().startsWith(ORIGIN)) return req.respond({ status: 200, body: '' }); if (req.url().includes('/.netlify/functions/')) return req.respond({ status: 200, body: '{}' }); serveLocal(req); });
     await p2.evaluateOnNewDocument(c => localStorage.setItem('hikaya_consent_v1', JSON.stringify(c)), ACCEPT);
     await p2.goto(ORIGIN + '/hikaya/?oppref=opp-OFF', { waitUntil: 'domcontentloaded' }); await wait(1500);
-    check('Pixel ID empty (as shipped): OpenAI SDK never requested', () => assert.strictEqual(sdkRequests(log2), 0));
+    check('Shipped config (Pixel ID set, browser Pixel OFF): OpenAI SDK never requested', () => assert.strictEqual(sdkRequests(log2), 0));
     const shipped = await p2.evaluate(() => window.HIKAYA_ANALYTICS_CONFIG.OPENAI_PIXEL_ID);
-    check('Shipped config: OPENAI_PIXEL_ID empty, no API key anywhere in the page', () => assert.strictEqual(shipped, ''));
+    check('Shipped config: OPENAI_PIXEL_ID is the Ads Manager Pixel ID, no API key anywhere in analytics.js', () => { assert.strictEqual(shipped, '1xX52JDsuebzbyBzbLWnfv'); const src = fs.readFileSync(path.join(__dirname, '../../analytics.js'), 'utf8'); assert.ok(!/OPENAI_CAPI_KEY\s*[:=]\s*['"][^'"]+/.test(src)); assert.ok(!/\bsk-[A-Za-z0-9_-]{16,}/.test(src)); });
     const flags = await p2.evaluate(() => [window.HIKAYA_ANALYTICS_CONFIG.OPENAI_BROWSER_PIXEL, window.HIKAYA_ANALYTICS_CONFIG.OPENAI_OPPREF_RESTORE]);
     check('Shipped config: browser Pixel and oppref restore both OFF', () => assert.deepStrictEqual(flags, [false, false]));
     await p2.close();

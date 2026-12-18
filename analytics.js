@@ -36,7 +36,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
   // ChatGPT Ads Measurement Pixel (Dec 2026): Pixel ID from ChatGPT Ads Manager > Conversions. Public value; it must
   // equal the server's OPENAI_PIXEL_ID env var (Netlify), which the Conversions API uses. Empty = OpenAI Pixel off.
   // The Conversions API key is NEVER put here or in any page: it only lives in Netlify as OPENAI_CAPI_KEY.
-  OPENAI_PIXEL_ID: '',
+  OPENAI_PIXEL_ID: '1xX52JDsuebzbyBzbLWnfv',
   // Browser Pixel switch (Dec 2026). OFF = server-only mode: the Conversions API still reports confirmed orders and
   // leads (with the saved oppref, marketing consent only), but no OpenAI script loads in the browser. Kept OFF because
   // the Pixel's automatic advanced matching has no documented way to turn it off: turn ON only once that is approved.

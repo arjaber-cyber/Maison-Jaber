@@ -1,6 +1,6 @@
 -- Hikaya: ChatGPT Ads (OpenAI Conversions API) send log, Dec 2026.
 -- Used by netlify/functions/_openai.js (writes), openai-capi-sweep.js (retries failed orders)
--- and openai-capi-check.js (admin status). NOT applied yet: apply before switching OPENAI_CAPI_LIVE=1.
+-- and openai-capi-check.js (admin status). APPLIED to production Supabase 18 Dec 2026.
 -- Additive only: one new table, nothing existing is changed.
 --
 -- One row per (event_type, event_id) = the dedup key OpenAI uses, so a retry can never become a second conversion.
