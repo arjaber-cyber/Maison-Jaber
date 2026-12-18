@@ -252,10 +252,12 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = T.err; err.hidden = false; input.focus(); return; }
     err.hidden = true; btn.disabled = true; btn.textContent = T.busy;
     try {
-      await fetch('/.netlify/functions/subscribe-newsletter', {
+      const r = await fetch('/.netlify/functions/subscribe-newsletter', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, lang: lang(), source: 'welcome_popup', amount: amountText(), country: window.hikayaRegionKey ? window.hikayaRegionKey() : '' }),
+        body: JSON.stringify({ email, lang: lang(), source: 'welcome_popup', amount: amountText(), country: window.hikayaRegionKey ? window.hikayaRegionKey() : '', oai: window.hikayaOaiContext ? window.hikayaOaiContext() : null }),
       });
+      // ChatGPT Ads (Dec 2026): a NEW subscriber only; the server gives the lead id it also sent (marketing consent only).
+      try { const j = r.ok ? await r.json() : null; if (j && j.oai_lead_id && window.hikayaOaiLead) window.hikayaOaiLead(j.oai_lead_id); } catch (_) {}
     } catch (e2) { /* the code is still given: a network blip must not cost the visitor their gift */ }
     store.set(K_STATE, Object.assign({}, store.get(K_STATE), { done: Date.now() }));
     store.set(K_CODE, { code: CODE, t: Date.now() });

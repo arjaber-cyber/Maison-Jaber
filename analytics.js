@@ -33,6 +33,17 @@ window.HIKAYA_ANALYTICS_CONFIG = {
   CLARITY_PROJECT_ID: 'yu5qjkitji',    // Microsoft Clarity: Hikaya - maison-jaber.com
   META_PIXEL_ID: '1930982764729279',   // Meta Pixel: dataset "Hikaya Website Pixel" (hikaya.mj portfolio, linked to ad account 1122959500180477)
   TIKTOK_PIXEL_ID: '',                 // <-- TikTok Pixel ID (Events Manager); empty = TikTok Pixel off
+  // ChatGPT Ads Measurement Pixel (Dec 2026): Pixel ID from ChatGPT Ads Manager > Conversions. Public value; it must
+  // equal the server's OPENAI_PIXEL_ID env var (Netlify), which the Conversions API uses. Empty = OpenAI Pixel off.
+  // The Conversions API key is NEVER put here or in any page: it only lives in Netlify as OPENAI_CAPI_KEY.
+  OPENAI_PIXEL_ID: '1xX52JDsuebzbyBzbLWnfv',
+  // Browser Pixel switch (Dec 2026). OFF = server-only mode: the Conversions API still reports confirmed orders and
+  // leads (with the saved oppref, marketing consent only), but no OpenAI script loads in the browser. Kept OFF because
+  // the Pixel's automatic advanced matching has no documented way to turn it off: turn ON only once that is approved.
+  OPENAI_BROWSER_PIXEL: false,
+  // Put a saved oppref back in the address bar for the Pixel when cookies were accepted on a later page. Not a
+  // documented Pixel feature: leave OFF unless it is confirmed in an Ads Manager Pixel test session.
+  OPENAI_OPPREF_RESTORE: false,
 };
 
 (function () {
@@ -70,6 +81,198 @@ window.HIKAYA_ANALYTICS_CONFIG = {
   const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   // Internal / personal-document pages are never tracked.
   const untracked = /^(admin|invoice)(\.html)?$/.test(page); // also /hikaya/admin without .html
+
+  /* ---------- ChatGPT Ads: OpenAI Measurement Pixel (Dec 2026) ----------
+     Docs: developers.openai.com/ads/measurement-pixel, /ads/supported-events, /ads/conversion-tracking
+     - Loads only when OPENAI_PIXEL_ID is set AND the visitor accepted Marketing cookies (same as the Meta Pixel).
+       Before that nothing is loaded and nothing is sent; a refusal or withdrawal calls oaiq('consent', false),
+       which removes the Pixel's __oppref / __obref cookies, and we also forget the saved oppref.
+     - Initialised once per page (guard on window.__hkOaiInit), whatever calls loadOpenAI().
+     - Not loaded on pages where a child's name / photo or account details are typed or shown (OAI_PRIVATE), so
+       the Pixel's automatic matching can never see them. Events that happen there (add to cart) are kept for this
+       tab and sent from the next page, with the same event id.
+     - Events: page_viewed, contents_viewed (story page), items_added, checkout_started, lead_created (contact-form
+       enquiries only), custom newsletter_signup (newsletter / welcome offer; never a lead), both with the server's id, order_created (server-confirmed paid orders only, order
+       number as event_id = the Conversions API id), custom whatsapp_click (any real WhatsApp link).
+     - Amounts are integers in the currency's minor unit (AED/SAR/QAR 2 decimals, KWD/BHD/OMR 3).
+     - oppref: saved on landing on this device (30 days, like the Pixel's own cookie) so a ChatGPT ad click is kept
+       through navigation, payment redirects and checkout; sent to OpenAI only with marketing consent.
+     - Debug: open any page with ?oai_debug=1 (this tab only) to turn on the Pixel's console logging. */
+  var OAI_KEY = 'hikaya_oai_v1', OAI_Q = 'hk_oai_q_v1', OAI_SENT = 'hk_oai_sent_orders';
+  var OAI_PRIVATE = /^(personalize|cover-preview|free-cover-preview|add-photo|account|login|track-order|feedback|invoice|admin|data-deletion)(\.html)?$/;
+  var OAI_MINOR = { AED: 2, SAR: 2, QAR: 2, KWD: 3, BHD: 3, OMR: 3, USD: 2, EUR: 2 };
+  var OAI_TOKEN = /^[\x21-\x7e]{1,1024}$/;
+  var oaiLoaded = false, oaiScriptReady = false, oaiConsentOff = false;
+  function oaiPixelId() { var id = String(window.HIKAYA_OPENAI_PIXEL_ID || (cfg && cfg.OPENAI_PIXEL_ID) || '').trim(); return /^[A-Za-z0-9_-]{4,80}$/.test(id) ? id : ''; }
+  function oaiConfigured() { return !!oaiPixelId(); }
+  // The browser Pixel itself: needs the Pixel ID AND the explicit switch (automatic advanced matching approved).
+  function oaiBrowserOn() { return oaiConfigured() && (window.HIKAYA_OPENAI_BROWSER_PIXEL === true || cfg.OPENAI_BROWSER_PIXEL === true); }
+  function oaiRestoreOn() { return window.HIKAYA_OPENAI_OPPREF_RESTORE === true || cfg.OPENAI_OPPREF_RESTORE === true; }
+  function oaiPrivatePage() { return OAI_PRIVATE.test(page); }
+  function oaiWillLoadHere() { return !untracked && oaiBrowserOn() && !oaiPrivatePage() && hasConsent('marketing'); }
+  // The SDK script has really loaded (or failed / timed out): only then are queued events handed over, so a page
+  // change right after can't lose them in the loader's in-page queue.
+  function oaiReady() { return oaiLoaded && oaiScriptReady && typeof window.oaiq === 'function'; }
+  function oaiDone(e) { return !!(e.oa || e.ev !== 'purchase' || !oaiBrowserOn()); }
+  function oaiRefused() { try { var c = window.hikayaConsent && window.hikayaConsent(); return !!(c && c.marketing === false); } catch (e) { return false; } }
+  function oaiId(prefix) {
+    var a = new Uint8Array(12), s = '';
+    try { (window.crypto || window.msCrypto).getRandomValues(a); } catch (e) { for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+    for (var j = 0; j < a.length; j++) s += ('0' + a[j].toString(16)).slice(-2);
+    return prefix + '_' + Date.now().toString(36) + s;
+  }
+  function oaiMinor(value, currency) {
+    var cur = String(currency || '').toUpperCase(), d = OAI_MINOR[cur], n = Number(value);
+    if (d == null || !isFinite(n) || n < 0) return null;
+    var parts = n.toFixed(d).split('.');
+    return parseInt(parts[0] + (parts[1] || ''), 10);
+  }
+  function oaiSaved() {
+    try { var v = JSON.parse(localStorage.getItem(OAI_KEY) || 'null'); if (v && v.opr && Date.now() - (v.ts || 0) < 30 * 864e5) return v; } catch (e) {}
+    return null;
+  }
+  // Landing with ?oppref=...: remember it on this device (unless Marketing cookies were refused).
+  function oaiCaptureOppref() {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get('oai_debug') === '1') sessionStorage.setItem('hk_oai_debug', '1');
+      var v = q.get('oppref');
+      if (untracked || !v || !OAI_TOKEN.test(v) || oaiRefused()) return;
+      localStorage.setItem(OAI_KEY, JSON.stringify({ opr: v, ts: Date.now() }));
+    } catch (e) {}
+  }
+  function oaiForget() {
+    try { localStorage.removeItem(OAI_KEY); sessionStorage.removeItem(OAI_Q); } catch (e) {}
+    ['__oppref', '__obref'].forEach(function (n) {
+      var host = location.hostname, base = host.split('.').slice(-2).join('.');
+      [host, '.' + host, base, '.' + base].forEach(function (d) { document.cookie = n + '=; Max-Age=0; path=/; domain=' + d + '; SameSite=Lax'; });
+      document.cookie = n + '=; Max-Age=0; path=/; SameSite=Lax';
+    });
+  }
+  function oaiConsentChanged() {
+    if (hasConsent('marketing')) {
+      if (oaiReady() && oaiConsentOff) { window.oaiq('consent', true); oaiConsentOff = false; }
+      return;
+    }
+    if (oaiReady() && !oaiConsentOff) { window.oaiq('consent', false); oaiConsentOff = true; }
+    oaiForget();
+  }
+  // The Pixel reads oppref from the landing URL. If cookies were accepted on a later page (the tag is gone from the
+  // address bar), put the saved value back for the moment the Pixel starts, then remove it again.
+  function oaiExposeOppref() {
+    try {
+      var u = new URL(location.href), saved = oaiSaved();
+      if (!oaiRestoreOn() || u.searchParams.get('oppref') || !saved || cookie('__oppref')) return;
+      u.searchParams.set('oppref', saved.opr);
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+  function oaiHideOppref() { stripTags(['oppref']); }
+  function loadOpenAI() {
+    if (untracked || oaiLoaded || !oaiBrowserOn() || oaiPrivatePage() || !hasConsent('marketing')) return;
+    oaiLoaded = true;
+    oaiExposeOppref();
+    var done = function () {
+      if (oaiScriptReady) return; oaiScriptReady = true;
+      setTimeout(oaiHideOppref, 1000);
+      oaiFlushQueue();   // events kept from earlier pages / before the script was ready
+      flushPurchases();  // a confirmed order waiting for the Pixel
+    };
+    if (typeof window.oaiq !== 'function') {
+      /* Official loader stub (queue on oaiq.q, async script before the first <script>). */
+      (function (w, d, s, u) {
+        if (w.oaiq) return;
+        var q = function () { q.q.push(arguments); };
+        q.q = []; w.oaiq = q;
+        var js = d.createElement(s); js.async = true; js.src = u;
+        js.onload = done; js.onerror = function () { done(); };
+        var f = d.getElementsByTagName(s)[0]; f.parentNode.insertBefore(js, f);
+      })(window, document, 'script', 'https://bzrcdn.openai.com/sdk/oaiq.min.js');
+    } else { done(); } // already on the page (another snippet): reuse it, never a second copy
+    setTimeout(done, 10000); // the script is blocked or slow: don't leave oppref in the address bar
+    if (window.__hkOaiInit !== oaiPixelId()) {
+      window.__hkOaiInit = oaiPixelId();
+      var init = { pixelId: oaiPixelId() };
+      try { if (sessionStorage.getItem('hk_oai_debug') === '1') init.debug = true; } catch (e) {}
+      window.oaiq('consent', true); // the visitor accepted Marketing cookies in our banner
+      window.oaiq('init', init);
+    }
+    window.oaiq('measure', 'page_viewed', { type: 'contents' }, { event_id: oaiId('pv') });
+  }
+  // Events from pages without the Pixel (or right before leaving a page) wait here, this tab only, 30 minutes.
+  function oaiReadQueue() { try { var l = JSON.parse(sessionStorage.getItem(OAI_Q) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function oaiQueue(name, data, opts) {
+    try {
+      var l = oaiReadQueue().filter(function (x) { return Date.now() - (x.t || 0) < 30 * 60e3 && !(x.o && opts && x.o.event_id === opts.event_id && x.n === name); });
+      l.push({ n: name, d: data, o: opts, t: Date.now() });
+      sessionStorage.setItem(OAI_Q, JSON.stringify(l.slice(-25)));
+    } catch (e) {}
+  }
+  function oaiFlushQueue() {
+    if (!oaiReady() || !hasConsent('marketing')) return;
+    var l = oaiReadQueue();
+    try { sessionStorage.removeItem(OAI_Q); } catch (e) {}
+    l.forEach(function (x) { if (Date.now() - (x.t || 0) < 30 * 60e3) window.oaiq('measure', x.n, x.d, x.o); });
+  }
+  // One entry point. Nothing at all without marketing consent (events are never replayed after a later "yes").
+  function oaiMeasure(name, data, opts, defer) {
+    if (untracked || !oaiBrowserOn() || !hasConsent('marketing')) return false;
+    if (defer || !oaiReady()) { oaiQueue(name, data, opts); if (!defer) loadOpenAI(); return true; }
+    window.oaiq('measure', name, data, opts);
+    return true;
+  }
+  // GA4-shaped shop data -> OpenAI "contents" data (documented fields only).
+  function oaiContents(p) {
+    p = p || {};
+    var cur = String(p.currency || '').toUpperCase(), d = { type: 'contents' };
+    var amt = oaiMinor(p.value, cur);
+    if (amt != null) { d.amount = amt; d.currency = cur; }
+    var items = Array.isArray(p.items) ? p.items : [];
+    if (items.length) d.contents = items.slice(0, 50).map(function (i) {
+      var c = { id: String(i.item_id || 'story').slice(0, 100), name: String(i.item_name || i.item_id || 'Story').slice(0, 100), content_type: 'product', quantity: Number(i.quantity) > 0 ? Math.round(Number(i.quantity)) : 1 };
+      var ia = oaiMinor(i.price, cur); if (ia != null) { c.amount = ia; c.currency = cur; }
+      return c;
+    });
+    return d;
+  }
+  var OAI_SHOP = { view_item: 'contents_viewed', add_to_cart: 'items_added', begin_checkout: 'checkout_started' };
+  function oaiShopEvent(ev, p) {
+    var name = OAI_SHOP[ev]; if (!name) return;
+    // add_to_cart and begin_checkout fire just before the page changes: sent from the next page instead.
+    oaiMeasure(name, oaiContents(p), { event_id: oaiId(name === 'contents_viewed' ? 'cv' : name === 'items_added' ? 'ia' : 'cs') }, ev !== 'view_item');
+  }
+  function oaiSentOrder(id) { return readList(OAI_SENT).indexOf(id) !== -1; }
+  function oaiMarkOrder(id) { try { var l = readList(OAI_SENT); if (l.indexOf(id) === -1) l.push(id); localStorage.setItem(OAI_SENT, JSON.stringify(l.slice(-50))); } catch (e) {} }
+  function oaiOrderCreated(id, e) {
+    var d = oaiContents(e.p);
+    if (e.om) { d.amount = e.om.a; d.currency = e.om.c; } // the server's exact figure
+    window.oaiq('measure', 'order_created', d, { event_id: id });
+  }
+  // WhatsApp: any real link to WhatsApp (not the button that only opens our "Ask us" topics sheet).
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (!a || untracked) return;
+    if (a.getAttribute('data-wa-bound') && !(e.metaKey || e.ctrlKey)) return;
+    if (!/^(https?:\/\/(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)\/|whatsapp:)/i.test(a.getAttribute('href') || '')) return;
+    oaiMeasure('custom', { type: 'custom' }, { event_id: oaiId('wa'), custom_event_name: 'whatsapp_click' });
+  }, true);
+  /* For the lead forms (contact, newsletter, welcome offer):
+       body.oai = window.hikayaOaiContext('ct')  ->  { marketing, oppref, obref, page, lead_id } (or { marketing: false })
+       after the server says OK: window.hikayaOaiLead(reply.oai_lead_id)  ->  the Pixel's lead_created, same id. */
+  window.hikayaOaiContext = function (leadPrefix) {
+    if (untracked || !oaiConfigured() || !hasConsent('marketing')) return { marketing: false };
+    var s = oaiSaved(), out = { marketing: true, oppref: s ? s.opr : null, oppref_ts: s ? s.ts : null, obref: cookie('__obref'), page: location.pathname.slice(0, 120) };
+    if (leadPrefix) out.lead_id = 'lead_' + leadPrefix + '_' + oaiId('l').slice(2);
+    return out;
+  };
+  window.hikayaOaiLead = function (leadId) {
+    var id = String(leadId || '');
+    // Newsletter / welcome-offer subscribers: custom newsletter_signup, never a lead or a purchase.
+    if (/^nl_[A-Za-z0-9_-]{8,64}$/.test(id)) return oaiMeasure('custom', { type: 'custom' }, { event_id: id, custom_event_name: 'newsletter_signup' });
+    if (!/^lead_ct_[A-Za-z0-9_-]{8,64}$/.test(id)) return false;
+    return oaiMeasure('lead_created', { type: 'customer_action' }, { event_id: id });
+  };
+  if (!untracked && oaiRefused()) oaiForget(); // Marketing cookies refused earlier: nothing from ChatGPT Ads is kept
 
   /* Privacy: anything showing a child's photo or name, or an account's
      personal details, is hidden from Clarity recordings and heatmaps.
@@ -278,7 +481,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
   }
   function readOutbox() { try { const o = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
   function writeOutbox(o) { try { if (Object.keys(o).length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(o)); else localStorage.removeItem(OUTBOX_KEY); } catch (e) {} }
-  function updateEntry(id, fn) { const o = readOutbox(); if (!o[id]) return; fn(o[id]); if (o[id].ga && (o[id].px || !pixelConfigured)) delete o[id]; writeOutbox(o); }
+  function updateEntry(id, fn) { const o = readOutbox(); if (!o[id]) return; fn(o[id]); if (o[id].ga && (o[id].px || !pixelConfigured) && oaiDone(o[id])) delete o[id]; writeOutbox(o); }
   // Google's tag library has actually loaded and set up our property (not just our queue stub).
   function gaLibReady() { try { return !!(window.google_tag_manager && window.google_tag_manager[cfg.GA_MEASUREMENT_ID]); } catch (e) { return false; } }
   const inFlight = {}; // this page view: GA sends waiting for their callback
@@ -334,7 +537,13 @@ window.HIKAYA_ANALYTICS_CONFIG = {
         if (e.ev === 'purchase') window.ttq.track('CompletePayment', ttParams(e.p), { event_id: id });
         e.tt = 1; changed = true;
       }
-      if (e.ga && (e.px || !pixelConfigured) && (e.tt || !ttConfigured)) { delete o[id]; changed = true; }
+      // ChatGPT Ads Pixel: marketing consent only; order_created with the order number as event_id, the same id the
+      // server's Conversions API uses (OpenAI keeps the first). Once per order on this device (hk_oai_sent_orders).
+      if (!e.oa && e.ev === 'purchase' && oaiReady() && hasConsent('marketing')) {
+        if (!oaiSentOrder(id)) { oaiOrderCreated(id, e); oaiMarkOrder(id); }
+        e.oa = 1; changed = true;
+      }
+      if (e.ga && (e.px || !pixelConfigured) && (e.tt || !ttConfigured) && oaiDone(e)) { delete o[id]; changed = true; }
     });
     if (changed) writeOutbox(o);
   }
@@ -350,7 +559,9 @@ window.HIKAYA_ANALYTICS_CONFIG = {
     if (!o[id] && !alreadySent(id)) {
       const built = buildPurchase(s);
       if (!built) return false;
-      o[id] = { ev: built.ev, p: built.p, ts: Date.now(), ga: 0, px: 0 };
+      o[id] = { ev: built.ev, p: built.p, ts: Date.now(), ga: 0, px: 0, oa: 0,
+        // Exact total in minor units from the server (3 decimals for KWD / BHD / OMR), for the ChatGPT Ads Pixel.
+        om: s.oai && Number.isInteger(s.oai.amount_minor) && /^[A-Z]{3}$/.test(String(s.oai.currency || '')) ? { a: s.oai.amount_minor, c: s.oai.currency } : null };
       writeOutbox(o);
       // Cookie-free counter and Clarity: once per order, when it is first confirmed on this device.
       countEvent(built.ev === 'purchase' ? 'purchase' : 'complimentary_order_complete', {
@@ -507,7 +718,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
      removed from the address bar so links look clean. */
   const ATTR_KEY = 'hikaya_attr_v1';
   const ATTR_DAYS = 90;
-  const TRACK_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'hk', 'fbclid', 'gclid', 'gbraid', 'wbraid', 'gad_source', 'gad_campaignid', 'ttclid', 'igshid'];
+  const TRACK_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'hk', 'fbclid', 'gclid', 'gbraid', 'wbraid', 'gad_source', 'gad_campaignid', 'ttclid', 'igshid', 'oppref'];
   // Read by Google's own tag from the real address bar (conversion linker / url_passthrough): removed only
   // once Google's tag has loaded, so ad clicks are never lost before Google sees them (Nov 2026 fix).
   const GOOGLE_PARAMS = ['gclid', 'gbraid', 'wbraid', 'gad_source', 'gad_campaignid', '_gl'];
@@ -554,7 +765,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
       src: clip(q.get('utm_source'), 60), med: clip(q.get('utm_medium'), 60), cmp: clip(q.get('utm_campaign')),
       cnt: clip(q.get('utm_content')), trm: clip(q.get('utm_term')), hk: clip(q.get('hk'), 40),
       rh: external ? clip(refHost) : null, lp: clip(location.pathname + (q.get('s') ? '?s=' + q.get('s') : ''), 160),
-      clk: fbclid ? 'meta' : (q.get('gclid') || q.get('gbraid') || q.get('wbraid') || q.get('gad_campaignid')) ? 'google' : q.get('ttclid') ? 'tiktok' : null,
+      clk: fbclid ? 'meta' : (q.get('gclid') || q.get('gbraid') || q.get('wbraid') || q.get('gad_campaignid')) ? 'google' : q.get('ttclid') ? 'tiktok' : q.get('oppref') ? 'openai' : null,
       gc: clip(q.get('gclid'), 200), gb: clip(q.get('gbraid'), 200), wb: clip(q.get('wbraid'), 200),
       gci: /^\d{5,20}$/.test(q.get('gad_campaignid') || '') ? q.get('gad_campaignid') : null,
       fbc: fbclid ? 'fb.1.' + Date.now() + '.' + clip(fbclid, 500) : null,
@@ -563,6 +774,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
     const next = { first: prev ? prev.first : touch, last: touch, n: ((prev && prev.n) || 0) + 1 };
     try { localStorage.setItem(ATTR_KEY, JSON.stringify(next)); } catch (e) {}
   })();
+  oaiCaptureOppref(); // ChatGPT Ads click reference, before the tags are removed from the address bar
   // Counted after the touch is saved (so the first touch goes with it) and before the tags are removed.
   countEvent('pageview');
   // Clean the address bar (the visit counter above has already read the tags).
@@ -574,7 +786,9 @@ window.HIKAYA_ANALYTICS_CONFIG = {
       if (changed) history.replaceState(history.state, '', u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : '') + u.hash);
     } catch (e) {}
   }
-  stripTags(TRACK_PARAMS.filter(function (k) { return GOOGLE_PARAMS.indexOf(k) === -1; }));
+  /* oppref stays in the address bar only if the ChatGPT Ads Pixel loads on this page right now (it reads it from the
+     URL itself); loadOpenAI() removes it once the Pixel has read it. Otherwise it goes now (kept on this device). */
+  stripTags(TRACK_PARAMS.filter(function (k) { return GOOGLE_PARAMS.indexOf(k) === -1 && !(k === 'oppref' && oaiWillLoadHere()); }).concat(['oai_debug']));
   /* Google ad click ids stay in the address bar until Google's tag has loaded and read them (it keeps them
      for the visit itself: cookies with consent, link decoration without). Then they are removed too.
      If Google's tag can't load (blocked, no consent.js), they are removed after 8 seconds anyway. */
@@ -638,6 +852,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
       clarity: clck && clsk ? { u: clip(clck, 40), s: clip(clsk, 40) } : null,
       fbp: mk ? clip(cookie('_fbp'), 120) : null,
       marketing: mk, lang: (document.documentElement.lang || '').slice(0, 5),
+      oai: window.hikayaOaiContext(), // ChatGPT Ads: oppref / __obref, only with marketing consent
     };
   };
   // Tags this visit's Clarity recording with the order, so it can be found from the dashboard.
@@ -657,6 +872,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
     updateGoogleConsent(); // a choice made on this page goes to Google straight away
     loadPixel();
     loadTikTok();
+    loadOpenAI();
     flushPurchases(); // confirmed orders not yet delivered (refresh, revisit, cookies accepted later)
   }
 
@@ -668,6 +884,7 @@ window.HIKAYA_ANALYTICS_CONFIG = {
   // reopening Cookie Settings) should start tracking immediately, not
   // require a page reload.
   document.addEventListener('hikaya:consentchange', tryLoadAll);
+  document.addEventListener('hikaya:consentchange', oaiConsentChanged);
 
   // Single entry point the rest of the site calls -- fires to whichever
   // of GA / Pixel are actually configured AND consented to; silently
@@ -702,5 +919,6 @@ window.HIKAYA_ANALYTICS_CONFIG = {
     if (ttLoaded && window.ttq && TT_EVENTS[eventName]) {
       window.ttq.track(TT_EVENTS[eventName], ttParams(params), eventId ? { event_id: String(eventId) } : undefined);
     }
+    oaiShopEvent(eventName, params); // ChatGPT Ads Pixel (marketing consent only)
   };
 })();

@@ -10,6 +10,7 @@ const { sendEmail, emailShell, OWNER_INBOX } = require('./_email');
 const { contactReceived } = require('./_templates');
 const { overLimit } = require('./_rateLimit');
 const { notify, dubaiDay } = require('./_ownerNotify');
+const { sendCustomerEvent, cleanClientLeadId, cleanOaiContext } = require('./_openai');
 
 const SUPABASE_URL = 'https://zxzlarlpoctpnnnvzced.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4emxhcmxwb2N0cG5ubnZ6Y2VkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg0NTIwODUsImV4cCI6MjEwNDAyODA4NX0.NURv-OB9GIU23fsMAlsMFD59oxuKqc1hDHNuoUHQ21E';
@@ -81,5 +82,16 @@ exports.handler = async (event) => {
   const reply = contactReceived({ name, message, orderNumber, lang });
   await sendEmail({ to: email, subject: reply.subject, html: reply.html });
 
-  return { statusCode: 200, body: JSON.stringify({ success: true }) };
+  // ChatGPT Ads (Dec 2026): a submitted enquiry is a lead_created conversion, only with marketing consent.
+  // The id comes from the browser (one per message, reused if the same message is resent), so the Pixel's
+  // lead_created with the same id is counted once. Only the hashed email goes; never the name or message.
+  const oai = cleanOaiContext(payload.oai);
+  const leadId = cleanClientLeadId(payload.oai && payload.oai.lead_id, 'ct');
+  let oaiLeadId = null;
+  if (oai.marketing && leadId) {
+    await sendCustomerEvent({ id: leadId, kind: 'contact', sourcePath: '/hikaya/contact.html', email, oai, event });
+    oaiLeadId = leadId;
+  }
+
+  return { statusCode: 200, body: JSON.stringify(oaiLeadId ? { success: true, oai_lead_id: oaiLeadId } : { success: true }) };
 };

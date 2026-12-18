@@ -8,6 +8,7 @@
 const { sendEmail, emailShell, OWNER_INBOX } = require('./_email');
 const { sendOrderAlert } = require('./_whatsapp');
 const { sendMetaPurchase } = require('./_meta');
+const { sendOrderCreated: sendOpenAIOrder } = require('./_openai');
 const { orderConfirmed, paymentNotCompleted } = require('./_templates');
 const { SUPABASE_URL, SUPABASE_KEY, settleDiscount } = require('./_pricing');
 
@@ -80,6 +81,9 @@ async function settleFromZiina(pi) {
 async function sendConfirmation(order) {
   // Tell Meta about the sale (server side). Only real paid sales with marketing consent; never blocks the emails.
   await sendMetaPurchase(order);
+  // ChatGPT Ads (OpenAI Conversions API): same rules (real paid sale + marketing consent), order number as the
+  // event id shared with the browser Pixel. Runs here only, so once per order; never throws, at most ~4s; failures are retried by openai-capi-sweep.
+  await sendOpenAIOrder(order);
   let items = [];
   try { items = JSON.parse(order.items || '[]'); } catch {}
   const waived = order.payment_status === 'waived';

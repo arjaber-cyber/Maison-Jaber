@@ -12,6 +12,7 @@
 // No names, emails, phones, addresses or child details are included.
 
 const { REGIONS } = require('./_pricing');
+const { toMinor } = require('./_openai');
 
 function parseItems(raw) {
   try { const v = typeof raw === 'string' ? JSON.parse(raw) : raw; return Array.isArray(v) ? v : []; } catch { return []; }
@@ -42,6 +43,9 @@ function gaSummary(order) {
     coupon: order.promo_code || null,
     shipping,
     items: items.map(i => ({ item_id: i.slug || i.story || 'story', item_name: i.story || i.slug || 'Story', price: each, quantity: 1, book_language: i.bookLanguage || null, age_edition: i.ageEdition || null })),
+    // ChatGPT Ads Pixel (Dec 2026): the exact order total in the currency's minor units (KWD / BHD / OMR have 3),
+    // the same figure the server's Conversions API order_created sends.
+    oai: kind === 'purchase' ? { amount_minor: toMinor(Number(order.amount) || 0, order.currency || (region && region.currency) || 'AED'), currency: String(order.currency || (region && region.currency) || 'AED').toUpperCase() } : null,
   };
 }
 

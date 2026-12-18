@@ -16,6 +16,18 @@ const CODE = /^[a-z0-9-]{2,40}$/;
 
 const redirect = (to) => ({ statusCode: 302, headers: { Location: to, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }, body: '' });
 
+// ChatGPT Ads (Dec 2026): OpenAI adds its click reference (oppref) to the ad's URL. If that URL is one of our
+// /go/ links, carry it to the landing page unchanged so analytics.js / the Pixel can read it there.
+const OPPREF = /^[\x21-\x7e]{1,1024}$/;
+function withOppref(to, q) {
+  const v = q && q.oppref;
+  if (!v || !OPPREF.test(v)) return to;
+  const [pq, hash] = String(to).split('#');
+  const u = new URL(pq, 'https://maison-jaber.com');
+  u.searchParams.set('oppref', v);
+  return u.pathname + u.search + (hash ? '#' + hash : '');
+}
+
 function safeDestination(dest) {
   const d = String(dest || '').trim();
   // Only pages on our own site.
@@ -26,7 +38,7 @@ function safeDestination(dest) {
 exports.handler = async (event) => {
   const q = event.queryStringParameters || {};
   const raw = String(q.c || (event.path || '').split('/go/')[1] || '').toLowerCase().replace(/\/+$/, '');
-  if (!CODE.test(raw) || !SUPABASE_KEY) return redirect('/hikaya/');
+  if (!CODE.test(raw) || !SUPABASE_KEY) return redirect(withOppref('/hikaya/', q));
 
   const ua = (event.headers || {})['user-agent'] || '';
   const countIt = ua && !BOT.test(ua);
@@ -44,7 +56,7 @@ exports.handler = async (event) => {
   } catch (e) {
     console.warn('go: lookup failed', e && e.message);
   }
-  if (!link || link.active === false) return redirect('/hikaya/');
+  if (!link || link.active === false) return redirect(withOppref('/hikaya/', q));
 
   const dest = safeDestination(link.destination);
   const [pathAndQuery, hash] = dest.split('#');
@@ -55,5 +67,7 @@ exports.handler = async (event) => {
   set('utm_campaign', link.utm_campaign || link.name);
   set('utm_content', link.code);
   set('hk', link.code);
+  const opp = q.oppref && OPPREF.test(q.oppref) ? q.oppref : null;
+  if (opp) u.searchParams.set('oppref', opp);
   return redirect(u.pathname + u.search + (hash ? '#' + hash : ''));
 };
