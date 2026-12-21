@@ -865,6 +865,7 @@
       if (u.origin !== location.origin || !/^\/hikaya\//.test(u.pathname)) return;
       const page = u.pathname.slice('/hikaya/'.length);
       if (page && (!/^[a-z0-9-]+\.html$/i.test(page) || PRIVATE_PAGES.test(page))) return;
+      if (/-ar\.html$/i.test(page)) return; // a dedicated Arabic page (e.g. adults -ar) is its own canonical: no ?lang=ar (21 Dec 2026)
       if (ar === (u.searchParams.get('lang') === 'ar')) return;
       if (ar) u.searchParams.set('lang', 'ar'); else u.searchParams.delete('lang');
       const cut = raw.search(/[?#]/); const q = u.searchParams.toString();

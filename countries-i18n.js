@@ -118,6 +118,10 @@
   "en": "Hikaya by Maison Jaber is a UAE family business making personalised storybooks where your child is the hero. Choose a story, add their name, age and one photo, and we illustrate them on every page, print a hardcover book and deliver it gift-boxed to Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain and Al Ain. Delivery is free anywhere in the Emirates, and you can pay by card or split the price into four payments with Tabby or Tamara.",
   "ar": "حكاية من ميزون جابر مشروع عائلي إماراتي يصنع قصصًا مخصصة يكون طفلك بطلها، اختر قصة وأضف اسمه وعمره وصورة واحدة، ونحن نرسمه في كل صفحة ونطبع كتابًا بغلاف مقوّى ونوصله في علبة هدية إلى دبي وأبوظبي والشارقة وعجمان ورأس الخيمة والفجيرة وأم القيوين والعين، والتوصيل مجاني في جميع الإمارات ويمكنك الدفع بالبطاقة أو تقسيم المبلغ على أربع دفعات مع تابي أو تمارا"
  },
+ "uae_adults": {
+  "en": "Looking for a keepsake for a partner or family member? <a href=\"/hikaya/personalised-storybooks-for-adults.html\">Explore personalised storybooks for adults.</a>",
+  "ar": "تبحثون عن هدية تذكارية لشريك الحياة أو أحد أفراد العائلة؟ <a href=\"/hikaya/personalised-storybooks-for-adults-ar.html\" lang=\"ar\" hreflang=\"ar\">استكشفوا القصص المخصصة للكبار</a>"
+ },
  "uae_name": {
   "en": "UAE",
   "ar": "الإمارات"
