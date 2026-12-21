@@ -693,9 +693,21 @@ window.HIKAYA_TRANSLATIONS = {
   // (so it survives sign-in and the return to the page), Nov 2026.
   try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ar' || q === 'en') localStorage.setItem(LANG_KEY, q); } catch (_) {}
 
-  function getLang() {
+  /* UAE landing page (SEO, 21 Dec 2026): the address is the only source of the language, before any saved
+     preference, so the rendered page always matches the canonical, title and description Google is given.
+     Bare URL and ?lang=en = English/LTR, ?lang=ar = Arabic/RTL. Every other page keeps the existing rules. */
+  const UAE_LANDING = 'personalised-books-uae.html';
+  const isUaeLanding = () => location.pathname.split('/').pop() === UAE_LANDING;
+  function resolveLanguageUsingExistingSiteRules() {
     let l = null; try { l = localStorage.getItem(LANG_KEY); } catch (_) {}
     return (l === 'en' || l === 'ar') ? l : 'en'; // DE hidden for GCC launch
+  }
+  function getLang() {
+    if (isUaeLanding()) {
+      let explicitLanguage = null; try { explicitLanguage = new URLSearchParams(location.search).get('lang'); } catch (_) {}
+      return explicitLanguage === 'ar' ? 'ar' : 'en';
+    }
+    return resolveLanguageUsingExistingSiteRules();
   }
 
   function t(key) {
@@ -730,6 +742,11 @@ window.HIKAYA_TRANSLATIONS = {
 
   function setLang(lang) {
     localStorage.setItem(LANG_KEY, lang);
+    /* UAE landing page: switching language opens that language's own URL, so the server sends the matching
+       title, description and canonical (never Arabic text under the English canonical). */
+    if (isUaeLanding()) {
+      try { const u = new URL(location.href); if (lang === 'ar') u.searchParams.set('lang', 'ar'); else u.searchParams.delete('lang'); if (u.href !== location.href) { location.assign(u.pathname + u.search + u.hash); return; } } catch (_) {}
+    }
     /* Arabic pages have their own address (?lang=ar) for Google; keep the address in step with the visitor's choice. */
     try { const u = new URL(location.href); if (u.searchParams.has('lang') || (lang === 'ar' && document.querySelector('meta[name="hk-seo-lang"]'))) { if (lang === 'ar') u.searchParams.set('lang', 'ar'); else u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (_) {}
     applyTranslations();

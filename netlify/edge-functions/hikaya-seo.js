@@ -429,6 +429,7 @@ function arHref(href, pageUrl) {
   if (u.origin !== SITE || !/^\/hikaya\//.test(u.pathname)) return null;
   const page = u.pathname.slice("/hikaya/".length);
   if (page && (!/^[a-z0-9-]+\.html$/i.test(page) || PRIVATE_PAGES.test(page))) return null;
+  if (/-ar\.html$/i.test(page)) return null; // a dedicated Arabic page (e.g. adults -ar) is its own canonical: no ?lang=ar (21 Dec 2026)
   if (u.searchParams.get("lang") === "ar") return null;
   u.searchParams.set("lang", "ar");
   // Keep the link in the same form it was written (relative stays relative).
