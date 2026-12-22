@@ -447,8 +447,8 @@
   "ar": "متى تطلب"
  },
  "xmas_s10_b": {
-  "en": "<p>Personalised books are made to order. In the UAE delivery takes about 5 working days, and about 7 elsewhere in the GCC, so ordering in the first half of December keeps things calm. Delivery is free across the UAE.</p>",
-  "ar": "<p>الكتب المخصصة تُصنع حسب الطلب، ويستغرق التوصيل نحو 5 أيام عمل في الإمارات ونحو 7 أيام في باقي دول الخليج، لذلك فالطلب في النصف الأول من ديسمبر يريحك، والتوصيل مجاني داخل الإمارات</p>"
+  "en": "<p>Personalised books are made to order. In the UAE delivery takes about 5 working days, and about 7 elsewhere in the GCC. Delivery is free across the UAE.</p>",
+  "ar": "<p>الكتب المخصصة تُصنع حسب الطلب، ويستغرق التوصيل نحو 5 أيام عمل في الإمارات ونحو 7 أيام في باقي دول الخليج، والتوصيل مجاني داخل الإمارات</p>"
  },
  "grand_title": {
   "en": "Gifts from grandparents: meaningful ideas grandchildren will treasure",
@@ -607,8 +607,8 @@
   "ar": "نصيحة: اطلب الهدايا المخصصة قبل نهاية نوفمبر"
  },
  "natday_s10_b": {
-  "en": "<p>Personalised books are made to order, and Hikaya delivery takes about 5 working days in the UAE, so ordering by around 24 November keeps things relaxed before 2 December. Delivery is free across the UAE.</p>",
-  "ar": "<p>الكتب المخصصة تُصنع حسب الطلب، ويستغرق توصيل حكاية نحو 5 أيام عمل في الإمارات، لذلك فالطلب قبل 24 نوفمبر تقريبًا يريحك قبل 2 ديسمبر، والتوصيل مجاني داخل الإمارات</p>"
+  "en": "<p>Personalised books are made to order, and Hikaya delivery takes about 5 working days in the UAE, so it is best to order in mid-November for 2 December. Delivery is free across the UAE.</p>",
+  "ar": "<p>الكتب المخصصة تُصنع حسب الطلب، ويستغرق توصيل حكاية نحو 5 أيام عمل في الإمارات، لذلك يُفضّل الطلب في منتصف نوفمبر استعدادًا ليوم 2 ديسمبر، والتوصيل مجاني داخل الإمارات</p>"
  },
  "arabic_title": {
   "en": "Arabic stories for kids: 8 ways to help your child love reading in Arabic",

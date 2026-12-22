@@ -95,6 +95,8 @@ const SERVER_KEYS = [
   "pg.age_sub_2_4", "pg.age_sub_4_6", "pg.age_sub_6_8", "pg.age_quote_2_4", "pg.age_quote_4_6", "pg.age_quote_6_8",
   "pg.w_courage_d", "pg.w_kindness_d", "pg.w_emotions_d", "pg.w_imagination_d", "pg.w_family_d", "pg.w_growing_d",
   "home6.nav_home", "home6.nav_stories", "home6.nav_ages", "home6.nav_world", "home6.nav_gifts", "home6.nav_about", "home6.nav_faq", "home6.cta_create",
+  "pg.p_name", "pg.p_name_d", "pg.p_photo", "pg.p_photo_d", "pg.p_pronouns", "pg.p_pronouns_d", "pg.p_dedication", "pg.p_dedication_d", "pg.p_extra", "pg.p_extra_d",
+  "cs.pdp_brief", "cs.pdp_brief_d", "cs.pdp_chars", "cs.pdp_chars_d", "cs.pdp_what", "cs.pdp_upsell",
 ];
 SERVER_KEYS.forEach(k => keys.add(k));
 // Optional: theme chip labels on story pages (a missing one falls back to the theme group label, like the shop).

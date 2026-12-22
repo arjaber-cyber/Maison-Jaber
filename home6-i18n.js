@@ -181,6 +181,8 @@
   T.home6.foot_story = { en: "Hikaya", ar: "حكاية" };
   T.home6.foot_how = { en: "How it works", ar: "كيف تعمل" };
   T.home6.foot_search = { en: "Search", ar: "البحث" };
+  T.home6.foot_custom = { en: "Completely customised story", ar: "القصة المخصّصة بالكامل" };
+  T.home6.foot_adults = { en: "Storybooks for adults", ar: "قصص مخصصة للكبار" };
 
   T.home6.s3_alt = { en: "A personalised Hikaya hardcover with the child's name and portrait on the cover", ar: 'كتاب حكاية مخصّص يحمل اسم الطفل وصورته على الغلاف' };
 

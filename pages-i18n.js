@@ -820,7 +820,7 @@
     photo_consent: { en: "I authorise Hikaya by Maison Jaber to use the photo(s) I upload only to create my child's personalised book. They will not be used for any other purpose, and they are automatically deleted from our records 15 days after delivery.", ar: 'أوافق على أن تستخدم حكاية من ميزون جابر الصور التي أرفعها فقط لإنشاء كتاب طفلي المخصص، ولن تُستخدم لأي غرض آخر، وتُحذف تلقائيًا من سجلاتنا بعد 15 يومًا من التوصيل' },
     photo_ok_row: { en: 'Photo use', ar: 'استخدام الصورة' },
     photo_ok_val: { en: 'Authorised for this book only, deleted 15 days after delivery', ar: 'لهذا الكتاب فقط، وتُحذف بعد 15 يومًا من التوصيل' },
-    approval: { en: "My order details are correct. The book will be printed exactly as entered.", ar: 'تفاصيل طلبي صحيحة، وسيُطبع الكتاب كما أدخلتها تمامًا' },
+    approval: { en: "My order details are correct. The book will be printed exactly as entered. Once work on it has started, the order can't be cancelled or refunded.", ar: 'تفاصيل طلبي صحيحة، وسيُطبع الكتاب كما أدخلتها تمامًا، وبعد بدء العمل عليه لا يمكن إلغاء الطلب أو استرداد مبلغه' },
     marketing: { en: "Send me new stories and offers by email, WhatsApp or SMS.", ar: 'أرسلوا لي القصص الجديدة والعروض عبر البريد أو واتساب أو الرسائل النصية' },
     err_approval: { en: 'Please confirm that the information you shared is correct before placing the order.', ar: 'يرجى تأكيد صحة المعلومات التي شاركتها قبل إتمام الطلب' },
     err_item: { en: 'One of the books in your cart needs updating: the name and first-page message must be in the book language, and the photo permission must be given. Please remove it from your cart and create it again.', ar: 'أحد الكتب في سلتك يحتاج إلى تحديث: يجب أن يكون الاسم ورسالة الصفحة الأولى بلغة الكتاب، وأن تتم الموافقة على استخدام الصورة، يرجى حذفه من السلة وإنشاؤه من جديد' },
@@ -954,6 +954,12 @@
     edit_aria: { en: 'Edit this book', ar: 'تعديل هذا الكتاب' },
   };
   // Completely Customised Story (Nov 2026)
+  /* Homepage story finder heading (same words as hikaya/story-finder.js), so the Arabic page is Arabic before scripts run. */
+  T.sf = {
+    k: { en: 'Not sure which story?', ar: 'لست متأكدًا أي قصة تختار؟' },
+    h: { en: 'Find their story in 3 taps', ar: 'اعثر على قصته في 3 خطوات' },
+    adults: { en: 'Personalised storybooks for adults', ar: 'قصص مخصصة للكبار' },
+  };
   T.cs = {
     st: { en: 'Your story', ar: 'قصتكم' },
     wz_t: { en: 'Your story idea', ar: 'فكرة قصتكم' },

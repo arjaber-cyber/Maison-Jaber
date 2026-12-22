@@ -2009,3 +2009,30 @@ html.vx-social #track-new > li:nth-child(n+4) { display: none; }
 .sf-cs { display: block; margin-top: 14px; font-size: 13.5px; font-weight: 600; color: var(--brand-dark); }
 .sf-loading { height: 120px; }
 [dir="rtl"] .sf-cs .arr { display: inline-block; transform: scaleX(-1); }
+
+/* Tablets (22 Dec 2026): price and buy button in the first screen. Phones and desktop are unchanged. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  /* Story page: the buy button comes right after the price instead of below the offers and facts. */
+  .pdp .buy { display: flex; flex-direction: column; align-items: flex-start; }
+  .pdp .buy > * { order: 2; max-width: 100%; }
+  .pdp .buy > h1, .pdp .buy > .ages, .pdp .buy > .st-rate, .pdp .buy > .chips, .pdp .buy > .premise, .pdp .buy > .hk-rating, .pdp .buy > .pdp-price, .pdp .buy > .st-style, .pdp .buy > .st-tier { order: 0; }
+  .pdp .buy > #st-cta { order: 1; align-self: stretch; margin-block: 10px 14px; }
+  .pdp .buy > .tabby-promo, .pdp .buy > .tamara-promo, .pdp .buy > .hk-welcome-card, .pdp .buy > .st-cp-card, .pdp .buy > .st-style { align-self: stretch; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Story page: cover and details side by side, as on desktop. */
+  .pdp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+  /* Homepage: words on one side, price and buttons on the other, under the photo. */
+  .hero.hx .hero-media { aspect-ratio: 2 / 1; }
+  .hero.hx .hero-copy { max-width: none; padding-block: 8px 32px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 36px; align-items: start;
+    grid-template-areas: "h buy" "l cta" "v rate" "v pay" "v ."; grid-template-rows: auto auto auto auto 1fr; }
+  .hero.hx .hero-copy > h1 { grid-area: h; }
+  .hero.hx .hero-copy > .lede { grid-area: l; font-size: 15.5px; line-height: 1.55; }
+  .hero.hx .hero-copy > .vx-hero-value { grid-area: v; margin-top: 14px; }
+  .hero.hx .hero-copy > .hx-buy { grid-area: buy; margin-top: 8px; }
+  .hero.hx .hero-copy > .hx-ctas { grid-area: cta; margin-top: 0; flex-direction: column; }
+  .hero.hx .hero-copy > .hx-ctas .btn { width: 100%; }
+  .hero.hx .hero-copy > .hx-rating { grid-area: rate; text-align: start; margin-top: 14px; }
+  .hero.hx .hero-copy > .hx-bnpl { grid-area: pay; }
+  .hero.hx .hero-copy > .hand { display: none; }
+}
