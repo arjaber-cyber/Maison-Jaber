@@ -138,13 +138,19 @@
       var b = document.createElement('button'); b.type = 'button'; b.textContent = '★';
       b.setAttribute('aria-label', n + T.en.star);
       b.addEventListener('click', function () {
-        ratings[key] = n;
-        Array.prototype.forEach.call(box.children, function (c, k) { c.classList.toggle('on', k < n); c.setAttribute('aria-pressed', k < n ? 'true' : 'false'); });
-        box.parentNode.classList.remove('missing'); $('err').textContent = '';
+        setStars(box, key, n);
       });
       box.appendChild(b);
     })(i);
   });
+  function setStars(box, key, n) {
+        ratings[key] = n;
+        Array.prototype.forEach.call(box.children, function (c, k) { c.classList.toggle('on', k < n); c.setAttribute('aria-pressed', k < n ? 'true' : 'false'); });
+        box.parentNode.classList.remove('missing'); $('err').textContent = '';
+  }
+  /* A star tapped in the email (&r=1..5) arrives already chosen for the story question. */
+  var pre = /^[1-5]$/.test(qs.get('r') || '') ? Number(qs.get('r')) : 0;
+  if (pre) setStars(document.querySelector('.qrow[data-key="story"] .stars'), 'story', pre);
   $('comment').addEventListener('input', function () { $('comment').parentNode.classList.remove('missing'); $('err').textContent = ''; });
 
   $('form').addEventListener('submit', function (e) {

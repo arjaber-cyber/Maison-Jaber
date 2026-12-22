@@ -18,7 +18,7 @@
 
 const crypto = require('crypto');
 const { sendEmail, OWNER_INBOX, SITE_URL } = require('./_email');
-const { feedbackThanks, feedbackAlert, orderLang, parseItems } = require('./_templates');
+const { feedbackThanks, feedbackAlert, orderLang, parseItems, sharedStoryTitle } = require('./_templates');
 const { SUPABASE_URL, SUPABASE_KEY } = require('./_pricing');
 
 const H = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' };
@@ -97,9 +97,11 @@ exports.handler = async (event) => {
       const o = await loadOrder((event.queryStringParameters || {}).t);
       if (!o) return json(404, { error: 'not_found' });
       const info = orderInfo(o);
+      // What the customer sees: no admin notes from manual orders, no title that fits only one of the books.
+      const shown = { story: sharedStoryTitle(parseItems(o), 'en') };
       const fb = (await sb(`customer_feedback?order_id=eq.${o.id}&select=id&limit=1`))[0];
-      if (fb) return json(200, { ...info, submitted: true });
-      return json(200, { ...info, submitted: false });
+      if (fb) return json(200, { ...info, ...shown, submitted: true });
+      return json(200, { ...info, ...shown, submitted: false });
     }
     if (event.httpMethod !== 'POST') return json(405, { error: 'method' });
 
