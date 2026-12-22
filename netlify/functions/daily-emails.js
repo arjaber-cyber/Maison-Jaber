@@ -4,6 +4,8 @@
 //   1. Feedback request to customers whose book was delivered 3+ days ago
 //      (once per order, tracked in orders.review_requested_at). The email links
 //      to feedback.html; no discount is offered for feedback.
+//   1b. ONE reminder 5+ days later if there is still no feedback (orders.review_reminded_at).
+//      Does nothing until supabase/2026-12-feedback-reminder.sql has been run.
 //   2. A "needs attention" summary to the team inbox (info@): late orders,
 //      unpaid orders and new contact messages.
 //
@@ -13,9 +15,12 @@ const { sendEmail, OWNER_INBOX, SITE_URL } = require('./_email');
 const { reviewRequest, teamDigest } = require('./_templates');
 const { SUPABASE_URL } = require('./_pricing');
 const { normalizeStage } = require('./_stages');
+const R = require('./_recovery');
 
 const REVIEW_AFTER_DAYS = 3;
 const REVIEW_MAX_AGE_DAYS = 30; // never ask about books delivered long ago
+const REMIND_AFTER_DAYS = 5;
+const REMIND_MAX_AGE_DAYS = 60;
 const SLA = { received: 1, ai_production: 2, printing: 4, back_from_printing: 1, with_courier: 7 }; // same targets as the dashboard
 const LABEL = { received: 'Received', ai_production: 'AI production', printing: 'At the printer', back_from_printing: 'Back from printing', with_courier: 'With delivery company' };
 const DAY = 86400000;
@@ -59,6 +64,37 @@ exports.handler = async () => {
     }
   } catch (e) { log.push('reviews: ' + e.message); console.error('daily-emails reviews', e); }
 
+  // ---- 1b) One reminder, only where there is still no feedback ----
+  let remindersSent = 0;
+  try {
+    const from = new Date(now - REMIND_MAX_AGE_DAYS * DAY).toISOString(), to = new Date(now - REMIND_AFTER_DAYS * DAY).toISOString();
+    const asked = await get(`orders?order_status=eq.delivered&review_reminded_at=is.null&review_requested_at=gte.${from}&review_requested_at=lte.${to}&select=*&order=review_requested_at.desc&limit=200`);
+    if (asked.length) {
+      const answered = new Set((await get('customer_feedback?select=order_id&limit=10000')).map(f => f.order_id));
+      let arTitles = {};
+      try { (await get('stories?select=slug,title_ar')).forEach(x => { if (x.title_ar) arTitles[x.slug] = x.title_ar; }); } catch {}
+      const seen = new Set(); // two orders, one inbox: one reminder
+      for (const o of asked) {
+        const email = R.normEmail(o.email);
+        if (!email || !o.tracking_token || !real(o) || o.payment_status === 'refunded' || answered.has(o.id)) continue;
+        // Mark first (only if still unmarked), so a retry can never email twice.
+        const m = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${o.id}&review_reminded_at=is.null`, { method: 'PATCH', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify({ review_reminded_at: new Date().toISOString() }) });
+        const rows = await m.json().catch(() => []);
+        if (!m.ok || !rows.length || seen.has(email)) continue;
+        seen.add(email);
+        const undo = () => fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${o.id}`, { method: 'PATCH', headers: H, body: JSON.stringify({ review_reminded_at: null }) });
+        try {
+          if (await R.isUnsubscribed(email)) continue;
+          const unsub = R.unsubscribeUrl(email);
+          const mail = reviewRequest(o, arTitles, { reminder: true, unsubscribeUrl: unsub });
+          const r = await sendEmail({ to: o.email, subject: mail.subject, html: mail.html, headers: unsub ? { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined });
+          if (r.sent) remindersSent++; else await undo();
+        } catch (e) { await undo(); throw e; }
+        if (remindersSent >= 50) break;
+      }
+    }
+  } catch (e) { log.push('reminders: ' + e.message); console.error('daily-emails reminders', e); }
+
   // ---- 2) Team digest ----
   try {
     const active = await get(`orders?order_status=not.in.(delivered,cancelled)&select=order_number,full_name,email,order_status,status_updated_at,created_at,stage_history,payment_status,order_type&limit=1000`);
@@ -77,5 +113,5 @@ exports.handler = async () => {
     await sendEmail({ to: OWNER_INBOX, subject: mail.subject, html: mail.html });
   } catch (e) { log.push('digest: ' + e.message); console.error('daily-emails digest', e); }
 
-  return { statusCode: 200, body: `Feedback emails sent: ${reviewsSent}.${log.length ? ' Problems: ' + log.join('; ') : ''}` };
+  return { statusCode: 200, body: `Feedback emails sent: ${reviewsSent}. Reminders: ${remindersSent}.${log.length ? ' Problems: ' + log.join('; ') : ''}` };
 };

@@ -63,7 +63,7 @@
       <div class="qrow" data-key="story"><p class="q" id="q2"></p><div class="stars"></div></div>
       <div class="qrow" data-key="print"><p class="q" data-t="q3">Print quality and packaging</p><div class="stars"></div></div>
       <div class="qrow" data-key="delivery"><p class="q" data-t="q4">Ordering and delivery</p><div class="stars"></div></div>
-      <div class="qrow" data-key="comment"><p class="q" data-t="q5">Anything you'd like to share?</p>
+      <div class="qrow" data-key="comment"><p class="q" data-t="q5">Anything you'd like to share? (optional)</p>
         <textarea id="comment" maxlength="2000"></textarea></div>
 
       <p class="decl" data-t="decl">By submitting, you agree Hikaya may use your ratings and comments in our promotions. We never show your name, the names in the book, or anything that identifies you.</p>
@@ -86,10 +86,10 @@
       forStory: function (c, s) { return (c ? c + "'s story" : 'Your story') + (s ? ' · ' + s : ''); },
       q1: 'How likely are you to recommend Hikaya?',
       q2: function (c) { return c ? 'The story and how much it looked like ' + c : 'The story and how the characters looked'; },
-      q3: 'Print quality and packaging', q4: 'Ordering and delivery', q5: "Anything you'd like to share?",
+      q3: 'Print quality and packaging', q4: 'Ordering and delivery', q5: "Anything you'd like to share? (optional)",
       ph: function () { return 'What we loved most was…'; },
       decl: "By submitting, you agree Hikaya may use your ratings and comments in our promotions. We never show your name, the names in the book, or anything that identifies you.",
-      submit: 'Submit', sending: 'Sending…', missing: 'Answer all questions first', server: "Something went wrong. Please try again in a moment.",
+      submit: 'Submit', sending: 'Sending…', missing: 'Please rate all four first', server: "Something went wrong. Please try again in a moment.",
       thanks: 'Thank you 💛', thanksText: 'Your feedback means a lot to us and helps us make every Hikaya book even more special.',
       browse: 'Browse stories', star: ' out of 5'
     },
@@ -98,10 +98,10 @@
       forStory: function (c, s) { return (c ? 'قصة ' + c : 'قصتكم') + (s ? ' · ' + s : ''); },
       q1: 'ما مدى احتمال أن توصوا بحكاية لأصدقائكم؟',
       q2: function (c) { return c ? 'القصة ومدى شبهها بـ' + c : 'القصة وشكل الشخصيات'; },
-      q3: 'جودة الطباعة والتغليف', q4: 'الطلب والتوصيل', q5: 'شاركونا رأيكم',
+      q3: 'جودة الطباعة والتغليف', q4: 'الطلب والتوصيل', q5: 'شاركونا رأيكم (اختياري)',
       ph: function () { return 'أكثر ما أعجبنا…'; },
       decl: 'بإرسال التقييم، توافقون على أن تستخدم حكاية تقييماتكم وتعليقاتكم في عروضها، دون ذكر اسمكم أو الأسماء في الكتاب أو أي معلومة تدل عليكم',
-      submit: 'أرسلوا التقييم', sending: 'جارٍ الإرسال…', missing: 'أجيبوا على كل الأسئلة أولاً', server: 'حدث خطأ، حاولوا مرة أخرى بعد قليل',
+      submit: 'أرسلوا التقييم', sending: 'جارٍ الإرسال…', missing: 'قيّموا الأسئلة الأربعة أولاً', server: 'حدث خطأ، حاولوا مرة أخرى بعد قليل',
       thanks: 'شكراً لكم 💛', thanksText: 'رأيكم يعني لنا الكثير ويساعدنا على أن نجعل كل كتاب من حكاية أجمل',
       browse: 'تصفّحوا القصص', star: ' من 5'
     }
@@ -138,13 +138,19 @@
       var b = document.createElement('button'); b.type = 'button'; b.textContent = '★';
       b.setAttribute('aria-label', n + T.en.star);
       b.addEventListener('click', function () {
-        ratings[key] = n;
-        Array.prototype.forEach.call(box.children, function (c, k) { c.classList.toggle('on', k < n); c.setAttribute('aria-pressed', k < n ? 'true' : 'false'); });
-        box.parentNode.classList.remove('missing'); $('err').textContent = '';
+        setStars(box, key, n);
       });
       box.appendChild(b);
     })(i);
   });
+  function setStars(box, key, n) {
+        ratings[key] = n;
+        Array.prototype.forEach.call(box.children, function (c, k) { c.classList.toggle('on', k < n); c.setAttribute('aria-pressed', k < n ? 'true' : 'false'); });
+        box.parentNode.classList.remove('missing'); $('err').textContent = '';
+  }
+  /* A star tapped in the email (&r=1..5) arrives already chosen for the story question. */
+  var pre = /^[1-5]$/.test(qs.get('r') || '') ? Number(qs.get('r')) : 0;
+  if (pre) setStars(document.querySelector('.qrow[data-key="story"] .stars'), 'story', pre);
   $('comment').addEventListener('input', function () { $('comment').parentNode.classList.remove('missing'); $('err').textContent = ''; });
 
   $('form').addEventListener('submit', function (e) {
@@ -152,7 +158,7 @@
     var ok = true;
     document.querySelectorAll('.qrow').forEach(function (row) {
       var k = row.getAttribute('data-key');
-      var good = k === 'comment' ? $('comment').value.trim().length > 0 : ratings[k] > 0;
+      var good = k === 'comment' || ratings[k] > 0; // the comment is optional
       row.classList.toggle('missing', !good); if (!good) ok = false;
     });
     if (!ok) { $('err').textContent = t('missing'); return; }

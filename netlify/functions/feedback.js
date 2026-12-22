@@ -8,7 +8,7 @@
 //      -> { ok, lang }
 //
 // Rules:
-//  - All four ratings (1-5) and the comment are required.
+//  - All four ratings (1-5) are required; the comment is optional (Dec 2026).
 //  - One feedback per order. Submitting again just shows the thank-you.
 //  - No discount code is issued for feedback (removed Nov 2026); the customer
 //    gets a short thank-you email instead.
@@ -18,7 +18,7 @@
 
 const crypto = require('crypto');
 const { sendEmail, OWNER_INBOX, SITE_URL } = require('./_email');
-const { feedbackThanks, feedbackAlert, orderLang, parseItems } = require('./_templates');
+const { feedbackThanks, feedbackAlert, orderLang, parseItems, sharedStoryTitle } = require('./_templates');
 const { SUPABASE_URL, SUPABASE_KEY } = require('./_pricing');
 
 const H = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' };
@@ -97,9 +97,11 @@ exports.handler = async (event) => {
       const o = await loadOrder((event.queryStringParameters || {}).t);
       if (!o) return json(404, { error: 'not_found' });
       const info = orderInfo(o);
+      // What the customer sees: no admin notes from manual orders, no title that fits only one of the books.
+      const shown = { story: sharedStoryTitle(parseItems(o), 'en') };
       const fb = (await sb(`customer_feedback?order_id=eq.${o.id}&select=id&limit=1`))[0];
-      if (fb) return json(200, { ...info, submitted: true });
-      return json(200, { ...info, submitted: false });
+      if (fb) return json(200, { ...info, ...shown, submitted: true });
+      return json(200, { ...info, ...shown, submitted: false });
     }
     if (event.httpMethod !== 'POST') return json(405, { error: 'method' });
 
@@ -109,7 +111,7 @@ exports.handler = async (event) => {
     const r = p.ratings || {};
     const q = { q_recommend: rating(r.recommend), q_story: rating(r.story), q_print: rating(r.print), q_delivery: rating(r.delivery) };
     const comment = String(p.comment || '').trim().slice(0, 2000);
-    if (Object.values(q).some(v => v == null) || !comment) return json(400, { error: 'incomplete' });
+    if (Object.values(q).some(v => v == null)) return json(400, { error: 'incomplete' });
 
     const info = orderInfo(o);
     const email = String(o.email || '').trim().toLowerCase() || null;
@@ -119,7 +121,7 @@ exports.handler = async (event) => {
     try {
       row = (await sb('customer_feedback', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({
         order_id: o.id, order_number: o.order_number, email, lang: info.lang, child_name: info.childName || null,
-        story: info.story || null, country: o.country || null, ...q, comment,
+        story: info.story || null, country: o.country || null, ...q, comment: comment || null,
       }) }))[0];
     } catch (e) {
       if (e.code !== '23505') throw e;
@@ -138,7 +140,7 @@ exports.handler = async (event) => {
       await notify(`feedback-low:${o.order_number}`, 'feedback_low', `😟 LOW FEEDBACK SCORE ${o.order_number}`, [
         `Recommend ${q.q_recommend}/5 · Story ${q.q_story}/5 · Print ${q.q_print}/5 · Delivery ${q.q_delivery}/5`,
         `${o.full_name || 'Customer'}${o.phone ? ' · ' + o.phone : ''}${info.story ? ' · ' + info.story : ''}`,
-        `"${comment.slice(0, 220)}${comment.length > 220 ? '…' : ''}"`,
+        comment ? `"${comment.slice(0, 220)}${comment.length > 220 ? '…' : ''}"` : 'No comment left',
       ]);
       const mail = feedbackAlert({ order: o, info, q, comment, adminUrl: `${SITE_URL}admin.html#feedback` });
       await sendEmail({ to: OWNER_INBOX, subject: mail.subject, html: mail.html }).catch(e => console.error('feedback alert email', e && e.message));

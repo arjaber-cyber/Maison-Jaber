@@ -476,42 +476,73 @@ function delayNotice(order, newDate, note) {
   };
 }
 
-/* ---------------- Feedback request (3 days after delivery) ----------------
-   Links to feedback.html with the order's private token. 4 ratings + a comment.
-   No discount is offered for feedback. */
-const feedbackUrl = o => `${SITE_URL}feedback.html?t=${encodeURIComponent((o && o.tracking_token) || '')}`;
-function reviewRequest(order, arTitles) {
+/* ---------------- Feedback request (3 days after delivery) + ONE reminder ----------------
+   Links to feedback.html with the order's private token. The five stars in the email open the form
+   with the story rating already chosen (&r=1..5); nothing is saved until the customer submits.
+   No discount is offered for feedback. (Dec 2026: stars, mixed-order titles, "Hi," with no name, reminder.) */
+const feedbackUrl = (o, r) => `${SITE_URL}feedback.html?t=${encodeURIComponent((o && o.tracking_token) || '')}${r ? '&r=' + r : ''}`;
+/* Titles of these carry admin notes (e.g. "(40th birthday)"), so customers never see them. */
+const PRIVATE_TITLES = ['completely-customised-story', 'printing-only'];
+/* The one story title that is true for the WHOLE order, or '' (custom book, or different books). */
+function sharedStoryTitle(items, lang, arTitles) {
+  const list = items.filter(Boolean);
+  if (!list.length || list.some(i => !i.story || PRIVATE_TITLES.includes(i.slug))) return '';
+  const t = [...new Set(list.map(i => storyTitle(i, lang, arTitles)))];
+  return t.length === 1 ? t[0] : '';
+}
+/* Manual orders can hold a label instead of a name ("Omani family", "WhatsApp customer"): never greet with it. */
+const greetName = full => (/\b(whats\s?app|customer|family|hikaya|offer|order)\b|عائلة|عميل/i.test(String(full || '')) ? '' : firstName(full, 'ar'));
+/* "diyanti" -> "Diyanti"; names that already have capitals, and Arabic names, stay as typed. */
+const capName = n => String(n || '').replace(/^\p{Ll}/u, c => c.toUpperCase());
+const feedbackStars = (order, lang) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="margin:0 0 12px;"><tr>${[1, 2, 3, 4, 5].map(n =>
+  `<td style="padding:0 3px;"><a href="${esc(feedbackUrl(order, n))}" aria-label="${tr(lang, `${n} out of 5`, `${n} من 5`)}" style="display:inline-block; padding:4px; font-family:Arial,sans-serif; font-size:34px; line-height:36px; color:#E8A33D; text-decoration:none;">&#9733;</a></td>`).join('')}</tr></table>`;
+
+/* reviewRequest(order, arTitles)                                  first request
+   reviewRequest(order, arTitles, { reminder: true, unsubscribeUrl })  the single follow-up */
+function reviewRequest(order, arTitles, opts) {
+  const { reminder = false, unsubscribeUrl = null } = opts || {};
   const lang = orderLang(order);
-  const first = esc(firstName(order.full_name, lang));
-  const items = parseItems(order);
-  const names = [...new Set(items.map(i => i.childName).filter(Boolean))];
-  // Completely Customised Story / printing-only titles carry admin notes (e.g. "(40th birthday)"), so the email says "your Hikaya story" for them.
-  const titles = [...new Set(items.filter(i => i && !['completely-customised-story', 'printing-only'].includes(i.slug)).map(i => storyTitle(i, lang, arTitles)).filter(Boolean))];
+  const first = esc(capName(greetName(order.full_name)));
+  const items = parseItems(order).filter(Boolean);
+  const names = [...new Set(items.map(i => capName(i.childName)).filter(Boolean))];
   const one = names.length === 1;
-  const who = one ? esc(names[0]) : names.length ? esc(names.join(' & ')) : '';
-  const title = titles.length === 1 ? esc(titles[0]) : '';
+  const many = items.length > 1;
+  const who = names.length ? names.map(esc).join(tr(lang, ' and ', ' و')) : '';
+  const title = esc(sharedStoryTitle(items, lang, arTitles));
   const story = title
-    ? tr(lang, `<em>${title}</em>`, `«${title}»`)
-    : tr(lang, 'your Hikaya story', 'قصة حكاية');
+    ? tr(lang, `<em>${title}</em>`, `قصة «${title}»`)
+    : many ? tr(lang, 'your Hikaya books', 'كتب حكاية') : tr(lang, 'your Hikaya book', 'كتاب حكاية');
+  const intro = reminder
+    ? tr(lang,
+      `We wrote to you after your delivery and would still love to know how ${who || 'everyone'} liked ${story}${/[!?]$/.test(title) ? '' : '.'}`,
+      `راسلناكم بعد وصول طلبكم، وما زلنا نودّ أن نعرف رأي ${who || 'الجميع'} في ${story}`)
+    : tr(lang,
+      `We hope ${who || 'everyone'} loved ${story} 💛`,
+      who ? `نتمنى أن ${many ? 'تكون كتب حكاية قد نالت' : title ? 'تكون ' + story + ' قد نالت' : 'يكون كتاب حكاية قد نال'} إعجاب ${who} 💛` : `نتمنى أن يكون الجميع قد استمتع بقراءة ${story} 💛`);
   const body = [
     ui.eyebrow(tr(lang, 'How did we do?', 'كيف كانت التجربة؟'), lang),
-    ui.h(tr(lang, `Hi ${first},`, first ? `مرحباً ${first}،` : 'مرحباً،'), lang),
+    ui.h(first ? tr(lang, `Hi ${first},`, `مرحباً ${first}،`) : tr(lang, 'Hi,', 'مرحباً،'), lang),
+    ui.p(intro, lang),
     ui.p(tr(lang,
-      `We hope ${who || 'everyone'} loved ${story} and every character in it 💛`,
-      `نتمنى أن تكون ${title ? 'قصة ' + story : story} قد أسعدت ${who || 'الجميع'} وأن تكون شخصياتها قد نالت إعجابكم 💛`), lang),
-    ui.p(tr(lang,
-      'Every Hikaya book is one of a kind, so we\'d really love to know what you thought.',
-      'كل كتاب من حكاية فريد من نوعه، لذلك يهمنا كثيراً أن نعرف رأيكم'), lang),
-    ui.p(`<strong>${tr(lang, 'It only takes 30 seconds.', 'لن يستغرق الأمر أكثر من 30 ثانية')}</strong>`, lang),
-    ui.button(feedbackUrl(order), tr(lang, `Rate ${one ? who + '\'s' : 'your'} story &rarr;`, one ? `قيّموا قصة ${who} &larr;` : 'قيّموا قصتكم &larr;'), lang),
+      'We\'re a small UAE team and we read every reply. What you tell us shapes the next book we make.',
+      'نحن فريق صغير في الإمارات ونقرأ كل رد، ورأيكم يساعدنا على تحسين الكتاب القادم'), lang),
+    ui.p(`<strong>${tr(lang, many ? 'How were the stories? Tap a star to start.' : 'How was the story? Tap a star to start.', many ? 'كيف كانت القصص؟ اضغطوا على نجمة للبدء' : 'كيف كانت القصة؟ اضغطوا على نجمة للبدء')}</strong>`, lang).replace('margin:0 0 12px', 'margin:0 0 4px'),
+    feedbackStars(order, lang),
+    ui.button(feedbackUrl(order), tr(lang, 'Share your feedback &rarr;', 'شاركونا رأيكم &larr;'), lang),
     ui.sign(lang),
     ui.p(tr(lang,
       'Your ratings and comments may be used anonymously in Hikaya promotions. We never share your name, the names in the book, or anything that identifies you.',
       'قد نستخدم تقييماتكم وتعليقاتكم في عروض حكاية دون ذكر اسمكم أو الأسماء في الكتاب أو أي معلومة تدل عليكم'), lang, true),
+    reminder ? ui.p(tr(lang, 'This is the only reminder we\'ll send.', 'هذا هو التذكير الوحيد الذي سنرسله')
+      + (unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" style="color:#8E7A68;">${tr(lang, 'Unsubscribe', 'إلغاء الاشتراك')}</a>` : ''), lang, true) : '',
   ].join('');
+  const books = tr(lang, many ? 'books' : 'book', many ? 'كتب' : 'كتاب');
+  const subject = reminder
+    ? tr(lang, one ? `Did ${names[0]} enjoy the ${books}? 💛` : `Did you enjoy your Hikaya ${books}? 💛`, one ? `هل ${many ? 'نالت كتب' : 'نال كتاب'} حكاية إعجاب ${names[0]}؟ 💛` : `هل ${many ? 'نالت كتب' : 'نال كتاب'} حكاية إعجابكم؟ 💛`)
+    : tr(lang, one ? `How did ${names[0]} like the ${books}? 💛` : `How did you like your Hikaya ${books}? 💛`, one ? `ما رأي ${names[0]} في ${books} حكاية؟ 💛` : `ما رأيكم في ${books} حكاية؟ 💛`);
   return {
-    subject: tr(lang, one ? `How did ${names[0]} like their story? 💛` : 'How did you like your Hikaya story? 💛', one ? `كيف كانت قصة ${names[0]}؟ 💛` : 'كيف كانت قصتكم؟ 💛'),
-    html: emailShell(body, { lang, preheader: tr(lang, 'Tell us what you thought of the story, it takes 30 seconds.', 'شاركونا رأيكم في القصة خلال 30 ثانية') }),
+    subject,
+    html: emailShell(body, { lang, preheader: tr(lang, 'Tap a star to tell us. We read every reply.', 'اضغطوا على نجمة لتخبرونا، نحن نقرأ كل رد') }),
   };
 }
 
@@ -544,7 +575,7 @@ function feedbackAlert({ order, info, q, comment, adminUrl }) {
       ['Customer', esc(order.full_name || '') + (order.email ? `<br><span style="font-weight:400;">${esc(order.email)}</span>` : '')],
       ['Child / story', esc([info.childName, info.story].filter(Boolean).join(' · ') || '-')],
       ...Object.keys(lbl).map(k => [lbl[k], `${'★'.repeat(q[k])}${'☆'.repeat(5 - q[k])} &nbsp;${q[k]}/5${q[k] <= 3 ? ' ⚠️' : ''}`]),
-      ['Comment', esc(comment)],
+      ['Comment', esc(comment) || 'No comment left'],
     ]),
     ui.p('A quick personal message usually turns this around.', 'en', true),
     ui.button(adminUrl, 'Open feedback in the dashboard &rarr;'),
@@ -635,4 +666,4 @@ function welcomeOffer(lang, amount) {
   };
 }
 
-module.exports = { welcomeOffer, savedProgress, coverPreview, trackCode, photoRequest, delayNotice, reviewRequest, feedbackThanks, feedbackAlert, newsletterWelcome, teamDigest, welcome, paymentNotCompleted, orderPrinting, orderCancelled, orderConfirmed, orderShipped, orderDelivered, cartReminder, contactReceived, orderLang, parseItems, countryName };
+module.exports = { sharedStoryTitle, welcomeOffer, savedProgress, coverPreview, trackCode, photoRequest, delayNotice, reviewRequest, feedbackThanks, feedbackAlert, newsletterWelcome, teamDigest, welcome, paymentNotCompleted, orderPrinting, orderCancelled, orderConfirmed, orderShipped, orderDelivered, cartReminder, contactReceived, orderLang, parseItems, countryName };
