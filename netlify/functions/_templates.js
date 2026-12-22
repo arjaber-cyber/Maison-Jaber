@@ -575,7 +575,7 @@ function feedbackAlert({ order, info, q, comment, adminUrl }) {
       ['Customer', esc(order.full_name || '') + (order.email ? `<br><span style="font-weight:400;">${esc(order.email)}</span>` : '')],
       ['Child / story', esc([info.childName, info.story].filter(Boolean).join(' · ') || '-')],
       ...Object.keys(lbl).map(k => [lbl[k], `${'★'.repeat(q[k])}${'☆'.repeat(5 - q[k])} &nbsp;${q[k]}/5${q[k] <= 3 ? ' ⚠️' : ''}`]),
-      ['Comment', esc(comment)],
+      ['Comment', esc(comment) || 'No comment left'],
     ]),
     ui.p('A quick personal message usually turns this around.', 'en', true),
     ui.button(adminUrl, 'Open feedback in the dashboard &rarr;'),

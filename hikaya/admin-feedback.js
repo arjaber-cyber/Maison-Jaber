@@ -58,10 +58,10 @@
       <article class="fb-item ${low(r) ? 'low' : ''}" data-id="${r.id}">
         <div class="fb-top"><b>${esc(r.child_name || 'Customer')}</b>${r.story ? ` · ${esc(r.story)}` : ''}<span>${when(r.created_at)} · ${esc(r.order_number || '')} · ${r.lang === 'ar' ? 'Arabic' : 'English'}</span></div>
         <div class="fb-scores">${AREAS.map(([k, l]) => `<div><span>${l}</span>${stars(r[k])}</div>`).join('')}</div>
-        <blockquote class="fb-comment" dir="auto">${esc(r.comment)}</blockquote>
+        ${r.comment ? `<blockquote class="fb-comment" dir="auto">${esc(r.comment)}</blockquote>` : '<p class="vz-note">Ratings only, no comment</p>'}
         <div class="fb-actions">
           <label><input type="checkbox" data-promo ${r.use_in_promos ? 'checked' : ''}/> Use in promotions</label>
-          <button type="button" class="op-btn ghost" data-copy>Copy anonymous quote</button>
+          ${r.comment ? '<button type="button" class="op-btn ghost" data-copy>Copy anonymous quote</button>' : ''}
           <span class="fb-meta">${esc(r.email || '')}${r.discount_code ? ` · code ${esc(r.discount_code)}` : ''}</span>
         </div>
       </article>`).join('') : `<p class="vz-empty">${n ? 'Nothing matches this filter.' : 'No feedback yet. The first emails go out 3 days after an order is marked Delivered.'}</p>`;
@@ -89,7 +89,7 @@
         } catch (_) { e.target.checked = !want; alert('Could not save. Try again.'); }
         e.target.disabled = false;
       });
-      el.querySelector('[data-copy]').addEventListener('click', e => {
+      el.querySelector('[data-copy]')?.addEventListener('click', e => {
         const who = r.lang === 'ar' ? `ولي أمر من ${({ UAE: 'الإمارات', Saudi: 'السعودية', Qatar: 'قطر', Kuwait: 'الكويت', Bahrain: 'البحرين', Oman: 'عُمان' })[r.country] || 'الخليج'}` : `Parent from ${COUNTRY[r.country] || 'the GCC'}`;
         const text = `“${r.comment}” — ${who}`;
         const done = () => { e.target.textContent = 'Copied ✓'; setTimeout(() => { e.target.textContent = 'Copy anonymous quote'; }, 1600); };
