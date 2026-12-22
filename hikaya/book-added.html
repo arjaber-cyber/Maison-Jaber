@@ -203,7 +203,9 @@
     const swatch = document.getElementById('item-swatch');
     swatch.className = 'swatch ' + (last.theme || 'courage');
     window.hikayaCart.coverFor(last).then(url => window.hikayaCart.paintCover(swatch, url));
-    document.getElementById('item-name').textContent = last.story || 'Your story';
+    const nameEl = document.getElementById('item-name');
+    nameEl.textContent = last.story || 'Your story';
+    if (last.id) { nameEl.setAttribute('data-item-title', last.id); window.hikayaCart.paintTitles(); }
     const tt = (k, f) => { try { return (window.hikayaT && window.hikayaT(k)) || f; } catch (_) { return f; } };
     const setMeta = () => {
       const band = last.ageEdition ? String(last.ageEdition).split('-') : null;
@@ -266,7 +268,7 @@
       const inCartTitles = new Set(cart.map(i => i.story));
       const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const nameOf = s => (window.Hikaya ? window.Hikaya.titlePlain(s) : s.title);
-      const suggestions = all.filter(s => s.active !== false && !inCart.has(s.slug) && !inCartTitles.has(s.title)).slice(0, 3);
+      const suggestions = all.filter(s => s.active !== false && !inCart.has(s.slug) && !inCartTitles.has(s.title)).sort((a, b) => (window.Hikaya && window.Hikaya.shopRank ? window.Hikaya.shopRank(a) - window.Hikaya.shopRank(b) : 0)).slice(0, 3);
       if (!suggestions.length) return;
       document.getElementById('cross-sell').style.display = 'block';
       const grid = document.getElementById('cross-sell-grid');

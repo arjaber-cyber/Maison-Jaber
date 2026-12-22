@@ -309,12 +309,15 @@ function inOccasion(s, k) {
 }
 // Occasion merchandising, same rule as the shop (chrome.js occasionRank): other seasons' stories go to the back.
 const SEASONS = { christmas: s => (s.occasions || []).includes("christmas") || /christmas/i.test(s.slug || ""), nationalday: s => /national-day/i.test(s.slug || "") };
-// Shop order (3 Dec 2026), same rule as chrome.js shopRank: Customised Story first, Christmas stories next (until 25 Dec), then the rest.
-const CHRISTMAS_FIRST_UNTIL = "2026-12-26";
+// Shop order, same rule as chrome.js shopRank: Customised Story first; seasonal stories lead only while a book can still arrive
+// in time (Christmas 1 Nov-17 Dec, UAE National Day 1-24 Nov, UTC month-day) and go to the back out of season.
+const SEASON_LEAD = { christmas: ["11-01", "12-17"], nationalday: ["11-01", "11-24"] };
 function shopRank(s) {
   if (s && s.custom_story) return 0;
-  if (new Date().toISOString().slice(0, 10) < CHRISTMAS_FIRST_UNTIL && SEASONS.christmas(s)) return 1;
-  return 2;
+  const md = new Date().toISOString().slice(5, 10);
+  const k = Object.keys(SEASONS).find(x => SEASONS[x](s || {}));
+  if (!k) return 2;
+  return md >= SEASON_LEAD[k][0] && md <= SEASON_LEAD[k][1] ? 1 : 3;
 }
 function occasionRank(list, k) {
   if (!k) return list;

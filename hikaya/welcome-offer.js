@@ -9,6 +9,7 @@
      mouse heads for the tab bar to leave.
    - NOT for visitors who came from Google/Bing/other search without an ad click (SEO-safe:
      organic search visitors never see it during that visit), and never for bots.
+   - Once per visit, and never on the Completely Customised Story page (the code is not valid there).
    - Not again for 14 days after "No thanks", and never again after signing up or ordering.
    - Not while another dialog is open (cover preview, menus, cookie options), and not while the cookie banner
      is still on screen (it waits until the visitor has answered it).
@@ -77,7 +78,13 @@
   function isBot() {
     return navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || '');
   }
+  // The first-order code is not valid on the Completely Customised Story, so its page never offers it.
+  const onCustomStory = () => /[?&](s|slug|story)=completely-customised-story(&|$)/.test(location.search);
+  // Once per visit: if they move on without answering, it does not follow them from page to page.
+  const K_SEEN = 'hk_wo_seen';
+  const seenThisVisit = () => { try { return sessionStorage.getItem(K_SEEN) === '1'; } catch (e) { return false; } };
   function blockedByState() {
+    if (seenThisVisit() || onCustomStory()) return true;
     const s = store.get(K_STATE);
     if (!s) return false;
     if (s.done || s.ordered) return true;
@@ -214,6 +221,7 @@
     root.addEventListener('submit', onSubmit);
     document.addEventListener('keydown', onKey);
     store.set(K_STATE, Object.assign({}, store.get(K_STATE), { shown: Date.now() }));
+    try { sessionStorage.setItem(K_SEEN, '1'); } catch (e) {}
     track('welcome_popup_view');
     setTimeout(() => { const b = root && root.querySelector('.wo-x'); if (b) b.focus({ preventScroll: true }); }, 350);
   }

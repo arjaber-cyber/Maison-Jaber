@@ -164,6 +164,7 @@ window.HIKAYA_BUNDLE_TIERS = [
     img.src = url;
   }
   function paintCovers(root, selector) {
+    paintTitles(root);
     const cart = getCart();
     (root || document).querySelectorAll(selector).forEach(el => {
       const item = cart.find(i => i.id === el.dataset.itemId);
@@ -171,10 +172,26 @@ window.HIKAYA_BUNDLE_TIERS = [
     });
   }
 
+  /* Story titles in the page language (Dec 2026). A cart item stores the English title, so on the Arabic site
+     cart, checkout and "added to cart" showed English titles. Elements carry data-item-title="<item id>". */
+  function paintTitles(root) {
+    const els = (root || document).querySelectorAll('[data-item-title]');
+    if (!els.length) return;
+    const cart = getCart();
+    const isAr = () => document.documentElement.lang === 'ar';
+    els.forEach(el => {
+      const item = cart.find(i => i.id === el.getAttribute('data-item-title'));
+      if (!item) return;
+      if (!isAr()) { if (item.story) el.textContent = item.story; return; }
+      storyFor(item).then(s => { if (s && s.title_ar && isAr()) el.textContent = String(s.title_ar).replace(/\[NAME\]/g, item.childName || 'الاسم'); });
+    });
+  }
+  document.addEventListener('hikaya:langchange', () => setTimeout(paintTitles, 0));
+
   window.hikayaCart = {
     getCart, addToCart, removeFromCart, clearCart, updateItem,
     bundleTierFor, bundleTotalFor, computeCartPricing, fixedPriceOf, updateCartBadges,
-    loadStories, storyFor, coverFor, paintCover, paintCovers,
+    loadStories, storyFor, coverFor, paintCover, paintCovers, paintTitles,
   };
 
   document.addEventListener('DOMContentLoaded', updateCartBadges);

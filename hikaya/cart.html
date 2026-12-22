@@ -270,7 +270,7 @@
       <div class="cart-item" data-id="${item.id}" data-clarity-mask="true">
         <a class="cover ${item.theme}" data-item-id="${item.id}" href="${editHref(item)}" aria-label="${escH(t('ce.edit_aria', 'Edit this book'))}"></a>
         <div class="info">
-          <h3><a class="item-edit-title" href="${editHref(item)}">${item.story}</a></h3>
+          <h3><a class="item-edit-title" data-item-title="${item.id}" href="${editHref(item)}">${item.story}</a></h3>
           <div class="meta">${item.childName ? item.childName + ' · ' : ''}${item.ageEdition ? ageLabel(item.ageEdition) + ' · ' : ''}${t('qa.book_' + BL.norm(item.bookLanguage), BL.bookLabel(item.bookLanguage))}</div>
           ${msgHtml(item)}
           ${item.extraCharacterName ? `<div class="meta" style="color:var(--coral);">+ ${item.extraCharacterName} (real photo)</div>` : ''}
@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     var sec = document.getElementById('sibling'); if (!cart.length) { sec.hidden = true; return; }
     var inCart = cart.map(function (i) { return i.story; });
     var all = await H.loadCatalog();
-    var list = all.filter(function (s) { return inCart.indexOf(s.title) < 0; }).slice(0, 3);
+    var list = all.filter(function (s) { return inCart.indexOf(s.title) < 0; }).sort(function (a, b) { return H.shopRank(a) - H.shopRank(b); }).slice(0, 3);
     document.getElementById('sib-list').innerHTML = list.map(function (s) {
       return '<li><a href="' + H.esc(H.storyHref(s)) + '">' + H.coverHtml(s) + '<span><b>' + H.titleHtml(s) + '</b><small>' + H.esc(H.ageText(s.age_bands)) + '</small></span></a></li>';
     }).join('');

@@ -534,7 +534,7 @@
   /* "Includes someone special" (Nov 2026, messaging only): stories where family members can join the
      child. Source of truth is family.js (HikayaFamily.STORIES); this copy is used on pages that don't load
      family.js. Keep the two lists in step. */
-  const FAMILY_FALLBACK = { 'house-of-missing-things': ['mother', 'father'], 'grandpas-wild-safari': ['grandfather'], 'the-christmas-list': ['mother', 'grandmother'], 'the-last-box': ['mother'], 'just-one-more': ['mother', 'father'], 'royal-garden-gathering': ['teacher', 'friend'] };
+  const FAMILY_FALLBACK = { 'house-of-missing-things': ['mother', 'father'], 'grandpas-wild-safari': ['grandfather'], 'the-christmas-list': ['mother', 'grandmother'], 'the-last-box': ['mother'], 'just-one-more': ['mother', 'father'], 'royal-garden-gathering': ['teacher', 'friend'], 'uae-national-day': ['father'], 'leave-it-to-me': ['mother'], 'my-dad-my-hero': ['father'] };
   const FAMILY_LABELS = { mother: { en: 'Mum', ar: 'الأم' }, father: { en: 'Dad', ar: 'الأب' }, grandfather: { en: 'Grandpa', ar: 'الجد' }, grandmother: { en: 'Grandma', ar: 'الجدة' }, teacher: { en: 'Teacher', ar: 'المعلّمة' }, friend: { en: 'Friend', ar: 'الصديقة' } };
   function familyRoles(slug) { const map = (window.HikayaFamily && window.HikayaFamily.STORIES) || FAMILY_FALLBACK; return (map[slug] || []).slice(); }
   function familyCopy(slug) {
@@ -631,14 +631,17 @@
      UAE National Day and Christmas books. Tags stay as they are (nothing leaves the catalogue); on an occasion page,
      stories tied to a different season simply move to the back. KEEP IN SYNC with netlify/edge-functions/hikaya-seo.js. */
   const SEASONS = { christmas: s => (s.occasions || []).includes('christmas') || /christmas/i.test(s.slug || ''), nationalday: s => /national-day/i.test(s.slug || '') };
-  /* Shop order (3 Dec 2026): the Completely Customised Story always comes first, then the Christmas stories
-     (until 25 Dec), then everything else in its usual order. Used as the first sort key on the homepage shelves,
-     the stories page ("Featured" sort), age pages and "they may also love". KEEP IN SYNC with hikaya-seo.js. */
-  const CHRISTMAS_FIRST_UNTIL = '2026-12-26';
+  /* Shop order: the Completely Customised Story always comes first. Seasonal stories lead only while a book can still
+     arrive in time, and go to the back out of season (22 Dec 2026): Christmas 1 Nov-17 Dec, UAE National Day 1-24 Nov.
+     Dates are UTC month-day. Used as the first sort key on the homepage shelves, the stories page ("Featured" sort),
+     age pages and "they may also love". KEEP IN SYNC with hikaya-seo.js. */
+  const SEASON_LEAD = { christmas: ['11-01', '12-17'], nationalday: ['11-01', '11-24'] };
   function shopRank(s) {
     if (s && s.custom_story) return 0;
-    if (new Date().toISOString().slice(0, 10) < CHRISTMAS_FIRST_UNTIL && SEASONS.christmas(s)) return 1;
-    return 2;
+    const md = new Date().toISOString().slice(5, 10);
+    const k = Object.keys(SEASONS).find(x => SEASONS[x](s || {}));
+    if (!k) return 2;
+    return md >= SEASON_LEAD[k][0] && md <= SEASON_LEAD[k][1] ? 1 : 3;
   }
   /* 3D cartoon style (3 Dec 2026): only stories with cartoon_option on (the Completely Customised Story). */
   const CARTOON_COVER_FALLBACK = 'https://maison-jaber.com/story-assets/completely-customised-story/cover-3d.jpg';
@@ -994,7 +997,8 @@
       const title = name ? t('ux.wb_t', 'Welcome back, {name}’s book is waiting').replace('{name}', name) : t('ux.wb_t0', 'Welcome back, your book is waiting');
       const more = cart.length > 1 ? ' ' + t('ux.co_more', '+ {n} more').replace('{n}', cart.length - 1) : '';
       el.setAttribute('aria-label', title);
-      el.innerHTML = `<div class="wrap"><div class="hk-wb-in"><span class="hk-wb-cv" data-wb-cv></span><div class="hk-wb-tx"><b>${esc(title)}</b><span>${esc(t('ux.wb_d', '{story} · all details saved').replace('{story}', (last.story || '') + more))}</span></div><a class="hk-wb-go" href="checkout.html" data-wb-go>${esc(t('ux.wb_btn', 'Continue'))}</a><button type="button" class="hk-wb-x" data-wb-close aria-label="${esc(t('ux.wb_close', 'Dismiss'))}">×</button></div></div>`;
+      el.innerHTML = `<div class="wrap"><div class="hk-wb-in"><span class="hk-wb-cv" data-wb-cv></span><div class="hk-wb-tx"><b>${esc(title)}</b><span>${esc(t('ux.wb_d', '{story} · all details saved').replace('{story}', '\u0001')).replace('\u0001', `<bdi data-item-title="${esc(last.id || '')}">${esc(last.story || '')}</bdi>${esc(more)}`)}</span></div><a class="hk-wb-go" href="checkout.html" data-wb-go>${esc(t('ux.wb_btn', 'Continue'))}</a><button type="button" class="hk-wb-x" data-wb-close aria-label="${esc(t('ux.wb_close', 'Dismiss'))}">×</button></div></div>`;
+      if (window.hikayaCart && window.hikayaCart.paintTitles) window.hikayaCart.paintTitles(el);
       const cv = el.querySelector('[data-wb-cv]');
       if (cv && window.hikayaCart && window.hikayaCart.coverFor) window.hikayaCart.coverFor(last).then(u => { if (u && window.hikayaCart.paintCover) window.hikayaCart.paintCover(cv, u); }).catch(() => {});
     } catch (_) {}

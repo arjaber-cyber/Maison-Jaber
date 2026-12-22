@@ -391,8 +391,8 @@
   P.legal_privacy_t = { en: 'Privacy Policy', ar: 'سياسة الخصوصية' };
   P.legal_terms_t = { en: 'Terms of Service', ar: 'شروط الخدمة' };
   P.legal_refund_t = { en: 'Refund Policy', ar: 'سياسة الاسترداد' };
-  P.legal_updated = { en: 'Last updated: October 2026', ar: 'آخر تحديث: أكتوبر 2026' };
-  P.privacy_updated = { en: 'Last updated: November 2026', ar: 'آخر تحديث: نوفمبر 2026' };
+  P.legal_updated = { en: 'Last updated: December 2026', ar: 'آخر تحديث: ديسمبر 2026' };
+  P.privacy_updated = { en: 'Last updated: December 2026', ar: 'آخر تحديث: ديسمبر 2026' };
   P.terms_updated = { en: 'Last updated: December 2026', ar: 'آخر تحديث: ديسمبر 2026' };
 })();
 (function () {
@@ -483,7 +483,7 @@
     cont: { en: 'Continue', ar: 'متابعة' },
     add_cart: { en: 'Add to cart · {price}', ar: 'أضف إلى السلة · {price}' },
     nx_t: { en: 'What happens next', ar: 'ماذا يحدث بعد ذلك' },
-    nx1: { en: 'Checkout: pay securely by card, Apple Pay or Google Pay. Your order is confirmed once payment goes through.', ar: 'الدفع: ادفع بأمان بالبطاقة أو Apple Pay أو Google Pay، ويتأكد طلبك فور نجاح الدفع' },
+    nx1: { en: 'Checkout: pay securely by card, Apple Pay or Google Pay, or with Tabby or Tamara on UAE orders. Your order is confirmed once payment goes through.', ar: 'الدفع: ادفع بأمان بالبطاقة أو Apple Pay أو Google Pay، أو عبر تابي أو تمارا لطلبات الإمارات، ويتأكد طلبك فور نجاح الدفع' },
     nx2: { en: 'We create and print: our team illustrates {name} into the story and prints the hardcover.', ar: 'الصنع والطباعة: يرسم فريقنا {name} داخل القصة ويطبع الكتاب بغلاف مقوّى' },
     nx3: { en: 'Delivered gift-boxed: {eta}.', ar: 'التوصيل في علبة هدايا: {eta}' },
     check_note: { en: 'You can preview the cover before ordering. Once you order, we create and print the full book, so please check the name, age and photo now. Need a change after ordering? Contact us quickly and we will update it if production has not started.', ar: 'يمكنك معاينة الغلاف قبل الطلب، وبعد الطلب نُنشئ الكتاب كاملًا ونطبعه، لذا تأكد من الاسم والعمر والصورة الآن، وإن احتجت إلى تعديل بعد الطلب فتواصل معنا سريعًا وسنعدّله إن لم يبدأ الإنتاج' },
@@ -797,6 +797,7 @@
     news_sending: { en: 'Signing you up…', ar: 'جارٍ تسجيلك…' },
     news_ok: { en: "You're on the list. Check your inbox for a welcome note.", ar: 'تم تسجيلك، ستجد رسالة ترحيب في بريدك' },
     news_err: { en: 'Something went wrong. Please try again.', ar: 'حدث خطأ ما، يرجى المحاولة مرة أخرى' },
+    name_req: { en: "Please enter your child's first name", ar: 'يرجى كتابة الاسم الأول لطفلك' },
     name_err: { en: 'Please use letters only (no numbers or symbols), up to 20 characters.', ar: 'يرجى استخدام الحروف فقط (بدون أرقام أو رموز) وبحد أقصى 20 حرفًا' },
   };
   /* Book-language rules, photo permission, checkout confirmations and one-box order tracking (Oct 2026) */

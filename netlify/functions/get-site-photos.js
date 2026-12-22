@@ -21,7 +21,9 @@ exports.handler = async () => {
     }
     const rows = await res.json();
     const overrides = {};
-    rows.forEach(r => { overrides[r.filename] = r.url; });
+    // Rows that point at an old Netlify preview copy of this site are skipped (Dec 2026): the same photos are in the
+    // site itself, and the preview copy can disappear at any time.
+    rows.forEach(r => { if (!/--maison-jaber-comingsoon\.netlify\.app\//i.test(r.url || '')) overrides[r.filename] = r.url; });
     return { statusCode: 200, headers: { 'Cache-Control': 'public, max-age=60' }, body: JSON.stringify({ overrides, tableReady: true }) };
   } catch (err) {
     console.error('get-site-photos error:', err);
