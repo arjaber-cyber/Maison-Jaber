@@ -512,7 +512,7 @@
           <div class="field full"><label class="field-label" for="child-name"><span data-i18n="personalize.child_name">Child's first name</span><span class="req-mark">*</span></label><input type="text" id="child-name" name="child_name" placeholder="e.g. Adam" required maxlength="20" autocomplete="off" aria-describedby="child-name-error" data-i18n-placeholder="personalize.child_name_ph" /><p class="field-error" id="child-name-error" role="alert" hidden></p></div>
           <div class="field"><label class="field-label" for="child-age"><span data-i18n="personalize.child_age">Child's age</span><span class="req-mark">*</span></label><input type="number" id="child-age" name="child_age" min="2" max="10" step="1" inputmode="numeric" placeholder="e.g. 5" data-i18n-placeholder="personalize.child_age_ph" aria-describedby="child-age-error" /><p class="field-error" id="child-age-error" role="alert" hidden></p></div>
           <div class="field">
-            <span class="field-label" id="gender-label" data-i18n="personalize.gender_label">Which pronouns should we use?</span>
+            <span class="field-label" id="gender-label" data-i18n="personalize.gender_label">Who's the hero?</span><span class="req-mark" id="gender-req">*</span>
             <div class="gender-toggle" role="group" aria-labelledby="gender-label">
               <button type="button" class="gender-btn" data-value="boy" aria-pressed="false">
                 <svg viewBox="0 0 24 24" stroke-width="1.8" fill="none"><circle cx="12" cy="8" r="4.5"/><path d="M5 21c1.2-4.2 4-6.5 7-6.5s5.8 2.3 7 6.5"/></svg>
@@ -523,6 +523,7 @@
                 <span data-i18n="personalize.gender_girl">She / her</span>
               </button>
             </div>
+            <p class="field-error" id="child-gender-error" role="alert" hidden></p>
             <input type="hidden" id="child-gender" name="child_gender" />
           </div>
         </div>
@@ -1330,11 +1331,19 @@
   ageInputEl.addEventListener('blur', () => { if (String(ageInputEl.value).trim()) ageTouched = true; renderAge(false); });
 
   // --- Gender toggle ---
+  // Needed for every collection story (22 Dec 2026: it could be skipped without a word). Optional on the Completely
+  // Customised Story, whose hero can be a grown-up or a couple.
+  function genderOk() { return isCustomStory() || !!document.getElementById('child-gender').value; }
+  function showGenderError(on) {
+    const el = document.getElementById('child-gender-error'); if (!el) return;
+    el.hidden = !on; el.textContent = on ? t('qa.gender_req', 'Please choose boy or girl') : '';
+  }
   document.querySelectorAll('.gender-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.gender-btn').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('selected'); btn.setAttribute('aria-pressed', 'true');
       document.getElementById('child-gender').value = btn.dataset.value;
+      showGenderError(false); checkDetailsComplete();
       if (accReady) renderWizardProgress();
     });
   });
@@ -1782,6 +1791,7 @@
       else if (extraCharChoice === 'yes' && !extraPhotoFiles.some(p => p.status === 'verified') && !keptExtraActive()) extraCharOk = false;
     }
 
+    const gReq = document.getElementById('gender-req'); if (gReq) gReq.hidden = isCustomStory();
     // Per-step Next button gating.
     const changeLink = document.getElementById('summary-change-story'); if (changeLink) changeLink.hidden = !storyChosen;
     const storyNextBtn = document.getElementById('story-next-btn');
@@ -1789,7 +1799,7 @@
     const detailsNextBtn = document.getElementById('details-next-btn');
     const ageOk = ageState().ok;
     // Stays tappable so a tap explains what is missing (goNext shows the message); only looks inactive until ready.
-    if (detailsNextBtn) { detailsNextBtn.disabled = false; detailsNextBtn.classList.toggle('is-waiting', !(nameOk() && ageOk)); }
+    if (detailsNextBtn) { detailsNextBtn.disabled = false; detailsNextBtn.classList.toggle('is-waiting', !(nameOk() && ageOk && genderOk())); }
     const photoNextBtn = document.getElementById('photo-next-btn');
     const consentBox = document.getElementById('photo-consent-box');
     if (consentBox) consentBox.hidden = photoFiles.length === 0;
@@ -1815,6 +1825,7 @@
     const ready = storyChosen
       && nameOk()
       && ageOk
+      && genderOk()
       && photoOk
       && extraCharOk
       && famOk()
@@ -1873,7 +1884,7 @@
     const info = STORY_CATALOG[storyChosen];
     switch (step) {
       case 'story': return !!storyChosen;
-      case 'details': return nameOk() && ageState().ok;
+      case 'details': return nameOk() && ageState().ok && genderOk();
       case 'photo': return photoLater || keptPhotoActive() || (photoFiles.some(p => p.status === 'verified') && document.getElementById('photo-consent').checked);
       case 'family': return famOk();
       case 'custom': return customOk();
@@ -2018,6 +2029,7 @@
       if (!nameOk()) { showNameError(true); nameInput.focus(); return; }
       const st = renderAge(true);
       if (!st.ok) { ageTouched = true; ageInputEl.focus(); return; }
+      if (!genderOk()) { showGenderError(true); const g = document.querySelector('.gender-btn'); if (g) g.focus(); return; }
     }
     if (fromStep === 'story' && !document.getElementById('story-input').value) return;
     const steps = activeSteps();

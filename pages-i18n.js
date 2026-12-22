@@ -797,6 +797,7 @@
     news_sending: { en: 'Signing you up…', ar: 'جارٍ تسجيلك…' },
     news_ok: { en: "You're on the list. Check your inbox for a welcome note.", ar: 'تم تسجيلك، ستجد رسالة ترحيب في بريدك' },
     news_err: { en: 'Something went wrong. Please try again.', ar: 'حدث خطأ ما، يرجى المحاولة مرة أخرى' },
+    gender_req: { en: 'Please choose boy or girl', ar: 'يرجى اختيار ولد أو بنت' },
     name_req: { en: "Please enter your child's first name", ar: 'يرجى كتابة الاسم الأول لطفلك' },
     name_err: { en: 'Please use letters only (no numbers or symbols), up to 20 characters.', ar: 'يرجى استخدام الحروف فقط (بدون أرقام أو رموز) وبحد أقصى 20 حرفًا' },
   };
