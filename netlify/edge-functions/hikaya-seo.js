@@ -15,6 +15,7 @@
 // To change a page's Google title or description, edit PAGES below.
 
 import { AR_H1, AR_FAQ, AR_TEXT, EN_TEXT } from "../shared/ar-seo-data.js";
+import { STORY_COPY } from "../shared/story-copy.js";
 
 const SITE = "https://maison-jaber.com";
 const BASE = SITE + "/hikaya/";
@@ -111,7 +112,7 @@ export const PAGES = {
   "help.html": {
     en: {
       title: "FAQs: Personalisation, Delivery & Gifting | Hikaya",
-      desc: "How Hikaya personalised books work: photos and privacy, 5 book languages, gift packaging, and delivery times and prices across the UAE and GCC.",
+      desc: "How Hikaya personalised books work: photos and privacy, 6 book languages, gift packaging, and delivery times and prices across the UAE and GCC.",
     },
     ar: {
       title: "الأسئلة الشائعة: التخصيص والتوصيل والهدايا | حكاية",
@@ -238,13 +239,15 @@ const SITE_LINKS = [
   ["index.html", "Home", "الرئيسية"], ["stories.html", "All stories", "جميع القصص"], ["age-groups.html", "Stories by age", "القصص حسب العمر"],
   ["gifts.html", "Personalised gifts", "هدايا مخصصة"], ["free-cover-preview.html", "Free cover preview", "معاينة الغلاف المجانية"], ["gift-birthday.html", "Birthday gifts", "هدايا عيد الميلاد"], ["gift-eid-ramadan.html", "Eid & Ramadan gifts", "هدايا العيد ورمضان"],
   ["gift-christmas.html", "Christmas gifts", "هدايا الكريسماس"], ["gift-new-sibling.html", "New sibling gifts", "هدايا المولود الجديد"], ["gift-first-day-of-school.html", "First day of school", "أول يوم في المدرسة"],
-  ["guides.html", "Gift guides", "أدلة الهدايا"], ["personalised-books-uae.html", "UAE", "الإمارات"], ["personalised-books-saudi-arabia.html", "Saudi Arabia", "السعودية"],
+  ["guides.html", "Gift guides", "أدلة الهدايا"], ["story.html?s=completely-customised-story", "Completely customised story", "القصة المخصّصة بالكامل"], ["personalised-storybooks-for-adults.html", "Storybooks for adults", "قصص مخصصة للكبار"], ["personalised-books-uae.html", "UAE", "الإمارات"], ["personalised-books-saudi-arabia.html", "Saudi Arabia", "السعودية"],
   ["personalised-books-qatar.html", "Qatar", "قطر"], ["personalised-books-kuwait.html", "Kuwait", "الكويت"], ["personalised-books-bahrain.html", "Bahrain", "البحرين"],
   ["personalised-books-oman.html", "Oman", "عُمان"], ["our-world.html", "Our World", "عالمنا"], ["about.html", "Our Story", "قصتنا"], ["help.html", "FAQs", "الأسئلة الشائعة"], ["contact.html", "Contact", "تواصل معنا"],
 ];
+// English page -> its separate Arabic file (keep in sync with chrome.js SEPARATE_AR).
+const SEPARATE_AR = { "personalised-storybooks-for-adults.html": "personalised-storybooks-for-adults-ar.html" };
 function siteLinksHtml(l) {
-  const q = l === "ar" ? "?lang=ar" : "";
-  return `<nav class="ssr-links" aria-label="${l === "ar" ? "روابط الموقع" : "Site links"}"><ul>${SITE_LINKS.map(([f, en, ar]) => `<li><a href="${f}${q}">${esc(l === "ar" ? ar : en)}</a></li>`).join("")}</ul></nav>`;
+  const href = f => l !== "ar" ? f : SEPARATE_AR[f] || f + (f.includes("?") ? "&amp;lang=ar" : "?lang=ar");
+  return `<nav class="ssr-links" aria-label="${l === "ar" ? "روابط الموقع" : "Site links"}"><ul>${SITE_LINKS.map(([f, en, ar]) => `<li><a href="${href(f)}">${esc(l === "ar" ? ar : en)}</a></li>`).join("")}</ul></nav>`;
 }
 
 const AGE_BANDS = ["2-4", "4-6", "6-8"];
@@ -283,7 +286,8 @@ async function loadStories() {
     });
     if (!r.ok) return STORIES; // keep the last good copy, if any
     const rows = await r.json();
-    if (Array.isArray(rows)) { STORIES = rows; STORIES_AT = Date.now(); }
+    // Completely Customised Story: no age groups on its page, cards or age pages (15 Dec 2026).
+    if (Array.isArray(rows)) { STORIES = rows.map(s => (s && s.custom_story) ? { ...s, age_bands: [], age_ranges: null } : s); STORIES_AT = Date.now(); }
     return STORIES;
   } catch (_) {
     return STORIES;
@@ -327,8 +331,9 @@ const firstLine = (s, l) => { const p = storyPremise(s, l); const m = p.match(/^
 // JavaScript still see every story, its cover and a link. The page script replaces them on load.
 // Same cover sizes as the shop (chrome.js coverHtml): 600px JPG, 900px WebP, 1200px JPG.
 const coverSrcset = (cover, sizes) => ` srcset="${esc(cover.replace(/\.jpg$/, "-600.jpg"))} 600w, ${esc(cover.replace(/\.jpg$/, "-900.webp"))} 900w, ${esc(cover)} 1200w" sizes="${sizes}" onerror="this.onerror=null;this.removeAttribute('srcset')"`;
-function cardsHtml(list, l) {
-  return list.map(s => {
+// eager: how many covers at the start load straight away (All stories: they are in the first screen on phones).
+function cardsHtml(list, l, eager = 0) {
+  return list.map((s, i) => {
     const t = storyTitle(s, l);
     const cover = (l === "ar" && s.cover_image_url_ar) || s.cover_image_url || "";
     const shop = /\/story-assets\/[^/]+\/cover(-ar)?\.jpg$/.test(cover);
@@ -337,7 +342,7 @@ function cardsHtml(list, l) {
     const href = `story.html?s=${encodeURIComponent(s.slug)}${l === "ar" ? "&amp;lang=ar" : ""}`;
     const alt = l === "ar" ? `غلاف ${t}` : `Cover of ${t}`;
     const line = firstLine(s, l);
-    return `<li class="story-card"><div class="cover">${small ? `<img src="${esc(small)}"${set} alt="${esc(alt)}" loading="lazy" decoding="async" width="560" height="560" />` : ""}</div><div class="body"><h3><a href="${href}">${esc(t)}</a></h3>${line ? `<p class="line">${esc(line)}</p>` : ""}</div></li>`;
+    return `<li class="story-card"><div class="cover">${small ? `<img src="${esc(small)}"${set} alt="${esc(alt)}"${i < eager ? (i ? "" : ' fetchpriority="high"') : ' loading="lazy"'} decoding="async" width="560" height="560" />` : ""}</div><div class="body"><h3><a href="${href}">${esc(t)}</a></h3>${line ? `<p class="line">${esc(line)}</p>` : ""}</div></li>`;
   }).join("");
 }
 
@@ -429,6 +434,7 @@ function arHref(href, pageUrl) {
   if (u.origin !== SITE || !/^\/hikaya\//.test(u.pathname)) return null;
   const page = u.pathname.slice("/hikaya/".length);
   if (page && (!/^[a-z0-9-]+\.html$/i.test(page) || PRIVATE_PAGES.test(page))) return null;
+  if (SEPARATE_AR[page]) return raw.replace(page, SEPARATE_AR[page]).replace(/&/g, "&amp;");
   if (/-ar\.html$/i.test(page)) return null; // a dedicated Arabic page (e.g. adults -ar) is its own canonical: no ?lang=ar (21 Dec 2026)
   if (u.searchParams.get("lang") === "ar") return null;
   u.searchParams.set("lang", "ar");
@@ -438,7 +444,8 @@ function arHref(href, pageUrl) {
   return (base + "?" + u.searchParams.toString() + u.hash).replace(/&/g, "&amp;");
 }
 function arLinks(body, pageUrl) {
-  return body.replace(/(<a\b[^>]*?\shref=")([^"]*)(")/gi, (m, a, href, b) => {
+  return body.replace(/(<a\b[^>]*?\shref=")([^"]*)("[^>]*)/gi, (m, a, href, b) => {
+    if (/\shreflang=/i.test(m)) return m; // a link that names its own language stays as written
     const n = arHref(href, pageUrl);
     return n ? a + n + b : m;
   });
@@ -538,8 +545,13 @@ function storyPageFill(html, s, all, l) {
   const ages = [ageTextL(bands, l), s.page_count ? String(tAr("pg.pages")).replace("{n}", s.page_count) : ""].filter(Boolean).join(" · ");
   const chips = [...new Set((s.moments || []).map(m => tAr("home6.th_" + m) || tAr("pg.w_" + (groupOf(m) || "courage"))).filter(Boolean))];
   const learns = [...new Set((s.moments || []).map(m => groupOf(m) || "courage"))].slice(0, 4).map(g => tAr("pg.w_" + g)).filter(Boolean);
-  const happens = ar ? arPunct(localized(s.synopsis, "ar") || s.description_ar || storyPremise(s, "ar"))
+  const copy = STORY_COPY[s.slug];
+  const happens = copy ? copy[l] : ar ? arPunct(localized(s.synopsis, "ar") || s.description_ar || storyPremise(s, "ar"))
     : (localized(s.synopsis, "en") || (s.description && s.description !== storyPremise(s, "en") ? s.description : storyPremise(s, "en")));
+  const fixed = Number(s.fixed_price_aed) > 0 ? Number(s.fixed_price_aed) : 0;
+  // 169 vs 199, same line as browse.js renderPrice(): what the price covers, or a link to the written-from-scratch book.
+  const up = String(tAr("cs.pdp_upsell")).split("{price}");
+  const tier = `<p class="st-tier" id="st-tier">${s.custom_story ? esc(tAr("cs.pdp_what")) : `<a href="story.html?s=completely-customised-story">${esc(up[0])}<bdi>AED 199</bdi>${esc(up[1] || "")} <span aria-hidden="true">→</span></a>`}</p>`;
   const band = bands[0];
   const inBand = x => { if (!band) return true; const [lo, hi] = band.split("-").map(Number); const bs = (x.age_bands && x.age_bands.length) ? x.age_bands : ["2-8"]; return bs.some(b => { const [a, z] = String(b).split("-").map(Number); return a < hi && z > lo; }); };
   const more = (all || []).filter(x => x.slug !== s.slug && inBand(x)).sort((a, b) => shopRank(a) - shopRank(b) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0)).slice(0, 10);
@@ -547,7 +559,21 @@ function storyPageFill(html, s, all, l) {
   html = html.replace('<p class="ages" id="st-ages"></p>', `<p class="ages" id="st-ages">${esc(ages)}</p>`);
   if (chips.length) html = html.replace('<ul class="chips" id="st-chips"></ul>', `<ul class="chips" id="st-chips">${chips.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`);
   if (cover) html = html.replace('<div class="main" id="st-main"></div>', `<div class="main" id="st-main"><div class="cover"><img src="${esc(cover)}"${/\/story-assets\/[^/]+\/cover(-ar)?\.jpg$/.test(cover) ? coverSrcset(cover, "(max-width: 767px) 100vw, 46vw") : ""} alt="${esc(String(tAr("lx.cover_alt")).replace("{title}", title))}" fetchpriority="high" decoding="async" width="560" height="560" /></div></div>`);
-  html = html.replace('<div class="pdp-price" id="st-price"></div>', `<div class="pdp-price" id="st-price"><span class="now">${UAE.now}</span><span class="was"><span class="sr-only">${esc(tAr("lx.was"))} </span>${UAE.was}</span></div>`);
+  html = html.replace('<div class="pdp-price" id="st-price"></div>', `<div class="pdp-price" id="st-price">${fixed ? `<span class="now">AED ${fixed}</span>` : `<span class="now">${UAE.now}</span><span class="was"><span class="sr-only">${esc(tAr("lx.was"))} </span>${UAE.was}</span>`}</div>${tier}`);
+  // Completely Customised Story: flat price, no bundle discount, no cover preview "how it works" link (same rules as browse.js).
+  if (fixed) html = html.replace(/<span data-st-price>[\s\S]*?<\/span><\/span>/, `<span data-st-price><span class="hk-now">AED ${fixed}</span></span>`);
+  if (s.no_discount || s.custom_story || fixed) html = html.replace(/<p class="bundle"[^>]*>[\s\S]*?<\/p>/, "");
+  if (s.custom_story) html = html.replace(/<p class="cp-try"[^>]*>[\s\S]*?<\/p>/, "");
+  // "What gets personalised": same rows as browse.js.
+  const row = (a, b) => `<li><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`;
+  const rows = ["p_name", "p_photo", "p_pronouns", "p_dedication"].map(k => row(tAr("pg." + k), tAr("pg." + k + "_d")));
+  if (s.has_extra_character && s.extra_character_name) rows.push(row(tAr("pg.p_extra"), String(tAr("pg.p_extra_d")).replace("{who}", s.extra_character_name)));
+  if (s.custom_story) rows.push(row(tAr("cs.pdp_brief"), tAr("cs.pdp_brief_d")), row(tAr("cs.pdp_chars"), tAr("cs.pdp_chars_d")));
+  html = html.replace('<ul class="plist" id="st-personal"></ul>', `<ul class="plist" id="st-personal">${rows.join("")}</ul>`);
+  // "Inside the book" stays hidden when the story has its Look inside book (browse.js does the same), so no empty heading is served.
+  if (s.custom_story || ((s.preview_images || []).some(Boolean) && cover)) {
+    html = html.replace('<section class="sec two-col">', '<section class="sec two-col one-col">').replace('<div id="inside-col">', '<div id="inside-col" hidden>');
+  }
   html = html.replace('<a class="btn btn-primary" id="st-cta" href="personalize.html"', `<a class="btn btn-primary" id="st-cta" href="personalize.html?story=${encodeURIComponent(s.slug)}"`);
   if (happens) html = html.replace('<p class="prose" id="st-happens"></p>', `<p class="prose" id="st-happens">${esc(happens)}</p>`);
   if (learns.length) html = html.replace('<ul class="learn" id="st-learns"></ul>', `<ul class="learn" id="st-learns">${learns.map(l => `<li><span>${esc(l)}</span></li>`).join("")}</ul>`);
@@ -665,6 +691,13 @@ async function seoPage(request, context, state) {
       meta = lang === "ar"
         ? { title: `${tAr} | قصة مخصصة باسم طفلك | حكاية`, desc: fitDesc(`${tAr}: قصة مخصصة يكون طفلك بطلها باسمه وصورته، بغلاف مقوّى في علبة هدية مع التوصيل في الإمارات والخليج`, [lineAr && `- ${lineAr}`, noteAr && `- ${noteAr}`], 160) }
         : { title: `${tEn} – Personalised Children's Book | Hikaya`, desc: fitDesc(`${tEn}: a personalised storybook starring your child.${agesEn} Hardcover, gift-boxed, UAE & GCC delivery.`, [lineEn, noteEn && noteEn.replace(/[.!]?$/, ".")], 160) };
+      // Google cuts titles at about 60 characters: long story names get a shorter ending (22 Dec 2026).
+      if (lang === "en") meta.title = [` – Personalised Children's Book | Hikaya`, " – Personalised Book | Hikaya", " | Personalised Book"].map(x => tEn + x).find(x => x.length <= 60) || tEn;
+      if (s.custom_story) {
+        meta = lang === "ar"
+          ? { title: "قصة مخصّصة بالكامل نكتبها لطفلك | حكاية", desc: "نكتب ونرسم كتابًا فريدًا من الصفر حول فكرتكم وعائلتكم وأسمائكم وصوركم، بأسلوب واقعي أو كرتوني ثلاثي الأبعاد، بغلاف مقوّى في علبة هدية" }
+          : { title: "Custom Storybook Written for Your Child | Hikaya", desc: "We write and illustrate a book from scratch around your idea, family, names and photos. Realistic or 3D cartoon style, hardcover and gift-boxed." };
+      }
       html = html.replace('<h1 id="st-title"></h1>', `<h1 id="st-title">${esc(lang === "ar" ? tAr : tEn)}</h1>`);
       html = html.replace('<p class="premise" id="st-premise"></p>', `<p class="premise" id="st-premise">${esc(lang === "ar" ? premAr : premEn)}</p>`);
       image = (lang === "ar" && s.cover_image_url_ar) || s.cover_image_url || null;
@@ -682,7 +715,7 @@ async function seoPage(request, context, state) {
         sku: "HIKAYA-" + slug,
         category: "Personalised children's books",
         brand: { "@type": "Brand", name: BRAND_EN },
-        audience: { "@type": "PeopleAudience", suggestedMinAge: bands.length ? Number(bands[0].split("-")[0]) : 2, suggestedMaxAge: bands.length ? Number(bands[bands.length - 1].split("-")[1]) : 8 },
+        ...(s.custom_story ? {} : { audience: { "@type": "PeopleAudience", suggestedMinAge: bands.length ? Number(bands[0].split("-")[0]) : 2, suggestedMaxAge: bands.length ? Number(bands[bands.length - 1].split("-")[1]) : 8 } }),
         offers: {
           "@type": "Offer",
           url: offerUrl,
@@ -733,7 +766,7 @@ async function seoPage(request, context, state) {
     const all = loaded && loaded.length ? [...loaded].sort((a, b) => shopRank(a) - shopRank(b) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.sort_order || 0) - (b.sort_order || 0)) : loaded;
     if (all && all.length) {
       if (file === "stories.html") {
-        html = html.replace(/(<ul class="sgrid" id="grid" aria-busy="true">)[\s\S]*?(<\/ul>)/, (m, a, b) => a + cardsHtml(all, lang) + b);
+        html = html.replace(/(<ul class="sgrid" id="grid" aria-busy="true">)[\s\S]*?(<\/ul>)/, (m, a, b) => a + cardsHtml(all, lang, 2) + b);
       } else {
         const occ = GIFT_OCC[file];
         let list = occ ? all.filter(s => inOccasion(s, occ)) : all.slice();
@@ -770,6 +803,9 @@ async function seoPage(request, context, state) {
     html = setTag(html, /<meta property="og:description"[^>]*>/i, `<meta property="og:description" content="${esc(meta.desc)}" />`, true);
   }
   if (image) html = setTag(html, /<meta property="og:image" [^>]*>/i, `<meta property="og:image" content="${esc(image)}" />`, true);
+  // Pages without their own share image use the Hikaya one, so links on WhatsApp and social never show blank (22 Dec 2026).
+  else if (!/<meta property="og:image"/i.test(html)) html = html.replace("</head>", `<meta property="og:image" content="${BASE}images/og-hikaya.jpg" />\n<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />\n</head>`);
+  if (!/<meta property="og:type"/i.test(html)) html = html.replace("</head>", '<meta property="og:type" content="website" />\n</head>');
   html = setTag(html, /<link rel="canonical"[^>]*>/i, `<link rel="canonical" href="${esc(canon)}" />`, true);
   html = setTag(html, /<meta property="og:url"[^>]*>/i, `<meta property="og:url" content="${esc(canon)}" />`, true);
 
@@ -829,7 +865,10 @@ async function seoPage(request, context, state) {
     });
   }
 
+  // The story copy for browse.js, both languages, so what visitors read is what Google read.
+  const sc = isStory && storyRow && STORY_COPY[storyRow.slug];
   const extra = [
+    ...(sc ? [`<script>window.HK_STORY_COPY=${JSON.stringify({ slug: storyRow.slug, en: sc.en, ar: sc.ar }).replace(/</g, "\\u003c")}</script>`] : []),
     `<meta name="hk-seo-lang" content="${lang}" />`,
     `<meta property="og:locale" content="${lang === "ar" ? "ar_AE" : "en_AE"}" />`,
     `<meta property="og:locale:alternate" content="${lang === "ar" ? "en_AE" : "ar_AE"}" />`,

@@ -62,7 +62,7 @@
       if (so === 'featured') { list = sortFeatured(list); if (oc && H.occasionRank) list = H.occasionRank(list, oc); } // other seasons last (19 Nov 2026)
       if (so === 'newest') list = [...list].sort((x, y) => String(y.created_at || '').localeCompare(String(x.created_at || '')) || (y.sort_order || 0) - (x.sort_order || 0));
       if (so === 'az') list = [...list].sort((x, y) => H.titlePlain(x).localeCompare(H.titlePlain(y), H.lang()));
-      grid.innerHTML = list.map(s => H.cardHtml(s)).join('');
+      grid.innerHTML = list.map((s, i) => H.cardHtml(s, 'li', i < 2 ? (i ? 'eager' : 'high') : '')).join(''); // first covers are in the first screen: no lazy loading
       count.textContent = list.length === 1 ? t('pg.count_one', '1 story') : tpl(t('pg.count', '{n} stories'), { n: list.length });
       /* The empty state only appears when the visitor has chosen filters that match nothing. */
       empty.hidden = list.length > 0 || !(a || th || oc);
@@ -251,7 +251,9 @@
       // what happens
       /* QA005: the admin "description" is English-only, so Arabic shows the Arabic synopsis instead of mixing languages. */
       const arMode = H.lang() === 'ar';
-      document.getElementById('st-happens').textContent = arMode
+      /* Longer story copy served by the SEO layer (netlify/shared/story-copy.js), 22 Dec 2026. */
+      const copy = window.HK_STORY_COPY && window.HK_STORY_COPY.slug === s.slug ? window.HK_STORY_COPY[arMode ? 'ar' : 'en'] : '';
+      document.getElementById('st-happens').textContent = copy ? copy : arMode
         ? H.arPunct(H.localized(s.synopsis) || s.description_ar || H.premise(s))
         : (H.localized(s.synopsis) || (s.description && s.description !== H.premise(s) ? s.description : H.premise(s)));
       // learns

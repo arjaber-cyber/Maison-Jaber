@@ -98,6 +98,8 @@
       <li><a href="age-groups.html" data-i18n="home6.nav_ages">Age Groups</a></li>
       <li><a href="gifts.html" data-i18n="home6.nav_gifts">Gifts</a></li>
       <li><a href="guides.html" data-i18n="home6.nav_guides">Gift guides</a></li>
+      <li><a href="story.html?s=completely-customised-story" data-i18n="home6.foot_custom">Completely customised story</a></li>
+      <li><a href="personalised-storybooks-for-adults.html" data-i18n="home6.foot_adults">Storybooks for adults</a></li>
       <li><a href="search.html" data-i18n="home6.foot_search">Search</a></li>
     </ul></div>
     <div><h2 data-i18n="home6.foot_help">Help</h2><ul>
@@ -526,7 +528,7 @@
        (It used to say 92vw on phones, which made phones download the 1200px file for a ~230px card.) */
     const sizes = opts.eager ? '(max-width: 767px) 100vw, 46vw' : '(max-width: 767px) 62vw, (max-width: 1023px) 34vw, 300px';
     const srcset = shop ? ` srcset="${esc(s.cover.replace(/\.jpg$/, '-600.jpg'))} 600w, ${esc(s.cover.replace(/\.jpg$/, '-900.webp'))} 900w, ${esc(s.cover)} 1200w" sizes="${sizes}" onerror="this.onerror=null;this.removeAttribute('srcset')"` : '';
-    const img = s.cover ? `<img src="${esc(small || s.cover)}"${srcset} alt="${alt}"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" width="560" height="560" />` : '';
+    const img = s.cover ? `<img src="${esc(small || s.cover)}"${srcset} alt="${alt}"${opts.eager || opts.load === 'high' ? ' fetchpriority="high"' : opts.load === 'eager' ? '' : ' loading="lazy"'} decoding="async" width="560" height="560" />` : '';
     return `<div class="cover${extraClass ? ' ' + extraClass : ''}">${img}${s.cover ? '' : `<div class="ttl" aria-hidden="true"><small>Hikaya</small><span>${titleHtml(s)}</span></div>`}</div>`;
   }
   function tpl(str, o) { return Object.keys(o).reduce((a, k) => a.split('{' + k + '}').join(o[k]), str); }
@@ -552,10 +554,10 @@
       limit: two ? 'You can add up to two loved ones in this story.' : 'You can add one loved one in this story.',
     };
   }
-  function cardHtml(s, tag) {
+  function cardHtml(s, tag, load) { // load: 'high' / 'eager' for covers in the first screen, otherwise lazy
     const age = ageText(s.age_bands); const th = themeLabel((s.moments || [])[0]); const line = oneLiner(s);
     tag = tag || 'li';
-    return `<${tag} class="story-card">${coverHtml(s)}
+    return `<${tag} class="story-card">${coverHtml(s, '', { load })}
       <div class="body"><h3><a href="${esc(storyHref(s))}">${titleHtml(s)}</a></h3>
       <div class="meta">${age ? `<span class="age">${esc(age)}</span>` : ''}${th ? `<span class="theme">${esc(th)}</span>` : ''}${familyCopy(s.slug) ? `<span class="hk-special">${esc(familyCopy(s.slug).badge)}</span>` : ''}${s.custom_story ? `<span class="hk-special hk-cs-badge">${esc(t('cs.card_badge', 'Written & illustrated just for your child'))}</span>` : ''}</div>
       ${line ? `<p class="line">${esc(line)}</p>` : ''}
@@ -865,6 +867,9 @@
       if (u.origin !== location.origin || !/^\/hikaya\//.test(u.pathname)) return;
       const page = u.pathname.slice('/hikaya/'.length);
       if (page && (!/^[a-z0-9-]+\.html$/i.test(page) || PRIVATE_PAGES.test(page))) return;
+      /* Adult storybooks have a separate Arabic file: swap the file, never add ?lang=ar. KEEP IN SYNC with hikaya-seo.js. */
+      const AD = 'personalised-storybooks-for-adults.html', ADAR = 'personalised-storybooks-for-adults-ar.html';
+      if (!a.hasAttribute('hreflang') && (page === AD || page === ADAR)) { const want = ar ? ADAR : AD; if (want !== page) a.setAttribute('href', raw.replace(page, want)); return; }
       if (/-ar\.html$/i.test(page)) return; // a dedicated Arabic page (e.g. adults -ar) is its own canonical: no ?lang=ar (21 Dec 2026)
       if (ar === (u.searchParams.get('lang') === 'ar')) return;
       if (ar) u.searchParams.set('lang', 'ar'); else u.searchParams.delete('lang');

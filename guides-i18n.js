@@ -447,8 +447,8 @@
   "ar": "متى تطلب"
  },
  "xmas_s10_b": {
-  "en": "<p>Personalised books are made to order. In the UAE delivery takes about 5 working days, and about 7 elsewhere in the GCC, so ordering in the first half of December keeps things calm. Delivery is free across the UAE.</p>",
-  "ar": "<p>الكتب المخصصة تُصنع حسب الطلب، ويستغرق التوصيل نحو 5 أيام عمل في الإمارات ونحو 7 أيام في باقي دول الخليج، لذلك فالطلب في النصف الأول من ديسمبر يريحك، والتوصيل مجاني داخل الإمارات</p>"
+  "en": "<p>Personalised books are made to order. In the UAE delivery takes about 5 working days, and about 7 elsewhere in the GCC. Delivery is free across the UAE.</p>",
+  "ar": "<p>الكتب المخصصة تُصنع حسب الطلب، ويستغرق التوصيل نحو 5 أيام عمل في الإمارات ونحو 7 أيام في باقي دول الخليج، والتوصيل مجاني داخل الإمارات</p>"
  },
  "grand_title": {
   "en": "Gifts from grandparents: meaningful ideas grandchildren will treasure",

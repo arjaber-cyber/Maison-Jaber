@@ -953,6 +953,12 @@
     edit_aria: { en: 'Edit this book', ar: 'تعديل هذا الكتاب' },
   };
   // Completely Customised Story (Nov 2026)
+  /* Homepage story finder heading (same words as hikaya/story-finder.js), so the Arabic page is Arabic before scripts run. */
+  T.sf = {
+    k: { en: 'Not sure which story?', ar: 'لست متأكدًا أي قصة تختار؟' },
+    h: { en: 'Find their story in 3 taps', ar: 'اعثر على قصته في 3 خطوات' },
+    adults: { en: 'Personalised storybooks for adults', ar: 'قصص مخصصة للكبار' },
+  };
   T.cs = {
     st: { en: 'Your story', ar: 'قصتكم' },
     wz_t: { en: 'Your story idea', ar: 'فكرة قصتكم' },
