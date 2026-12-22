@@ -211,8 +211,8 @@
   "ar": "القصة التي سيطلبونها كل ليلة في العطلة، وهم أبطالها"
  },
  "christmas_intro": {
-  "en": "Put a story under the tree that's truly theirs. Our Christmas stories are illustrated with your child as the hero and printed in hardcover with gift packaging. Add a festive message on the first page and we'll deliver across the UAE and GCC. Order by early December to have it in time.",
-  "ar": "ضع تحت الشجرة قصة تخصّه وحده، قصص الكريسماس لدينا مرسومة وطفلك بطلها ومطبوعة بغلاف مقوّى في تغليف هدايا، أضف رسالة احتفالية في الصفحة الأولى ونوصلها في الإمارات ودول الخليج، واطلب في بداية ديسمبر لتصل في الوقت المناسب"
+  "en": "Put a story under the tree that's truly theirs. Our Christmas stories are illustrated with your child as the hero and printed in hardcover with gift packaging. Add a festive message on the first page and we'll deliver across the UAE and GCC. Each book is made to order and takes about 5 working days in the UAE and about 7 in the rest of the GCC.",
+  "ar": "ضع تحت الشجرة قصة تخصّه وحده، قصص الكريسماس لدينا مرسومة وطفلك بطلها ومطبوعة بغلاف مقوّى في تغليف هدايا، أضف رسالة احتفالية في الصفحة الأولى ونوصلها في الإمارات ودول الخليج، يُصنع كل كتاب حسب الطلب ويصل خلال نحو 5 أيام عمل في الإمارات ونحو 7 أيام في باقي دول الخليج"
  },
  "christmas_shelf": {
   "en": "Christmas stories",

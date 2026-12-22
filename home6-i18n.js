@@ -181,6 +181,8 @@
   T.home6.foot_story = { en: "Hikaya", ar: "حكاية" };
   T.home6.foot_how = { en: "How it works", ar: "كيف تعمل" };
   T.home6.foot_search = { en: "Search", ar: "البحث" };
+  T.home6.foot_custom = { en: "Completely customised story", ar: "القصة المخصّصة بالكامل" };
+  T.home6.foot_adults = { en: "Storybooks for adults", ar: "قصص مخصصة للكبار" };
 
   T.home6.s3_alt = { en: "A personalised Hikaya hardcover with the child's name and portrait on the cover", ar: 'كتاب حكاية مخصّص يحمل اسم الطفل وصورته على الغلاف' };
 
@@ -298,8 +300,6 @@
     cs_name: { en: 'Completely Customised Story', ar: 'القصة المخصّصة بالكامل' },
     cs_d: { en: 'We write the script around your child, design every page, then print, gift-box and deliver it', ar: 'نكتب النص حول طفلك ونصمّم كل صفحة، ثم نطبعها ونغلّفها في علبة هدية ونوصلها' },
     cs_link: { en: 'See the Customised Story', ar: 'شاهد القصة المخصّصة' },
-    arrive_long: { en: 'Order today, estimated delivery {date}', ar: 'اطلب اليوم، والتوصيل المتوقع {date}' },
-    arrive_short: { en: 'Estimated delivery {date} if you order today', ar: 'التوصيل المتوقع {date} إذا طلبت اليوم' },
     sib: { en: 'Two little ones?', ar: 'عندك طفلان؟' },
     sib_link: { en: '2 books 10% off', ar: 'كتابان بخصم 10%' },
     sib_each: { en: '2 books: {amount} each', ar: 'كتابان: {amount} للكتاب' },
@@ -345,7 +345,7 @@
     ph_sub: { en: 'One clear, front-facing photo is all we need.', ar: 'كل ما نحتاجه صورة واحدة واضحة للوجه' },
     ph_choose: { en: 'Choose a photo', ar: 'اختر صورة' },
     ph_from: { en: 'From your gallery or camera', ar: 'من معرض الصور أو الكاميرا' },
-    ph_private: { en: 'Used only for this book, never shared, deleted 15 days after delivery.', ar: 'تُستخدم لهذا الكتاب فقط، لا نشاركها مع أحد، وتُحذف بعد 15 يومًا من التوصيل' },
+    ph_private: { en: 'Used only for this book by our team and secure service providers, deleted 15 days after delivery.', ar: 'تُستخدم لهذا الكتاب فقط من فريقنا ومزوّدي خدماتنا الآمنين، وتُحذف بعد 15 يومًا من التوصيل' },
     ph_details: { en: 'Details', ar: 'التفاصيل' },
     ph_later: { en: 'Add photo after ordering', ar: 'أضف الصورة بعد الطلب' },
     ph_email: { en: 'Email me a link', ar: 'أرسل لي رابطًا بالبريد' },

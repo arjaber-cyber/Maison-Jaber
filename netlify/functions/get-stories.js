@@ -1003,7 +1003,8 @@ exports.handler = async (event) => {
       const any = await fetch(`${SUPABASE_URL}/rest/v1/stories?select=slug&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }).then(r => r.json()).catch(() => [1]);
       if (Array.isArray(any) && any.length === 0) return { statusCode: 200, body: JSON.stringify({ stories: BUILT_IN_STORIES, tableReady: false }) };
     }
-    const stories = rows.map(r => ({ ...r, built_in: !!r.built_in, detail_url: r.detail_url || null }));
+    // Completely Customised Story has no age groups on the shop (15 Dec 2026); the dashboard (?all=1) still sees the raw row.
+    const stories = rows.map(r => ({ ...r, ...(r.custom_story && !wantAll ? { age_bands: [], age_ranges: null } : {}), built_in: !!r.built_in, detail_url: r.detail_url || null }));
     return { statusCode: 200, headers: { 'Cache-Control': wantAll ? 'no-store' : 'public, max-age=30' }, body: JSON.stringify({ stories, tableReady: true }) };
   } catch (err) {
     console.error('get-stories error:', err);

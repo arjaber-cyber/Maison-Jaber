@@ -40,6 +40,7 @@
     font-weight: 800; border: none; cursor: pointer; box-shadow: 0 8px 20px rgba(232,128,95,0.3);
   }
   .btn-primary:hover { filter: brightness(1.03); }
+  body[data-flow] .btn-primary.is-waiting { background: #E7DED2; color: var(--ink-soft); box-shadow: none; }
   .btn-primary:disabled { background: #ebebeb; color: var(--ink-soft); box-shadow: none; cursor: not-allowed; }
   .btn-oauth {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
@@ -511,7 +512,7 @@
           <div class="field full"><label class="field-label" for="child-name"><span data-i18n="personalize.child_name">Child's first name</span><span class="req-mark">*</span></label><input type="text" id="child-name" name="child_name" placeholder="e.g. Adam" required maxlength="20" autocomplete="off" aria-describedby="child-name-error" data-i18n-placeholder="personalize.child_name_ph" /><p class="field-error" id="child-name-error" role="alert" hidden></p></div>
           <div class="field"><label class="field-label" for="child-age"><span data-i18n="personalize.child_age">Child's age</span><span class="req-mark">*</span></label><input type="number" id="child-age" name="child_age" min="2" max="10" step="1" inputmode="numeric" placeholder="e.g. 5" data-i18n-placeholder="personalize.child_age_ph" aria-describedby="child-age-error" /><p class="field-error" id="child-age-error" role="alert" hidden></p></div>
           <div class="field">
-            <span class="field-label" id="gender-label" data-i18n="personalize.gender_label">Which pronouns should we use?</span>
+            <span class="field-label" id="gender-label" data-i18n="personalize.gender_label">Who's the hero?</span><span class="req-mark" id="gender-req">*</span>
             <div class="gender-toggle" role="group" aria-labelledby="gender-label">
               <button type="button" class="gender-btn" data-value="boy" aria-pressed="false">
                 <svg viewBox="0 0 24 24" stroke-width="1.8" fill="none"><circle cx="12" cy="8" r="4.5"/><path d="M5 21c1.2-4.2 4-6.5 7-6.5s5.8 2.3 7 6.5"/></svg>
@@ -522,6 +523,7 @@
                 <span data-i18n="personalize.gender_girl">She / her</span>
               </button>
             </div>
+            <p class="field-error" id="child-gender-error" role="alert" hidden></p>
             <input type="hidden" id="child-gender" name="child_gender" />
           </div>
         </div>
@@ -536,7 +538,7 @@
         </div>
         <div class="wizard-nav">
           <button type="button" class="btn-back" data-step-back="details">&larr; <span data-i18n="personalize.wizard_back">Back</span></button>
-          <button type="button" class="btn-primary btn-next" data-step-btn="details" id="details-next-btn" disabled data-i18n="pg.next">Continue →</button>
+          <button type="button" class="btn-primary btn-next" data-step-btn="details" id="details-next-btn" data-i18n="pg.next">Continue →</button>
         </div>
       </div>
 
@@ -560,7 +562,7 @@
         </label>
         <button type="button" class="ph-later-link" id="ph-later-btn" data-i18n="ph.later_link">No good photo right now? Add it after ordering</button>
         </div>
-        <p class="ph-priv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> <span data-i18n="ux.ph_private">Used only for this book, never shared, deleted 15 days after delivery.</span> <button type="button" class="ph-priv-more" id="ph-priv-more" aria-expanded="false" aria-controls="ph-safe" data-i18n="ux.ph_details">Details</button></p>
+        <p class="ph-priv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> <span data-i18n="ux.ph_private">Used only for this book by our team and secure service providers, deleted 15 days after delivery.</span> <button type="button" class="ph-priv-more" id="ph-priv-more" aria-expanded="false" aria-controls="ph-safe" data-i18n="ux.ph_details">Details</button></p>
         <div class="ph-safe" id="ph-safe" hidden>
           <div class="ph-safe-h"><svg viewBox="0 0 24 24" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg><b data-i18n="ph.card_t">Your child's photo is safe with us</b></div>
           <ul>
@@ -730,7 +732,7 @@
         <div class="next-box" aria-labelledby="nx-title">
           <h3 id="nx-title" data-i18n="lx.nx_t">What happens next</h3>
           <ol>
-            <li data-i18n="lx.nx1">Checkout: pay securely by card, Apple Pay or Google Pay. Your order is confirmed once payment goes through.</li>
+            <li data-i18n="lx.nx1">Checkout: pay securely by card, Apple Pay or Google Pay, or with Tabby or Tamara on UAE orders. Your order is confirmed once payment goes through.</li>
             <li id="nx2">We create and print: our team illustrates your child into the story and prints the hardcover.</li>
             <li id="nx3">Delivered gift-boxed: about 5 working days.</li>
           </ol>
@@ -838,7 +840,12 @@
     const raw = (Array.isArray(rec.age_bands) && rec.age_bands.length) ? rec.age_bands.join(',') : DEFAULT_EDITIONS;
     return String(raw).split(',').map(r => r.trim().split('-').map(Number)).filter(([a, b]) => Number.isInteger(a) && Number.isInteger(b) && a <= b);
   }
+  /* Completely Customised Story (15 Dec 2026): no age groups. It is written from scratch for any age
+     (children and grown-ups), so the age is just a whole number, no edition/band is attached or shown. */
+  const CUSTOM_AGE = { min: 1, max: 99 };
+  const isCustomName = storyName => !!((STORY_CATALOG[storyName] || {}).custom_story);
   function ageLimits(storyName) {
+    if (isCustomName(storyName)) return CUSTOM_AGE;
     const eds = editionsFor(storyName);
     return eds.length ? { min: Math.min(...eds.map(e => e[0])), max: Math.max(...eds.map(e => e[1])) } : { min: 2, max: 10 };
   }
@@ -855,6 +862,7 @@
     // Only whole numbers: rejects 5.5, 1e1, -3, "" and anything the browser lets through.
     if (!/^\d{1,2}$/.test(raw)) return { ok: false, lim };
     const years = Number(raw);
+    if (isCustomName(storyName)) return (years >= lim.min && years <= lim.max) ? { ok: true, years, edition: '', lim } : { ok: false, years, lim };
     const edition = editionForAge(years, storyName);
     return edition ? { ok: true, years, edition, lim } : { ok: false, years, lim };
   }
@@ -867,8 +875,10 @@
     ageInputEl.min = st.lim.min; ageInputEl.max = st.lim.max;
     const errEl = document.getElementById('child-age-error');
     document.getElementById('age-input').value = st.ok ? st.edition : '';
-    document.getElementById('summary-age').textContent = st.ok ? (window.Hikaya ? window.Hikaya.rangeText(...st.edition.split('-')) : 'Ages ' + st.edition) : '—';
-    const show = !st.ok && !st.empty && (showError || ageTouched);
+    document.getElementById('summary-age').textContent = !st.ok ? '—'
+      : !st.edition ? t('personalize.summary_age_label', 'Age') + ' ' + st.years
+      : (window.Hikaya ? window.Hikaya.rangeText(...st.edition.split('-')) : 'Ages ' + st.edition);
+    const show = !st.ok && (showError || (!st.empty && ageTouched)); // empty: only explained when they tap Continue
     errEl.hidden = !show; errEl.textContent = show ? ageErrorText(st.lim) : '';
     if (show) ageInputEl.setAttribute('aria-invalid', 'true'); else ageInputEl.removeAttribute('aria-invalid');
     return st;
@@ -1321,11 +1331,19 @@
   ageInputEl.addEventListener('blur', () => { if (String(ageInputEl.value).trim()) ageTouched = true; renderAge(false); });
 
   // --- Gender toggle ---
+  // Needed for every collection story (22 Dec 2026: it could be skipped without a word). Optional on the Completely
+  // Customised Story, whose hero can be a grown-up or a couple.
+  function genderOk() { return isCustomStory() || !!document.getElementById('child-gender').value; }
+  function showGenderError(on) {
+    const el = document.getElementById('child-gender-error'); if (!el) return;
+    el.hidden = !on; el.textContent = on ? t('qa.gender_req', 'Please choose boy or girl') : '';
+  }
   document.querySelectorAll('.gender-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.gender-btn').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('selected'); btn.setAttribute('aria-pressed', 'true');
       document.getElementById('child-gender').value = btn.dataset.value;
+      showGenderError(false); checkDetailsComplete();
       if (accReady) renderWizardProgress();
     });
   });
@@ -1504,7 +1522,7 @@
         body: `في «${story}» لا تكتمل المغامرة من دون ${who}، ${g.acc} ${name} ${g.app} في رسمة أو أكثر من رسومات الكتاب`,
         offer: `تخيّلوا فرحة ${name} بلقاء ${who} ${real} بين صفحات القصة، أضيفوا ${g.pic} و${g.draw} في القصة <span class="fam-free">مجاناً</span> 💛`,
         yes: g.yes, no: 'ليس هذه المرة',
-        privacy: `تُعامل هذه الصور تماماً كصورة ${name}: تُستخدم لصنع هذا الكتاب فقط، ولا تُشارك مع أحد، وتُحذف تلقائياً بعد 15 يوماً من التوصيل`,
+        privacy: `تُعامل هذه الصور تماماً كصورة ${name}: تُستخدم لصنع هذا الكتاب فقط، ولا يطّلع عليها سوى فريقنا والخدمات الآمنة التي تساعدنا في صنعه، وتُحذف تلقائياً بعد 15 يوماً من التوصيل`,
         consent: 'أؤكد أن لدي إذناً باستخدام هذه الصور لصنع هذا الكتاب فقط',
         slotTitle: r => 'صورة ' + F.label(r, 'ar'),
         slotHint: r => 'صورة واضحة للوجه، من دون أشخاص آخرين' + (two ? `، ويمكنكم تركها فارغة وسنصمم ${lil(F.label(r, 'ar'))} شخصية مرسومة بالذكاء الاصطناعي` : ''),
@@ -1527,7 +1545,7 @@
         : `In “${story}”, ${name} isn't on this adventure alone: ${who} is right there too, appearing in one or more of the book's illustrations.`,
       offer: `Imagine ${name} turning the pages and finding their very own ${who} there. Add ${two ? 'their photos' : 'a photo'} and we'll illustrate ${obj} into the story, <span class="fam-free">completely free</span> 💛`,
       yes: two ? 'Yes, add their photos' : `Yes, add ${who}'s photo`, no: 'Not this time',
-      privacy: `${two ? 'Their photos are' : 'Their photo is'} treated exactly like ${name}'s: used only to create this book, never shared, and deleted automatically 15 days after delivery.`,
+      privacy: `${two ? 'Their photos are' : 'Their photo is'} treated exactly like ${name}'s: used only to create this book, seen only by our team and the secure services that help us make it, and deleted automatically 15 days after delivery.`,
       consent: 'I confirm I have permission to use these photos, to create this book only.',
       slotTitle: r => `${F.label(r, 'en')}'s photo`,
       slotHint: r => 'A clear photo of their face, with no one else in it.' + (two ? ` Leave it empty and we'll create an AI-illustrated ${F.label(r, 'en')} instead.` : ''),
@@ -1648,13 +1666,13 @@
   // Letters from any language, plus spaces, hyphens and apostrophes (it is printed on every page).
   const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}' \-]{0,19}$/u;
   const nameOk = () => NAME_RE.test(nameInput.value.trim());
-  function showNameError() {
+  function showNameError(required) {
     const el = document.getElementById('child-name-error'); if (!el) return;
-    const v = nameInput.value.trim(); const bad = !!v && !nameOk();
-    el.hidden = !bad; el.textContent = bad ? t('qa.name_err', 'Please use letters only (no numbers or symbols), up to 20 characters.') : '';
+    const v = nameInput.value.trim(); const missing = required === true && !v; const bad = missing || (!!v && !nameOk());
+    el.hidden = !bad; el.textContent = missing ? t('qa.name_req', "Please enter your child's first name") : bad ? t('qa.name_err', 'Please use letters only (no numbers or symbols), up to 20 characters.') : '';
     nameInput.setAttribute('aria-invalid', String(bad));
   }
-  nameInput.addEventListener('blur', showNameError);
+  nameInput.addEventListener('blur', () => showNameError());
   nameInput.addEventListener('input', () => { if (nameInput.getAttribute('aria-invalid') === 'true') showNameError(); });
   nameInput.addEventListener('input', () => {
     document.getElementById('summary-name').textContent = nameInput.value || '—';
@@ -1773,13 +1791,15 @@
       else if (extraCharChoice === 'yes' && !extraPhotoFiles.some(p => p.status === 'verified') && !keptExtraActive()) extraCharOk = false;
     }
 
+    const gReq = document.getElementById('gender-req'); if (gReq) gReq.hidden = isCustomStory();
     // Per-step Next button gating.
     const changeLink = document.getElementById('summary-change-story'); if (changeLink) changeLink.hidden = !storyChosen;
     const storyNextBtn = document.getElementById('story-next-btn');
     if (storyNextBtn) storyNextBtn.disabled = !storyChosen;
     const detailsNextBtn = document.getElementById('details-next-btn');
     const ageOk = ageState().ok;
-    if (detailsNextBtn) detailsNextBtn.disabled = !(nameOk() && ageOk);
+    // Stays tappable so a tap explains what is missing (goNext shows the message); only looks inactive until ready.
+    if (detailsNextBtn) { detailsNextBtn.disabled = false; detailsNextBtn.classList.toggle('is-waiting', !(nameOk() && ageOk && genderOk())); }
     const photoNextBtn = document.getElementById('photo-next-btn');
     const consentBox = document.getElementById('photo-consent-box');
     if (consentBox) consentBox.hidden = photoFiles.length === 0;
@@ -1805,6 +1825,7 @@
     const ready = storyChosen
       && nameOk()
       && ageOk
+      && genderOk()
       && photoOk
       && extraCharOk
       && famOk()
@@ -1863,7 +1884,7 @@
     const info = STORY_CATALOG[storyChosen];
     switch (step) {
       case 'story': return !!storyChosen;
-      case 'details': return nameOk() && ageState().ok;
+      case 'details': return nameOk() && ageState().ok && genderOk();
       case 'photo': return photoLater || keptPhotoActive() || (photoFiles.some(p => p.status === 'verified') && document.getElementById('photo-consent').checked);
       case 'family': return famOk();
       case 'custom': return customOk();
@@ -2005,9 +2026,10 @@
   function goNext(fromStep) {
     if (fromStep === 'details') {
       // Belt and braces: never leave this step with an invalid age, even if Next was somehow enabled.
-      if (!nameOk()) { showNameError(); nameInput.focus(); return; }
+      if (!nameOk()) { showNameError(true); nameInput.focus(); return; }
       const st = renderAge(true);
       if (!st.ok) { ageTouched = true; ageInputEl.focus(); return; }
+      if (!genderOk()) { showGenderError(true); const g = document.querySelector('.gender-btn'); if (g) g.focus(); return; }
     }
     if (fromStep === 'story' && !document.getElementById('story-input').value) return;
     const steps = activeSteps();

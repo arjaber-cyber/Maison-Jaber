@@ -98,6 +98,8 @@
       <li><a href="age-groups.html" data-i18n="home6.nav_ages">Age Groups</a></li>
       <li><a href="gifts.html" data-i18n="home6.nav_gifts">Gifts</a></li>
       <li><a href="guides.html" data-i18n="home6.nav_guides">Gift guides</a></li>
+      <li><a href="story.html?s=completely-customised-story" data-i18n="home6.foot_custom">Completely customised story</a></li>
+      <li><a href="personalised-storybooks-for-adults.html" data-i18n="home6.foot_adults">Storybooks for adults</a></li>
       <li><a href="search.html" data-i18n="home6.foot_search">Search</a></li>
     </ul></div>
     <div><h2 data-i18n="home6.foot_help">Help</h2><ul>
@@ -434,7 +436,8 @@
         const res = await fetch('/.netlify/functions/get-stories', { headers: { Accept: 'application/json' } });
         if (res.ok) { const data = await res.json(); const r = Array.isArray(data) ? data : data.stories; if (Array.isArray(r) && r.length) rows = r.filter(s => s.active !== false); }
       } catch (_) { /* fallback */ }
-      return rows.map(localizeStory);
+      // Completely Customised Story: no age groups anywhere on the shop (15 Dec 2026).
+      return rows.map(s => (s && s.custom_story) ? { ...s, age_bands: [], age_ranges: null } : s).map(localizeStory);
     })();
     return catalogPromise;
   }
@@ -526,14 +529,14 @@
        (It used to say 92vw on phones, which made phones download the 1200px file for a ~230px card.) */
     const sizes = opts.eager ? '(max-width: 767px) 100vw, 46vw' : '(max-width: 767px) 62vw, (max-width: 1023px) 34vw, 300px';
     const srcset = shop ? ` srcset="${esc(s.cover.replace(/\.jpg$/, '-600.jpg'))} 600w, ${esc(s.cover.replace(/\.jpg$/, '-900.webp'))} 900w, ${esc(s.cover)} 1200w" sizes="${sizes}" onerror="this.onerror=null;this.removeAttribute('srcset')"` : '';
-    const img = s.cover ? `<img src="${esc(small || s.cover)}"${srcset} alt="${alt}"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" width="560" height="560" />` : '';
+    const img = s.cover ? `<img src="${esc(small || s.cover)}"${srcset} alt="${alt}"${opts.eager || opts.load === 'high' ? ' fetchpriority="high"' : opts.load === 'eager' ? '' : ' loading="lazy"'} decoding="async" width="560" height="560" />` : '';
     return `<div class="cover${extraClass ? ' ' + extraClass : ''}">${img}${s.cover ? '' : `<div class="ttl" aria-hidden="true"><small>Hikaya</small><span>${titleHtml(s)}</span></div>`}</div>`;
   }
   function tpl(str, o) { return Object.keys(o).reduce((a, k) => a.split('{' + k + '}').join(o[k]), str); }
   /* "Includes someone special" (Nov 2026, messaging only): stories where family members can join the
      child. Source of truth is family.js (HikayaFamily.STORIES); this copy is used on pages that don't load
      family.js. Keep the two lists in step. */
-  const FAMILY_FALLBACK = { 'house-of-missing-things': ['mother', 'father'], 'grandpas-wild-safari': ['grandfather'], 'the-christmas-list': ['mother', 'grandmother'], 'the-last-box': ['mother'], 'just-one-more': ['mother', 'father'], 'royal-garden-gathering': ['teacher', 'friend'] };
+  const FAMILY_FALLBACK = { 'house-of-missing-things': ['mother', 'father'], 'grandpas-wild-safari': ['grandfather'], 'the-christmas-list': ['mother', 'grandmother'], 'the-last-box': ['mother'], 'just-one-more': ['mother', 'father'], 'royal-garden-gathering': ['teacher', 'friend'], 'uae-national-day': ['father'], 'leave-it-to-me': ['mother'], 'my-dad-my-hero': ['father'] };
   const FAMILY_LABELS = { mother: { en: 'Mum', ar: 'الأم' }, father: { en: 'Dad', ar: 'الأب' }, grandfather: { en: 'Grandpa', ar: 'الجد' }, grandmother: { en: 'Grandma', ar: 'الجدة' }, teacher: { en: 'Teacher', ar: 'المعلّمة' }, friend: { en: 'Friend', ar: 'الصديقة' } };
   function familyRoles(slug) { const map = (window.HikayaFamily && window.HikayaFamily.STORIES) || FAMILY_FALLBACK; return (map[slug] || []).slice(); }
   function familyCopy(slug) {
@@ -552,10 +555,10 @@
       limit: two ? 'You can add up to two loved ones in this story.' : 'You can add one loved one in this story.',
     };
   }
-  function cardHtml(s, tag) {
+  function cardHtml(s, tag, load) { // load: 'high' / 'eager' for covers in the first screen, otherwise lazy
     const age = ageText(s.age_bands); const th = themeLabel((s.moments || [])[0]); const line = oneLiner(s);
     tag = tag || 'li';
-    return `<${tag} class="story-card">${coverHtml(s)}
+    return `<${tag} class="story-card">${coverHtml(s, '', { load })}
       <div class="body"><h3><a href="${esc(storyHref(s))}">${titleHtml(s)}</a></h3>
       <div class="meta">${age ? `<span class="age">${esc(age)}</span>` : ''}${th ? `<span class="theme">${esc(th)}</span>` : ''}${familyCopy(s.slug) ? `<span class="hk-special">${esc(familyCopy(s.slug).badge)}</span>` : ''}${s.custom_story ? `<span class="hk-special hk-cs-badge">${esc(t('cs.card_badge', 'Written & illustrated just for your child'))}</span>` : ''}</div>
       ${line ? `<p class="line">${esc(line)}</p>` : ''}
@@ -630,14 +633,17 @@
      UAE National Day and Christmas books. Tags stay as they are (nothing leaves the catalogue); on an occasion page,
      stories tied to a different season simply move to the back. KEEP IN SYNC with netlify/edge-functions/hikaya-seo.js. */
   const SEASONS = { christmas: s => (s.occasions || []).includes('christmas') || /christmas/i.test(s.slug || ''), nationalday: s => /national-day/i.test(s.slug || '') };
-  /* Shop order (3 Dec 2026): the Completely Customised Story always comes first, then the Christmas stories
-     (until 25 Dec), then everything else in its usual order. Used as the first sort key on the homepage shelves,
-     the stories page ("Featured" sort), age pages and "they may also love". KEEP IN SYNC with hikaya-seo.js. */
-  const CHRISTMAS_FIRST_UNTIL = '2026-12-26';
+  /* Shop order: the Completely Customised Story always comes first. Seasonal stories lead only while a book can still
+     arrive in time, and go to the back out of season (22 Dec 2026): Christmas 1 Nov-17 Dec, UAE National Day 1-24 Nov.
+     Dates are UTC month-day. Used as the first sort key on the homepage shelves, the stories page ("Featured" sort),
+     age pages and "they may also love". KEEP IN SYNC with hikaya-seo.js. */
+  const SEASON_LEAD = { christmas: ['11-01', '12-17'], nationalday: ['11-01', '11-24'] };
   function shopRank(s) {
     if (s && s.custom_story) return 0;
-    if (new Date().toISOString().slice(0, 10) < CHRISTMAS_FIRST_UNTIL && SEASONS.christmas(s)) return 1;
-    return 2;
+    const md = new Date().toISOString().slice(5, 10);
+    const k = Object.keys(SEASONS).find(x => SEASONS[x](s || {}));
+    if (!k) return 2;
+    return md >= SEASON_LEAD[k][0] && md <= SEASON_LEAD[k][1] ? 1 : 3;
   }
   /* 3D cartoon style (3 Dec 2026): only stories with cartoon_option on (the Completely Customised Story). */
   const CARTOON_COVER_FALLBACK = 'https://maison-jaber.com/story-assets/completely-customised-story/cover-3d.jpg';
@@ -865,6 +871,9 @@
       if (u.origin !== location.origin || !/^\/hikaya\//.test(u.pathname)) return;
       const page = u.pathname.slice('/hikaya/'.length);
       if (page && (!/^[a-z0-9-]+\.html$/i.test(page) || PRIVATE_PAGES.test(page))) return;
+      /* Adult storybooks have a separate Arabic file: swap the file, never add ?lang=ar. KEEP IN SYNC with hikaya-seo.js. */
+      const AD = 'personalised-storybooks-for-adults.html', ADAR = 'personalised-storybooks-for-adults-ar.html';
+      if (!a.hasAttribute('hreflang') && (page === AD || page === ADAR)) { const want = ar ? ADAR : AD; if (want !== page) a.setAttribute('href', raw.replace(page, want)); return; }
       if (/-ar\.html$/i.test(page)) return; // a dedicated Arabic page (e.g. adults -ar) is its own canonical: no ?lang=ar (21 Dec 2026)
       if (ar === (u.searchParams.get('lang') === 'ar')) return;
       if (ar) u.searchParams.set('lang', 'ar'); else u.searchParams.delete('lang');
@@ -993,7 +1002,8 @@
       const title = name ? t('ux.wb_t', 'Welcome back, {name}’s book is waiting').replace('{name}', name) : t('ux.wb_t0', 'Welcome back, your book is waiting');
       const more = cart.length > 1 ? ' ' + t('ux.co_more', '+ {n} more').replace('{n}', cart.length - 1) : '';
       el.setAttribute('aria-label', title);
-      el.innerHTML = `<div class="wrap"><div class="hk-wb-in"><span class="hk-wb-cv" data-wb-cv></span><div class="hk-wb-tx"><b>${esc(title)}</b><span>${esc(t('ux.wb_d', '{story} · all details saved').replace('{story}', (last.story || '') + more))}</span></div><a class="hk-wb-go" href="checkout.html" data-wb-go>${esc(t('ux.wb_btn', 'Continue'))}</a><button type="button" class="hk-wb-x" data-wb-close aria-label="${esc(t('ux.wb_close', 'Dismiss'))}">×</button></div></div>`;
+      el.innerHTML = `<div class="wrap"><div class="hk-wb-in"><span class="hk-wb-cv" data-wb-cv></span><div class="hk-wb-tx"><b>${esc(title)}</b><span>${esc(t('ux.wb_d', '{story} · all details saved').replace('{story}', '\u0001')).replace('\u0001', `<bdi data-item-title="${esc(last.id || '')}">${esc(last.story || '')}</bdi>${esc(more)}`)}</span></div><a class="hk-wb-go" href="checkout.html" data-wb-go>${esc(t('ux.wb_btn', 'Continue'))}</a><button type="button" class="hk-wb-x" data-wb-close aria-label="${esc(t('ux.wb_close', 'Dismiss'))}">×</button></div></div>`;
+      if (window.hikayaCart && window.hikayaCart.paintTitles) window.hikayaCart.paintTitles(el);
       const cv = el.querySelector('[data-wb-cv]');
       if (cv && window.hikayaCart && window.hikayaCart.coverFor) window.hikayaCart.coverFor(last).then(u => { if (u && window.hikayaCart.paintCover) window.hikayaCart.paintCover(cv, u); }).catch(() => {});
     } catch (_) {}

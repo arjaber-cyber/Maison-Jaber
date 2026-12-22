@@ -8,6 +8,9 @@ const SUPABASE_URL = "https://zxzlarlpoctpnnnvzced.supabase.co";
 // Public (anon) key, the storefront's own; RLS only allows storefront reads.
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4emxhcmxwb2N0cG5ubnZ6Y2VkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg0NTIwODUsImV4cCI6MjEwNDAyODA4NX0.NURv-OB9GIU23fsMAlsMFD59oxuKqc1hDHNuoUHQ21E";
 
+// Real "last changed" dates per page file, from git (tools/seo/lastmod.py). Google ignores dates that change every day.
+import { LASTMOD } from "../shared/lastmod.js";
+
 const SITE = "https://maison-jaber.com";
 const BASE = SITE + "/hikaya/";
 const STATIC_PAGES = [
@@ -70,12 +73,15 @@ export default async (request, context) => {
   } catch (_) {
     return context.next(); // static sitemap.xml
   }
-  const today = new Date().toISOString().slice(0, 10);
-  const day = v => (v ? String(v).slice(0, 10) : today);
-  const rows = [`  <url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`];
-  STATIC_PAGES.forEach(([p, pr, f, ar]) => rows.push(entry(BASE + p, pr, f, today, undefined, ar ? BASE + ar : undefined)));
+  const day = v => (v ? String(v).slice(0, 10) : "");
+  const newest = stories.map(s => day(s.updated_at || s.created_at)).sort().pop() || "";
+  // Pages that show the story shelf also change when a story is added or updated.
+  const SHELF = /^(index|stories|age-groups|gifts|gift-|personalised-books-)/;
+  const mod = p => { const f = p.split("?")[0] || "index.html", d = LASTMOD[f] || ""; return SHELF.test(f) && newest > d ? newest : d; };
+  const rows = [`  <url><loc>${SITE}/</loc><lastmod>${LASTMOD["/"]}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`];
+  STATIC_PAGES.forEach(([p, pr, f, ar]) => rows.push(entry(BASE + p, pr, f, mod(p), undefined, ar ? BASE + ar : undefined)));
   // Policy pages (indexable from Nov 2026; English only, so no language alternates).
-  ["privacy.html", "terms.html", "refund-policy.html"].forEach(p => rows.push(`  <url><loc>${BASE}${p}</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>`));
+  ["privacy.html", "terms.html", "refund-policy.html"].forEach(p => rows.push(`  <url><loc>${BASE}${p}</loc><lastmod>${mod(p)}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>`));
   stories.forEach(s => rows.push(entry(`${BASE}story.html?s=${encodeURIComponent(s.slug)}`, "0.8", "weekly", day(s.updated_at || s.created_at), s.cover_image_url)));
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">

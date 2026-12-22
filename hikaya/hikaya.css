@@ -100,6 +100,14 @@ body.dev .dev-note { display: block; }
 
 .site-header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: rgba(247,241,232,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(216,197,179,.7); }
 .site-header .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; min-height: 74px; }
+/* Small laptops and landscape tablets (Dec 2026): the menu squeezed the logo to nothing, so the logo keeps its size and the menu tightens. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .site-header .wrap { grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; }
+  .site-header .main-nav ul { justify-content: center; gap: clamp(12px, 1.5vw, 20px); }
+  .site-header .main-nav a { font-size: 13.5px; white-space: nowrap; }
+  .site-header .header-actions .btn { margin-inline-start: 6px; padding: 0 16px; font-size: 13px; white-space: nowrap; }
+}
+.site-header .wordmark.logo img { max-width: none; flex: none; }
 .wordmark { text-decoration: none; display: inline-flex; flex-direction: column; line-height: 1; justify-self: start; }
 .wordmark .w1 { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 32px; letter-spacing: -.01em; color: var(--ink); }
 .wordmark .w2 { font-family: 'Manrope', sans-serif; font-size: 10.5px; color: var(--ink-soft); margin-top: 3px; letter-spacing: .04em; padding-inline-start: 2px; }
@@ -1713,8 +1721,6 @@ html[lang="ar"] .btn.cp-gold::after { content: "مجانًا"; font-family: "Cai
   .vx-box-grid { grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
 }
 .vx-incl { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-soft); }
-.vx-arrive { margin: 12px 0 0; font-size: 13.5px; font-weight: 600; color: var(--brand-dark); }
-.vx-arrive::before { content: "✦"; color: var(--gold); margin-inline-end: 6px; }
 .vx-sib { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-soft); }
 .vx-sib a { color: var(--brand-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) { .vx-incl { font-size: 12px; } }
@@ -2003,3 +2009,30 @@ html.vx-social #track-new > li:nth-child(n+4) { display: none; }
 .sf-cs { display: block; margin-top: 14px; font-size: 13.5px; font-weight: 600; color: var(--brand-dark); }
 .sf-loading { height: 120px; }
 [dir="rtl"] .sf-cs .arr { display: inline-block; transform: scaleX(-1); }
+
+/* Tablets (22 Dec 2026): price and buy button in the first screen. Phones and desktop are unchanged. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  /* Story page: the buy button comes right after the price instead of below the offers and facts. */
+  .pdp .buy { display: flex; flex-direction: column; align-items: flex-start; }
+  .pdp .buy > * { order: 2; max-width: 100%; }
+  .pdp .buy > h1, .pdp .buy > .ages, .pdp .buy > .st-rate, .pdp .buy > .chips, .pdp .buy > .premise, .pdp .buy > .hk-rating, .pdp .buy > .pdp-price, .pdp .buy > .st-style, .pdp .buy > .st-tier { order: 0; }
+  .pdp .buy > #st-cta { order: 1; align-self: stretch; margin-block: 10px 14px; }
+  .pdp .buy > .tabby-promo, .pdp .buy > .tamara-promo, .pdp .buy > .hk-welcome-card, .pdp .buy > .st-cp-card, .pdp .buy > .st-style { align-self: stretch; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Story page: cover and details side by side, as on desktop. */
+  .pdp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+  /* Homepage: words on one side, price and buttons on the other, under the photo. */
+  .hero.hx .hero-media { aspect-ratio: 2 / 1; }
+  .hero.hx .hero-copy { max-width: none; padding-block: 8px 32px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 36px; align-items: start;
+    grid-template-areas: "h buy" "l cta" "v rate" "v pay" "v ."; grid-template-rows: auto auto auto auto 1fr; }
+  .hero.hx .hero-copy > h1 { grid-area: h; }
+  .hero.hx .hero-copy > .lede { grid-area: l; font-size: 15.5px; line-height: 1.55; }
+  .hero.hx .hero-copy > .vx-hero-value { grid-area: v; margin-top: 14px; }
+  .hero.hx .hero-copy > .hx-buy { grid-area: buy; margin-top: 8px; }
+  .hero.hx .hero-copy > .hx-ctas { grid-area: cta; margin-top: 0; flex-direction: column; }
+  .hero.hx .hero-copy > .hx-ctas .btn { width: 100%; }
+  .hero.hx .hero-copy > .hx-rating { grid-area: rate; text-align: start; margin-top: 14px; }
+  .hero.hx .hero-copy > .hx-bnpl { grid-area: pay; }
+  .hero.hx .hero-copy > .hand { display: none; }
+}

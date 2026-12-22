@@ -138,8 +138,8 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
 <!-- 01a'' STORY FINDER (11 Dec 2026): 3 taps (age → occasion → who joins them) → the 2 best stories (story-finder.js). -->
 <section class="sf" id="story-finder" aria-labelledby="sf-t">
   <div class="wrap">
-    <p class="kicker" data-sf-k>Not sure which story?</p>
-    <h2 id="sf-t" data-sf-h>Find their story in 3 taps</h2>
+    <p class="kicker" data-sf-k data-i18n="sf.k">Not sure which story?</p>
+    <h2 id="sf-t" data-sf-h data-i18n="sf.h">Find their story in 3 taps</h2>
     <div class="sf-card" data-sf-card aria-live="polite"></div>
   </div>
 </section>
@@ -196,7 +196,6 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
           <p class="hx-bnpl vx-pay vx-pay-in" data-hk-bnpl><span data-i18n="home6.bnpl_pre">Or 4 payments of</span> <bdi class="hx-bnpl-amt" dir="ltr">AED 42.25</bdi> <span data-i18n="home6.bnpl_with">with</span> <span class="hx-bnpl-logos"><span class="hx-chip-tabby" data-bnpl="tabby" role="img" aria-label="Tabby"><img src="images/pay/tabby-wordmark.svg" width="209" height="57" alt="" /></span><span class="hx-or" data-i18n="home6.bnpl_or">or</span><img class="hx-logo hx-logo-tamara" data-bnpl="tamara" src="https://cdn.tamara.co/assets/svg/tamara-logo-badge-en.svg" height="22" alt="Tamara" onerror="this.onerror=null;this.src='images/pay/tamara.svg';this.classList.remove('hx-logo-tamara')" /></span></p>
           <div class="hk-welcome-card vx-code" data-hk-welcome="card" hidden></div>
           <p class="vx-sib"><span data-i18n="vx.sib">Two little ones?</span> <a href="#siblings" data-sib-each="2" data-i18n="vx.sib_link">2 books 10% off</a></p>
-          <p class="vx-arrive" data-hk-arrive="long" hidden></p>
           <a class="btn btn-primary vx-cta" href="personalize.html" data-hero-cta="box_create"><span data-i18n="home6.cta_create">Create Their Story</span> <span class="arr" aria-hidden="true">→</span></a>
           <a class="vx-sub" href="cover-preview.html" data-cp-entry="home_box" data-hero-cta="box_cover" data-i18n="vx.or_cover">or try their cover free first</a>
           <div class="vx-cs">
@@ -379,7 +378,7 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
       <li data-i18n="lx.tr_gcc">Delivered across the UAE &amp; GCC</li>
       <li><a href="contact.html" data-i18n="lx.tr_team">Support from a real UAE-based team</a></li>
       <li><a href="personalised-books-uae.html" data-i18n="lx.tr_uae">Personalised children’s books in the UAE</a></li>
-      <li><a href="personalised-storybooks-for-adults.html" lang="en" hreflang="en">Personalised storybooks for adults</a> <span aria-hidden="true">·</span> <a href="personalised-storybooks-for-adults-ar.html" lang="ar" hreflang="ar">قصص مخصصة للكبار</a></li>
+      <li><a href="personalised-storybooks-for-adults.html" data-i18n="sf.adults">Personalised storybooks for adults</a></li>
     </ul>
   </div>
 </section>

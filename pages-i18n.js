@@ -391,8 +391,8 @@
   P.legal_privacy_t = { en: 'Privacy Policy', ar: 'سياسة الخصوصية' };
   P.legal_terms_t = { en: 'Terms of Service', ar: 'شروط الخدمة' };
   P.legal_refund_t = { en: 'Refund Policy', ar: 'سياسة الاسترداد' };
-  P.legal_updated = { en: 'Last updated: October 2026', ar: 'آخر تحديث: أكتوبر 2026' };
-  P.privacy_updated = { en: 'Last updated: November 2026', ar: 'آخر تحديث: نوفمبر 2026' };
+  P.legal_updated = { en: 'Last updated: December 2026', ar: 'آخر تحديث: ديسمبر 2026' };
+  P.privacy_updated = { en: 'Last updated: December 2026', ar: 'آخر تحديث: ديسمبر 2026' };
   P.terms_updated = { en: 'Last updated: December 2026', ar: 'آخر تحديث: ديسمبر 2026' };
 })();
 (function () {
@@ -483,7 +483,7 @@
     cont: { en: 'Continue', ar: 'متابعة' },
     add_cart: { en: 'Add to cart · {price}', ar: 'أضف إلى السلة · {price}' },
     nx_t: { en: 'What happens next', ar: 'ماذا يحدث بعد ذلك' },
-    nx1: { en: 'Checkout: pay securely by card, Apple Pay or Google Pay. Your order is confirmed once payment goes through.', ar: 'الدفع: ادفع بأمان بالبطاقة أو Apple Pay أو Google Pay، ويتأكد طلبك فور نجاح الدفع' },
+    nx1: { en: 'Checkout: pay securely by card, Apple Pay or Google Pay, or with Tabby or Tamara on UAE orders. Your order is confirmed once payment goes through.', ar: 'الدفع: ادفع بأمان بالبطاقة أو Apple Pay أو Google Pay، أو عبر تابي أو تمارا لطلبات الإمارات، ويتأكد طلبك فور نجاح الدفع' },
     nx2: { en: 'We create and print: our team illustrates {name} into the story and prints the hardcover.', ar: 'الصنع والطباعة: يرسم فريقنا {name} داخل القصة ويطبع الكتاب بغلاف مقوّى' },
     nx3: { en: 'Delivered gift-boxed: {eta}.', ar: 'التوصيل في علبة هدايا: {eta}' },
     check_note: { en: 'You can preview the cover before ordering. Once you order, we create and print the full book, so please check the name, age and photo now. Need a change after ordering? Contact us quickly and we will update it if production has not started.', ar: 'يمكنك معاينة الغلاف قبل الطلب، وبعد الطلب نُنشئ الكتاب كاملًا ونطبعه، لذا تأكد من الاسم والعمر والصورة الآن، وإن احتجت إلى تعديل بعد الطلب فتواصل معنا سريعًا وسنعدّله إن لم يبدأ الإنتاج' },
@@ -671,8 +671,8 @@
   "ar": "هل يمكنني إلغاء الكتاب المخصّص أو إرجاعه؟"
  },
  "a18": {
-  "en": "Each book is made for one child, so it can't be returned for a change of mind once illustration or printing has begun. Before that, contact us quickly and we can cancel for a full refund. See our <a href=\"refund-policy.html\">returns policy</a>.",
-  "ar": "يُصنع كل كتاب لطفل واحد، لذا لا يمكن إرجاعه لتغيير الرأي بعد بدء الرسم أو الطباعة، أما قبل ذلك فتواصل معنا سريعًا ونلغي الطلب مع استرداد كامل المبلغ، واطّلع على <a href=\"refund-policy.html\">سياسة الإرجاع</a>"
+  "en": "Each book is made for one child, so once you have placed your order and we have started working on it, it can't be cancelled, returned or refunded for a change of mind. Before we start, contact us quickly and we can cancel for a full refund. See our <a href=\"refund-policy.html\">returns policy</a>.",
+  "ar": "يُصنع كل كتاب لطفل واحد، لذا بعد تقديم الطلب وبدء العمل عليه لا يمكن إلغاؤه أو إرجاعه أو استرداد مبلغه لتغيير الرأي، أما قبل البدء فتواصل معنا سريعًا ونلغي الطلب مع استرداد كامل المبلغ، واطّلع على <a href=\"refund-policy.html\">سياسة الإرجاع</a>"
  },
  "q19": {
   "en": "How do I contact you?",
@@ -797,6 +797,8 @@
     news_sending: { en: 'Signing you up…', ar: 'جارٍ تسجيلك…' },
     news_ok: { en: "You're on the list. Check your inbox for a welcome note.", ar: 'تم تسجيلك، ستجد رسالة ترحيب في بريدك' },
     news_err: { en: 'Something went wrong. Please try again.', ar: 'حدث خطأ ما، يرجى المحاولة مرة أخرى' },
+    gender_req: { en: 'Please choose boy or girl', ar: 'يرجى اختيار ولد أو بنت' },
+    name_req: { en: "Please enter your child's first name", ar: 'يرجى كتابة الاسم الأول لطفلك' },
     name_err: { en: 'Please use letters only (no numbers or symbols), up to 20 characters.', ar: 'يرجى استخدام الحروف فقط (بدون أرقام أو رموز) وبحد أقصى 20 حرفًا' },
   };
   /* Book-language rules, photo permission, checkout confirmations and one-box order tracking (Oct 2026) */
@@ -819,7 +821,7 @@
     photo_consent: { en: "I authorise Hikaya by Maison Jaber to use the photo(s) I upload only to create my child's personalised book. They will not be used for any other purpose, and they are automatically deleted from our records 15 days after delivery.", ar: 'أوافق على أن تستخدم حكاية من ميزون جابر الصور التي أرفعها فقط لإنشاء كتاب طفلي المخصص، ولن تُستخدم لأي غرض آخر، وتُحذف تلقائيًا من سجلاتنا بعد 15 يومًا من التوصيل' },
     photo_ok_row: { en: 'Photo use', ar: 'استخدام الصورة' },
     photo_ok_val: { en: 'Authorised for this book only, deleted 15 days after delivery', ar: 'لهذا الكتاب فقط، وتُحذف بعد 15 يومًا من التوصيل' },
-    approval: { en: "My order details are correct. The book will be printed exactly as entered.", ar: 'تفاصيل طلبي صحيحة، وسيُطبع الكتاب كما أدخلتها تمامًا' },
+    approval: { en: "My order details are correct. The book will be printed exactly as entered. Once work on it has started, the order can't be cancelled or refunded.", ar: 'تفاصيل طلبي صحيحة، وسيُطبع الكتاب كما أدخلتها تمامًا، وبعد بدء العمل عليه لا يمكن إلغاء الطلب أو استرداد مبلغه' },
     marketing: { en: "Send me new stories and offers by email, WhatsApp or SMS.", ar: 'أرسلوا لي القصص الجديدة والعروض عبر البريد أو واتساب أو الرسائل النصية' },
     err_approval: { en: 'Please confirm that the information you shared is correct before placing the order.', ar: 'يرجى تأكيد صحة المعلومات التي شاركتها قبل إتمام الطلب' },
     err_item: { en: 'One of the books in your cart needs updating: the name and first-page message must be in the book language, and the photo permission must be given. Please remove it from your cart and create it again.', ar: 'أحد الكتب في سلتك يحتاج إلى تحديث: يجب أن يكون الاسم ورسالة الصفحة الأولى بلغة الكتاب، وأن تتم الموافقة على استخدام الصورة، يرجى حذفه من السلة وإنشاؤه من جديد' },
@@ -953,6 +955,12 @@
     edit_aria: { en: 'Edit this book', ar: 'تعديل هذا الكتاب' },
   };
   // Completely Customised Story (Nov 2026)
+  /* Homepage story finder heading (same words as hikaya/story-finder.js), so the Arabic page is Arabic before scripts run. */
+  T.sf = {
+    k: { en: 'Not sure which story?', ar: 'لست متأكدًا أي قصة تختار؟' },
+    h: { en: 'Find their story in 3 taps', ar: 'اعثر على قصته في 3 خطوات' },
+    adults: { en: 'Personalised storybooks for adults', ar: 'قصص مخصصة للكبار' },
+  };
   T.cs = {
     st: { en: 'Your story', ar: 'قصتكم' },
     wz_t: { en: 'Your story idea', ar: 'فكرة قصتكم' },
