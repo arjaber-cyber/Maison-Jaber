@@ -671,8 +671,8 @@
   "ar": "هل يمكنني إلغاء الكتاب المخصّص أو إرجاعه؟"
  },
  "a18": {
-  "en": "Each book is made for one child, so it can't be returned for a change of mind once illustration or printing has begun. Before that, contact us quickly and we can cancel for a full refund. See our <a href=\"refund-policy.html\">returns policy</a>.",
-  "ar": "يُصنع كل كتاب لطفل واحد، لذا لا يمكن إرجاعه لتغيير الرأي بعد بدء الرسم أو الطباعة، أما قبل ذلك فتواصل معنا سريعًا ونلغي الطلب مع استرداد كامل المبلغ، واطّلع على <a href=\"refund-policy.html\">سياسة الإرجاع</a>"
+  "en": "Each book is made for one child, so once you have placed your order and we have started working on it, it can't be cancelled, returned or refunded for a change of mind. Before we start, contact us quickly and we can cancel for a full refund. See our <a href=\"refund-policy.html\">returns policy</a>.",
+  "ar": "يُصنع كل كتاب لطفل واحد، لذا بعد تقديم الطلب وبدء العمل عليه لا يمكن إلغاؤه أو إرجاعه أو استرداد مبلغه لتغيير الرأي، أما قبل البدء فتواصل معنا سريعًا ونلغي الطلب مع استرداد كامل المبلغ، واطّلع على <a href=\"refund-policy.html\">سياسة الإرجاع</a>"
  },
  "q19": {
   "en": "How do I contact you?",
