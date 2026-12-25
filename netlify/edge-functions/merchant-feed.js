@@ -60,7 +60,7 @@ export default async (request) => {
     return new Response("Feed temporarily unavailable", { status: 503, headers: { "retry-after": "600" } });
   }
 
-  const items = stories.filter(s => s && s.slug && (ar ? (s.cover_image_url_ar || s.cover_image_url) : s.cover_image_url)).map(s => {
+  const items = stories.filter(s => s && s.slug && s.slug !== "your-story-your-way" && /* sold from its own page; this feed is children's books */ (ar ? (s.cover_image_url_ar || s.cover_image_url) : s.cover_image_url)).map(s => {
     const name = clean(ar ? (s.title_ar || s.title) : s.title, ar);
     const premise = ar
       ? noStops(localized(s.premise, "ar") || s.description_ar || "")

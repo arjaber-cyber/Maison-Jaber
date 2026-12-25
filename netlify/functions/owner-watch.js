@@ -30,7 +30,7 @@ const LOOKBACK_DAYS = 45;             // never look at orders older than this
 // Days an order may sit in a stage before you hear about it.
 const STAGE_DAYS = { received: 2, ai_production: 3, printing: 4, back_from_printing: 2, with_courier: 7 };
 const STAGE_NAME = { received: 'Received', ai_production: 'AI production', printing: 'Printing', back_from_printing: 'Back from printing', with_courier: 'With delivery company' };
-const CUSTOM_SLUG = 'completely-customised-story';
+const CUSTOM_SLUGS = ['completely-customised-story', 'your-story-your-way'];
 const DAY = 864e5;
 
 async function sb(path) {
@@ -126,7 +126,7 @@ async function ordersNeedingAction(orders) {
     }
     // b) Customised Story without a brief, while the order is still at "Received" (before production).
     for (const [i, it] of list.entries()) {
-      if (o.order_status === 'received' && it.slug === CUSTOM_SLUG && !String(it.storyBrief || '').trim()) {
+      if (o.order_status === 'received' && CUSTOM_SLUGS.includes(it.slug) && !String(it.storyBrief || '').trim()) {
         await notify(`no-brief:${o.order_number}:${i}`, 'custom_no_brief', `✍️ CUSTOMISED STORY WITHOUT A BRIEF ${o.order_number}`, [
           `${it.childName ? 'For ' + it.childName + ' · ' : ''}${it.storyStyle === 'cartoon3d' ? '3D cartoon' : it.storyStyle === 'real' ? 'Real photo look' : 'Look not chosen'}`,
           who(o),

@@ -48,6 +48,7 @@ const STATIC_PAGES = [
   ["guide-personalised-gifts-for-kids.html", "0.7", "monthly"],
   ["guide-new-year-reading-resolutions.html", "0.7", "monthly"],
   ["personalised-storybooks-for-adults.html", "0.7", "monthly", "personalised-storybooks-for-adults-ar.html"],
+  ["your-story.html", "0.8", "weekly"],
   // END STATIC_PAGES (tools/seo/register_pages.py adds new pages above this line)
 ];
 
@@ -82,7 +83,7 @@ export default async (request, context) => {
   STATIC_PAGES.forEach(([p, pr, f, ar]) => rows.push(entry(BASE + p, pr, f, mod(p), undefined, ar ? BASE + ar : undefined)));
   // Policy pages (indexable from Nov 2026; English only, so no language alternates).
   ["privacy.html", "terms.html", "refund-policy.html"].forEach(p => rows.push(`  <url><loc>${BASE}${p}</loc><lastmod>${mod(p)}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>`));
-  stories.forEach(s => rows.push(entry(`${BASE}story.html?s=${encodeURIComponent(s.slug)}`, "0.8", "weekly", day(s.updated_at || s.created_at), s.cover_image_url)));
+  stories.filter(s => s.slug !== "your-story-your-way").forEach(s => rows.push(entry(`${BASE}story.html?s=${encodeURIComponent(s.slug)}`, "0.8", "weekly", day(s.updated_at || s.created_at), s.cover_image_url)));
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${rows.join("\n")}

@@ -298,6 +298,12 @@
       if (!qs.get('lang')) lang = j.lang === 'ar' ? 'ar' : 'en';
       applyLang();
       if (j.status === 'closed') { show('closed'); return; }
+      /* Adult storybook orders: same page, no child wording (25 Dec 2026) */
+      if (j.books && j.books.length && j.books.every(function (b) { return b.slug === 'your-story-your-way'; })) {
+        Object.assign(T.en, { safeT: 'Your photos are safe with us', tip4: 'Nothing covering the face, and one person in it', consent: 'I have permission to share this photo, and I authorise Hikaya by Maison Jaber to use it only to create this personalised book. It will not be used for any other purpose, and it is automatically deleted from our records 15 days after delivery.' });
+        Object.assign(T.ar, { safeT: 'صوركم في أمان معنا', tip4: 'لا يغطي الوجه شيء، ويظهر فيها شخص واحد', consent: 'لدي إذن بمشاركة هذه الصورة، وأوافق على أن تستخدمها حكاية من ميزون جابر فقط لإنشاء هذا الكتاب المخصص، ولن تُستخدم لأي غرض آخر، وتُحذف تلقائياً من سجلاتنا بعد 15 يوماً من التوصيل' });
+        applyLang();
+      }
       info = j; renderBooks(); if (!finished) show('main');
     })
     .catch(function () { show('bad'); });

@@ -120,7 +120,7 @@
  },
  "uae_adults": {
   "en": "Looking for a keepsake for a partner or family member? <a href=\"/hikaya/personalised-storybooks-for-adults.html\">Explore personalised storybooks for adults.</a>",
-  "ar": "تبحثون عن هدية تذكارية لشريك الحياة أو أحد أفراد العائلة؟ <a href=\"/hikaya/personalised-storybooks-for-adults-ar.html\" lang=\"ar\" hreflang=\"ar\">استكشفوا القصص المخصصة للكبار</a>"
+  "ar": "تبحثون عن هدية تذكارية لشريك الحياة أو أحد أفراد العائلة؟ <a href=\"/hikaya/personalised-storybooks-for-adults-ar.html\" lang=\"ar\" hreflang=\"ar\">اكتشفوا قصصاً تُهدى لمن تحبون</a>"
  },
  "uae_name": {
   "en": "UAE",

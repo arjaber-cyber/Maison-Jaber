@@ -959,7 +959,7 @@
   T.sf = {
     k: { en: 'Not sure which story?', ar: 'لست متأكدًا أي قصة تختار؟' },
     h: { en: 'Find their story in 3 taps', ar: 'اعثر على قصته في 3 خطوات' },
-    adults: { en: 'Personalised storybooks for adults', ar: 'قصص مخصصة للكبار' },
+    adults: { en: 'Personalised storybooks for adults', ar: 'قصص تُهدى لمن تحبون' },
   };
   T.cs = {
     st: { en: 'Your story', ar: 'قصتكم' },

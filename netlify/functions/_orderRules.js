@@ -21,14 +21,14 @@ function checkOrderRules(o) {
       return { error: 'Please give permission to use the photo for each book. Remove the book from your cart and add it again.', reason: 'photo_consent' };
     }
     // Completely Customised Story: the first-page welcome note is required (the brief is optional).
-    if (i.slug === 'completely-customised-story') {
+    if (i.slug === 'completely-customised-story' || i.slug === 'your-story-your-way') {
       // Brief is optional (29 Nov 2026): if empty, Hikaya contacts the customer on WhatsApp/email for the details.
       if (!String(i.dedication || '').trim()) return { error: 'Please write the welcome note for the first page of the customised story.', reason: 'note_missing' };
     }
     const name = String(i.childName || '');
     const msg = String(i.dedication || '');
     const lang = normBookLang(i.bookLanguage), ln = bookLangName(lang, 'en');
-    if (!nameInBookLang(lang, name)) return { error: `This book is in ${ln}, so the child's name must be written in ${ln}.`, reason: 'name_lang' };
+    if (!nameInBookLang(lang, name)) return { error: `This book is in ${ln}, so the name must be written in ${ln}.`, reason: 'name_lang' };
     if (!msgInBookLang(lang, msg)) return { error: `This book is in ${ln}, so the first-page message must be written in ${ln}.`, reason: 'msg_lang' };
   }
   return null;

@@ -228,6 +228,10 @@ export const PAGES = {
     en: { title: "New Year Reading Resolutions for Kids: 8 Ideas | Hikaya", desc: "A fresh year is a good moment to make reading part of family life. Eight simple, realistic ideas for children aged 2 to 8 that you can start in January." },
     ar: { title: "قرارات القراءة للعام الجديد: 8 طرق لبناء عادة القراءة في العائلة | حكاية", desc: "العام الجديد فرصة جميلة لجعل القراءة جزءًا من حياة العائلة، وهذه ثماني أفكار بسيطة وواقعية للأطفال من 2 إلى 8 سنوات يمكنك أن تبدأ بها في يناير" },
   },
+  "your-story.html": {
+    en: { title: "A Personalised Book About the Two of You | Hikaya", desc: "Tell us your story and we write, illustrate and print it as a gift-boxed hardcover. For your partner, a parent or a lifelong friend. AED 199, UAE & GCC." },
+    ar: { title: "كتاب قصة مخصص لشريك حياتك ولمن تحبون | حكاية", desc: "احكوا لنا قصتكم ونحن نكتبها ونرسمها ونطبعها بغلاف مقوّى في علبة هدية، لشريك الحياة أو أحد الوالدين أو صديق العمر، بسعر 199 درهماً مع التوصيل في الإمارات والخليج" },
+  },
   // END PAGES (tools/seo/register_pages.py adds new pages above this line)
 };
 
@@ -239,7 +243,7 @@ const SITE_LINKS = [
   ["index.html", "Home", "الرئيسية"], ["stories.html", "All stories", "جميع القصص"], ["age-groups.html", "Stories by age", "القصص حسب العمر"],
   ["gifts.html", "Personalised gifts", "هدايا مخصصة"], ["free-cover-preview.html", "Free cover preview", "معاينة الغلاف المجانية"], ["gift-birthday.html", "Birthday gifts", "هدايا عيد الميلاد"], ["gift-eid-ramadan.html", "Eid & Ramadan gifts", "هدايا العيد ورمضان"],
   ["gift-christmas.html", "Christmas gifts", "هدايا الكريسماس"], ["gift-new-sibling.html", "New sibling gifts", "هدايا المولود الجديد"], ["gift-first-day-of-school.html", "First day of school", "أول يوم في المدرسة"],
-  ["guides.html", "Gift guides", "أدلة الهدايا"], ["story.html?s=completely-customised-story", "Completely customised story", "القصة المخصّصة بالكامل"], ["personalised-storybooks-for-adults.html", "Storybooks for adults", "قصص مخصصة للكبار"], ["personalised-books-uae.html", "UAE", "الإمارات"], ["personalised-books-saudi-arabia.html", "Saudi Arabia", "السعودية"],
+  ["guides.html", "Gift guides", "أدلة الهدايا"], ["story.html?s=completely-customised-story", "Completely customised story", "القصة المخصّصة بالكامل"], ["personalised-storybooks-for-adults.html", "Storybooks for adults", "قصص تُهدى لمن تحبون"], ["your-story.html", "Your Story, Your Way: a book about the two of you", "قصتكم على طريقتكم: كتاب عنكما"], ["personalised-books-uae.html", "UAE", "الإمارات"], ["personalised-books-saudi-arabia.html", "Saudi Arabia", "السعودية"],
   ["personalised-books-qatar.html", "Qatar", "قطر"], ["personalised-books-kuwait.html", "Kuwait", "الكويت"], ["personalised-books-bahrain.html", "Bahrain", "البحرين"],
   ["personalised-books-oman.html", "Oman", "عُمان"], ["our-world.html", "Our World", "عالمنا"], ["about.html", "Our Story", "قصتنا"], ["help.html", "FAQs", "الأسئلة الشائعة"], ["contact.html", "Contact", "تواصل معنا"],
 ];
@@ -287,7 +291,7 @@ async function loadStories() {
     if (!r.ok) return STORIES; // keep the last good copy, if any
     const rows = await r.json();
     // Completely Customised Story: no age groups on its page, cards or age pages (15 Dec 2026).
-    if (Array.isArray(rows)) { STORIES = rows.map(s => (s && s.custom_story) ? { ...s, age_bands: [], age_ranges: null } : s); STORIES_AT = Date.now(); }
+    if (Array.isArray(rows)) { STORIES = rows.filter(s => s && s.slug !== "your-story-your-way").map(s => (s && s.custom_story) ? { ...s, age_bands: [], age_ranges: null } : s); STORIES_AT = Date.now(); }
     return STORIES;
   } catch (_) {
     return STORIES;
@@ -674,6 +678,7 @@ async function seoPage(request, context, state) {
 
   if (isStory) {
     const slug = url.searchParams.get("s") || url.searchParams.get("story") || "";
+    if (slug === "your-story-your-way") return Response.redirect(BASE + "your-story.html" + (url.searchParams.get("lang") === "ar" ? "?lang=ar" : ""), 302);
     const s = slug ? await loadStory(slug) : undefined;
     if (s === null) noindex = true;
     canonEn = slug ? `${BASE}story.html?s=${encodeURIComponent(slug)}` : BASE + "stories.html";
@@ -940,5 +945,6 @@ export const config = {
     "/hikaya/personalised-books-oman.html",
     "/hikaya/guide-christmas-gift-ideas.html",
     "/hikaya/guide-gifts-from-grandparents.html",
+    "/hikaya/your-story.html",
   ],
 };

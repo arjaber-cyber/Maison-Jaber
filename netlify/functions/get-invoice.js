@@ -25,7 +25,7 @@ function invoiceFigures(row, items) {
   const deliveryList = region.deliveryFee || 0;
   const booksList = r2(listLocal - deliveryList);
   // Fixed-price books keep their own price; the rest share the remaining list value equally.
-  const fixedLocal = i => (i && i.slug === 'completely-customised-story') ? Math.round(199 * (region.bookNow / REGIONS.UAE.bookNow) / (region.bookNow >= 50 ? 1 : 0.25)) * (region.bookNow >= 50 ? 1 : 0.25) : 0;
+  const fixedLocal = i => (i && ['completely-customised-story', 'your-story-your-way'].includes(i.slug)) ? Math.round(199 * (region.bookNow / REGIONS.UAE.bookNow) / (region.bookNow >= 50 ? 1 : 0.25)) * (region.bookNow >= 50 ? 1 : 0.25) : 0;
   const fixedSum = items.reduce((t, i) => t + fixedLocal(i), 0);
   const regular = items.filter(i => !fixedLocal(i)).length;
   const perRegular = regular ? r2((booksList - fixedSum) / regular) : 0;

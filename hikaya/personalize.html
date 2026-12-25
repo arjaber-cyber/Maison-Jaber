@@ -5,6 +5,8 @@
 <meta name="robots" content="noindex, nofollow" /><!-- Private page: keep it out of search engines (do not remove). -->
 <script>/* set language before first paint: no English flash for Arabic visitors */(function(){try{var q=/[?&]lang=(ar|en)(?:&|#|$)/.exec(location.search);if(q)localStorage.setItem("hikaya_lang",q[1]);if(localStorage.getItem("hikaya_lang")==="ar"){var d=document.documentElement;d.lang="ar";d.dir="rtl";d.className+=" i18n-wait";setTimeout(function(){d.classList.remove("i18n-wait")},2500)}}catch(e){}})();</script>
 <style>html.i18n-wait body{visibility:hidden}</style>
+<script>/* Adult storybook: wait for its own wording (adult-mode.js), so no child wording flashes */(function(){if(/[?&]story=your-story-your-way(&|$)/.test(location.search)){var d=document.documentElement;d.className+=" adult-book adult-wait";setTimeout(function(){d.classList.remove("adult-wait")},3000)}})();</script>
+<style>html.adult-wait body{visibility:hidden}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Create Their Story — Hikaya by Maison Jaber</title>
 <meta name="description" content="Choose their age, pick a story, add their details, and send us your request." />
@@ -844,6 +846,8 @@
      (children and grown-ups), so the age is just a whole number, no edition/band is attached or shown. */
   const CUSTOM_AGE = { min: 1, max: 99 };
   const isCustomName = storyName => !!((STORY_CATALOG[storyName] || {}).custom_story);
+  // Adult storybook (25 Dec 2026): no age is asked or shown at all.
+  const isAdultName = storyName => (STORY_CATALOG[storyName] || {}).slug === 'your-story-your-way';
   function ageLimits(storyName) {
     if (isCustomName(storyName)) return CUSTOM_AGE;
     const eds = editionsFor(storyName);
@@ -858,6 +862,7 @@
     const raw = String(ageInputEl.value || '').trim();
     const storyName = document.getElementById('story-input').value;
     const lim = ageLimits(storyName);
+    if (isAdultName(storyName)) return { ok: true, years: '', edition: '', lim };
     if (!raw) return { ok: false, empty: true, lim };
     // Only whole numbers: rejects 5.5, 1e1, -3, "" and anything the browser lets through.
     if (!/^\d{1,2}$/.test(raw)) return { ok: false, lim };
@@ -1053,7 +1058,9 @@
           if (!catalogTitles.has(card.dataset.value)) card.remove();
         });
       }
-      (data.stories || []).forEach(story => {
+      // The adult storybook is ordered from its own page: never offered among the children's stories here.
+      const wantsAdult = new URLSearchParams(location.search).get('story') === 'your-story-your-way';
+      (data.stories || []).filter(story => wantsAdult || story.slug !== 'your-story-your-way').forEach(story => {
         STORY_THEMES[story.title] = story.theme;
         STORY_CATALOG[story.title] = (window.Hikaya && window.Hikaya.localizeStory) ? window.Hikaya.localizeStory(story) : story;
         if (story.slug) SLUG_TO_TITLE[story.slug] = story.title;
@@ -1201,8 +1208,8 @@
     const l = bookLang(), ui = document.documentElement.lang === 'ar' ? 'ar' : 'en', n = BL.label(l, ui);
     const note = document.getElementById('book-lang-note');
     if (note) note.textContent = ui === 'ar'
-      ? 'يُطبع اسم الطفل ورسالة الصفحة الأولى باللغة ' + n + '، لذا يجب كتابتهما باللغة ' + n + ' فقط'
-      : "The child's name and the first-page message are printed in " + n + ', so both must be written in ' + n + ' only.';
+      ? 'يُطبع الاسم ورسالة الصفحة الأولى باللغة ' + n + '، لذا يجب كتابتهما باللغة ' + n + ' فقط'
+      : "The name and the first-page message are printed in " + n + ', so both must be written in ' + n + ' only.';
     const rule = document.getElementById('msg-lang-rule');
     if (rule) rule.textContent = BL.msgRule(l, ui);
     const ta = document.getElementById('dedication');
@@ -2023,6 +2030,7 @@
     });
   }
 
+  let adultStorySeen = false;
   function goNext(fromStep) {
     if (fromStep === 'details') {
       // Belt and braces: never leave this step with an invalid age, even if Next was somehow enabled.
@@ -2036,7 +2044,10 @@
     const idx = steps.indexOf(fromStep);
     if (idx > -1 && idx < steps.length - 1) {
       // Jump to the first unfinished step after this one (after an Edit, finished steps stay closed).
-      const next = steps.slice(idx + 1).find(st => st === 'review' || !stepComplete(st)) || steps[idx + 1];
+      // Adult storybook: "Tell us your story" is optional, so it counts as complete; still always open it once.
+      const showStory = st => st === 'custom' && !adultStorySeen && isAdultName(document.getElementById('story-input').value);
+      const next = steps.slice(idx + 1).find(st => st === 'review' || showStory(st) || !stepComplete(st)) || steps[idx + 1];
+      if (next === 'custom') adultStorySeen = true;
       showWizardStep(next);
     }
   }
@@ -2627,6 +2638,7 @@
 <script src="/home6-i18n.js" defer></script>
 <script src="/cover-preview-i18n.js" defer></script>
 <script src="/pages-i18n.js" defer></script>
+<script src="/adult-mode.js" defer></script>
 <script src="chrome.js" defer></script>
 <script src="story-finder.js" defer></script>
 <script>

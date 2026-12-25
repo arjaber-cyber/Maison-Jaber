@@ -401,6 +401,11 @@ window.HIKAYA_ANALYTICS_CONFIG = {
         window.hikayaTrackEvent('view_item', { story: slug, currency: r.currency, value: r.bookNow, items: [ecomItem({ slug: slug, story: s.title }, r)] });
       }).catch(function () {});
     }
+    if (page === 'your-story.html') { // adult storybook landing page: its price is fixed (AED 199 or the local equivalent)
+      const r = region(), v = window.hikayaCodeAmount ? window.hikayaCodeAmount(199, r) : 199;
+      const it = ecomItem({ slug: 'your-story-your-way', story: 'Your Story, Your Way' }, r); it.price = v;
+      window.hikayaTrackEvent('view_item', { story: 'your-story-your-way', currency: r.currency, value: v, items: [it] });
+    }
     if (page === 'cart.html') {
       // The cart can be restored from a saved-order link a moment after load: check after that.
       setTimeout(function () {

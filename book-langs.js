@@ -114,7 +114,7 @@
   }
   function nameError(code, ui) {
     ui = ui || siteLang(); var n = label(code, ui);
-    return ui === 'ar' ? 'الكتاب باللغة ' + n + '، لذا يجب كتابة اسم الطفل باللغة ' + n : 'This book is in ' + n + ', so the child\'s name must be written in ' + n + '.';
+    return ui === 'ar' ? 'الكتاب باللغة ' + n + '، لذا يجب كتابة الاسم باللغة ' + n : 'This book is in ' + n + ', so the name must be written in ' + n + '.';
   }
   // Fill a <select> with every book language (keeps the current value when it is still valid).
   function fillSelect(sel, ui) {

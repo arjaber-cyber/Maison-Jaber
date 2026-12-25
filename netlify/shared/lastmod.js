@@ -20,7 +20,7 @@ export const LASTMOD = {
  "guide-new-sibling.html": "2026-12-01",
  "guide-new-year-reading-resolutions.html": "2026-12-08",
  "guide-personalised-gifts-for-kids.html": "2026-12-02",
- "guide-uae-national-day-gift-ideas.html": "2026-12-02",
+ "guide-uae-national-day-gift-ideas.html": "2026-12-22",
  "guides.html": "2026-12-01",
  "help.html": "2026-12-22",
  "index.html": "2026-12-22",
@@ -31,11 +31,12 @@ export const LASTMOD = {
  "personalised-books-qatar.html": "2026-12-13",
  "personalised-books-saudi-arabia.html": "2026-12-13",
  "personalised-books-uae.html": "2026-12-21",
- "personalised-storybooks-for-adults-ar.html": "2026-12-22",
- "personalised-storybooks-for-adults.html": "2026-12-22",
- "privacy.html": "2026-12-17",
- "refund-policy.html": "2026-11-08",
+ "personalised-storybooks-for-adults-ar.html": "2026-12-25",
+ "personalised-storybooks-for-adults.html": "2026-12-25",
+ "privacy.html": "2026-12-22",
+ "refund-policy.html": "2026-12-22",
  "stories.html": "2026-12-22",
  "story.html": "2026-12-11",
- "terms.html": "2026-12-08"
+ "terms.html": "2026-12-22",
+ "your-story.html": "2026-12-25"
 };

@@ -50,13 +50,15 @@ function storyTitle(item, lang, arTitles) {
   return item.story || tr(lang, 'Your Hikaya story', 'قصة حكاية');
 }
 
+const ADULT_SLUG = 'your-story-your-way'; // the adult storybook (Dec 2026): no child or hero wording
+const allAdult = items => items.length > 0 && items.every(i => i && i.slug === ADULT_SLUG);
 function itemsBlock(items, lang, arTitles, covers) {
   return items.map(i => {
     const meta = [i.childName ? tr(lang, 'For ', 'لـ ') + '<strong>' + esc(i.childName) + '</strong>' : '', ageText(i.ageEdition, lang), bookLangText(i.bookLanguage, lang)].filter(Boolean).join(' &middot; ');
     const cover = (i.storyStyle === 'cartoon3d' && i.coverUrl) || (covers && i.slug && ((i.bookLanguage === 'ar' && covers[i.slug + ':ar']) || covers[i.slug])) || i.coverUrl || null; // 3D cartoon look shows its own cover
     const msg = i.dedication ? `<br><span style="font-style:italic;">${tr(lang, 'Your message on the first page', 'رسالتك في الصفحة الأولى')}: “${esc(i.dedication)}”</span>` : '';
     // Completely Customised Story (30 Nov 2026): show the story idea and characters they gave us; with no idea, say we'll be in touch.
-    const cs = i.slug === 'completely-customised-story' ? (() => {
+    const cs = ['completely-customised-story', ADULT_SLUG].includes(i.slug) ? (() => {
       const chars = (Array.isArray(i.customCharacters) ? i.customCharacters : []).filter(c => c && c.name)
         .map(c => esc(c.name) + (c.relation ? ' (' + esc(c.relation) + ')' : '')).join(', ');
       const look = i.storyStyle === 'cartoon3d' ? `<br>${tr(lang, 'Look', 'شكل القصة')}: <strong>${tr(lang, '3D cartoon', 'كرتون ثلاثي الأبعاد')}</strong>` : (i.storyStyle === 'real' ? `<br>${tr(lang, 'Look', 'شكل القصة')}: ${tr(lang, 'Real look', 'الشكل الواقعي')}` : '');
@@ -116,8 +118,8 @@ function orderConfirmed(order, arTitles, covers) {
     ui.eyebrow(tr(lang, '✦ Your story has begun', '✦ بدأت الحكاية'), lang),
     ui.h(tr(lang, `Thank you, ${first}!`, `شكرًا لك${first ? ' يا ' + first : ''}!`), lang),
     ui.p(tr(lang,
-      `Your order is confirmed, and a little magic is already happening. Our team is now creating ${who ? `<strong>${who}</strong>'s` : 'their'} very own storybook, with ${who ? `<strong>${who}</strong>` : 'them'} as the hero on every page.`,
-      `تم تأكيد طلبك وبدأ السحر بالفعل، ويعمل فريقنا الآن على كتاب خاص بـ${who ? `<strong>${who}</strong>` : 'طفلك'}، ليكون البطل في كل صفحة`), lang),
+      `Your order is confirmed, and a little magic is already happening. Our team is now creating ${who ? `<strong>${who}</strong>'s` : 'their'} very own storybook, with ${who ? `<strong>${who}</strong>` : 'them'} ${allAdult(items) ? 'at the heart of every page' : 'as the hero on every page'}.`,
+      `تم تأكيد طلبك وبدأ السحر بالفعل، ويعمل فريقنا الآن على كتاب خاص بـ${who ? `<strong>${who}</strong>` : 'طفلك'}، ${allAdult(items) ? 'نكتبه من ذكرياتكم' : 'ليكون البطل في كل صفحة'}`), lang),
     photoBox(order, items, lang),
     itemsBlock(items, lang, arTitles, covers),
     ui.rows([
@@ -482,7 +484,7 @@ function delayNotice(order, newDate, note) {
    No discount is offered for feedback. (Dec 2026: stars, mixed-order titles, "Hi," with no name, reminder.) */
 const feedbackUrl = (o, r) => `${SITE_URL}feedback.html?t=${encodeURIComponent((o && o.tracking_token) || '')}${r ? '&r=' + r : ''}`;
 /* Titles of these carry admin notes (e.g. "(40th birthday)"), so customers never see them. */
-const PRIVATE_TITLES = ['completely-customised-story', 'printing-only'];
+const PRIVATE_TITLES = ['completely-customised-story', 'your-story-your-way', 'printing-only'];
 /* The one story title that is true for the WHOLE order, or '' (custom book, or different books). */
 function sharedStoryTitle(items, lang, arTitles) {
   const list = items.filter(Boolean);

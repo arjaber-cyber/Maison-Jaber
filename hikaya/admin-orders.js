@@ -111,7 +111,7 @@
     return `<div class="op-fam"><small>Family in the story${declined ? ' · customer chose AI avatars' : ''}</small>${list.map(c => `<div>${esc(famRole(c.role))}: ${famHas(c) ? '<b>customer photo</b> <span class="op-muted">(below)</span>' : 'AI avatar' + (declined ? '' : ' <span class="op-muted">(no photo added)</span>')}</div>`).join('')}</div>`;
   }
   /* Completely Customised Story look (3 Dec 2026): real look or 3D cartoon. Older orders (before the choice) were real look. */
-  const lookOf = it => it.storyStyle === 'cartoon3d' ? 'cartoon3d' : ((it.storyStyle === 'real' || it.slug === 'completely-customised-story') ? 'real' : null);
+  const lookOf = it => it.storyStyle === 'cartoon3d' ? 'cartoon3d' : ((it.storyStyle === 'real' || ['completely-customised-story', 'your-story-your-way'].includes(it.slug)) ? 'real' : null);
   function lookBadge(o) {
     const looks = items(o).map(lookOf).filter(Boolean);
     if (!looks.length) return '';

@@ -437,7 +437,8 @@
         if (res.ok) { const data = await res.json(); const r = Array.isArray(data) ? data : data.stories; if (Array.isArray(r) && r.length) rows = r.filter(s => s.active !== false); }
       } catch (_) { /* fallback */ }
       // Completely Customised Story: no age groups anywhere on the shop (15 Dec 2026).
-      return rows.map(s => (s && s.custom_story) ? { ...s, age_bands: [], age_ranges: null } : s).map(localizeStory);
+      // The adult storybook has its own page (your-story.html) and stays out of the children's shelves, search and gifts.
+      return rows.filter(s => s && s.slug !== 'your-story-your-way').map(s => (s && s.custom_story) ? { ...s, age_bands: [], age_ranges: null } : s).map(localizeStory);
     })();
     return catalogPromise;
   }
@@ -930,8 +931,8 @@
   }
   /* Pages about a book that never takes codes (story page / personalise page of the Completely Customised Story):
      no first-order strip at the top either. Read from the address so the strip never appears and then jumps away. */
-  const NO_CODE_SLUGS = ['completely-customised-story'];
-  const noCodePage = (() => { try { const q = new URLSearchParams(location.search); return NO_CODE_SLUGS.includes(q.get('s') || q.get('story') || ''); } catch (_) { return false; } })();
+  const NO_CODE_SLUGS = ['completely-customised-story', 'your-story-your-way'];
+  const noCodePage = (() => { if (/\/your-story(\.html)?$/.test(location.pathname)) return true; try { const q = new URLSearchParams(location.search); return NO_CODE_SLUGS.includes(q.get('s') || q.get('story') || ''); } catch (_) { return false; } })();
   function renderWelcome() {
     const els = document.querySelectorAll('[data-hk-welcome]');
     if (!els.length) return;
