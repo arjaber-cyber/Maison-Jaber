@@ -42,36 +42,36 @@
 .bd-f select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23573624' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 14px; background-position: right 14px center; }
 [dir="rtl"] .bd-f select { background-position: left 14px center; }
 .bd-tel { display: flex; direction: ltr; border: 1px solid #BFA78F; border-radius: 12px; background: #fff; }
-.bd-tel span { display: flex; align-items: center; padding: 0 0 0 14px; color: var(--ink-soft); font-weight: 600; }
 .bd-tel input { border: 0; background: none; padding-inline-start: 8px; }
+.bd-cc { position: relative; flex: none; display: flex; align-items: center; min-width: 104px; border-right: 1px solid #E6D7C4; }
+.bd-cc span { padding: 0 26px 0 14px; font-weight: 600; font-size: 15.5px; white-space: nowrap; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23573624' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 12px; }
+.bd-f .bd-cc select { position: absolute; inset: 0; opacity: 0; height: 100%; padding: 0; cursor: pointer; }
+.bd-cc:focus-within { outline: 2px solid var(--brand); border-radius: 12px 0 0 12px; }
+.bd-kid { border: 0; margin: 0; padding: 0; min-width: 0; }
+.bd-kid + .bd-kid { border-top: 1px solid #E6D7C4; padding-top: 14px; }
+.bd-kh { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14.5px; color: #154F51; margin-bottom: 8px; }
+.bd-kh button { border: 0; background: none; font: 600 13.5px var(--sans); color: var(--ink-soft); text-decoration: underline; cursor: pointer; min-height: 36px; padding: 0 4px; }
+.bd-add { width: 100%; min-height: 48px; border: 1.5px dashed #154F51; border-radius: 12px; background: #F1F6F3; color: #154F51; font: 700 15px var(--sans); cursor: pointer; margin: 0 0 18px; }
+.bd-ok ul { list-style: none; margin: 14px 0 20px; padding: 0; } .bd-ok li { background: var(--card); border-radius: 10px; padding: 9px 14px; font-weight: 700; margin-top: 8px; }
 .bd-tel input:focus { outline: none; }
 .bd-tel:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
 .bd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.bd-two.one { grid-template-columns: 1fr; }
 .bd-ck { display: flex; gap: 11px; font-size: 14px; line-height: 1.5; margin: 0; cursor: pointer; }
 .bd-ck input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--brand); }
 .bd-ckw { margin: 0 0 14px; }
-.bd-ck button { display: inline; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; color: var(--brand-dark); }
 .bd-e { display: block; color: #B3261E; font-size: 13px; font-weight: 600; margin-top: 5px; }
 .bd-ckw .bd-e { margin-inline-start: 33px; }
-.bad input, .bad select, .bad .bd-tel { border-color: #B3261E; }
+.bad > input, .bad > select, .bad .bd-tel { border-color: #B3261E; }
 .bad .bd-tel input { border: 0; }
 .bad .bd-ck input { outline: 2px solid #B3261E; outline-offset: 1px; }
 .bd-top { background: #FBE9E7; color: #8C1D18; border-radius: 12px; padding: 11px 14px; font-size: 14.5px; font-weight: 700; margin-bottom: 16px; }
 .bd-go { width: 100%; min-height: 54px; font-size: 17px; }
-.bd-info { margin-top: 18px; border-top: 1px solid #E6D7C4; }
-.bd-info details { border-bottom: 1px solid #E6D7C4; scroll-margin-top: 110px; }
-.bd-info summary { cursor: pointer; font-weight: 700; padding: 14px 2px; min-height: 48px; }
-.bd-info ul { margin: 0 0 16px; padding-inline-start: 20px; font-size: 14.5px; color: var(--ink-soft); }
-.bd-info li { margin-bottom: 6px; }
-.bd-info .tbc { background: #FFF0BE; color: var(--ink); font-weight: 700; padding: 0 5px; border-radius: 4px; }
 .bd-note { background: #FFF0BE; color: #3A1C0C; text-align: center; font-size: 13.5px; font-weight: 700; padding: 9px 16px; }
 .bd-box { max-width: 520px; margin: 0 auto; text-align: center; padding: 52px 0; }
 .bd-box h1, .bd-box h2 { font-size: 34px; }
 .bd-box p { color: var(--ink-soft); margin: 10px 0 22px; }
 .bd-ok { text-align: center; padding: 22px 6px; }
 .bd-ok .star { font-size: 44px; line-height: 1; color: #C98F35; }
-.bd-ok .ref { display: inline-block; background: var(--card); border-radius: 10px; padding: 8px 16px; font-weight: 700; margin: 14px 0 20px; }
 .bd-ok .btn { width: 100%; }
 @media (min-width: 900px) {
   .bd-form { display: grid; grid-template-columns: 1.05fr 1fr; gap: 52px; align-items: start; padding-top: 34px; }
@@ -110,25 +110,20 @@
           <div class="bd-card" id="bd-fields">
             <div class="bd-top" id="bd-top" role="alert" hidden></div>
             <div class="bd-f" data-f="name"><label for="bd-name"><span data-b="name"></span><em aria-hidden="true">*</em></label><input id="bd-name" type="text" maxlength="60" autocomplete="given-name" required /></div>
-            <div class="bd-f" data-f="phone"><label for="bd-phone"><span data-b="phone"></span><em aria-hidden="true">*</em></label><div class="bd-tel"><span aria-hidden="true">+971</span><input id="bd-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="50 123 4567" required /></div></div>
-            <div class="bd-two" id="bd-two">
-              <div class="bd-f" data-f="age"><label for="bd-age"><span data-b="age"></span><em aria-hidden="true">*</em></label><select id="bd-age" autocomplete="off" required></select></div>
-              <div class="bd-f" data-f="month"><label for="bd-month"><span data-b="month"></span><em aria-hidden="true">*</em></label><select id="bd-month" autocomplete="off" required></select></div>
-            </div>
+            <div class="bd-f" data-f="phone"><label for="bd-phone"><span data-b="phone"></span><em aria-hidden="true">*</em></label><div class="bd-tel"><div class="bd-cc"><span id="bd-cc-t" aria-hidden="true"></span><select id="bd-cc" autocomplete="off"></select></div><input id="bd-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" required /></div></div>
+            <div id="bd-kids"></div>
+            <button type="button" class="bd-add" id="bd-add"></button>
+            <div class="bd-f" data-f="month" id="bd-self"><label for="bd-month"><span data-b="month"></span><em aria-hidden="true">*</em></label><select id="bd-month" autocomplete="off" required></select></div>
             <div class="bd-ckw" data-f="agree"><label class="bd-ck"><input id="bd-agree" type="checkbox" required /><span id="bd-agree-t"></span></label></div>
             <div class="bd-ckw"><label class="bd-ck"><input id="bd-offers" type="checkbox" /><span data-b="offers"></span></label></div>
             <button class="btn btn-primary bd-go" type="submit" id="bd-go" data-b="go"></button>
           </div>
           <div class="bd-card bd-ok" id="bd-ok" tabindex="-1" hidden>
             <div class="star" aria-hidden="true">✦</div>
-            <h2 data-b="ok_t"></h2><p id="bd-ok-d"></p><div class="ref" dir="ltr" id="bd-ref"></div>
+            <h2 data-b="ok_t"></h2><p data-b="ok_d"></p><ul id="bd-ok-l"></ul>
             <button type="button" class="btn btn-primary" id="bd-more" data-b="more"></button>
           </div>
         </form>
-        <div class="bd-info">
-          <details id="bd-rules"><summary data-b="rules_t"></summary><ul id="bd-rules-l"></ul></details>
-          <details id="bd-priv"><summary data-b="priv_t"></summary><ul id="bd-priv-l"></ul></details>
-        </div>
       </div>
     </div>
   </div>

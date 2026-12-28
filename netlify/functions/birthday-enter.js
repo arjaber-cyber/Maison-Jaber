@@ -1,9 +1,9 @@
 // netlify/functions/birthday-enter.js — Hikaya Birthday Stars, monthly free draw (Dec 2026).
 // GET  ?key=      -> { access: 'live' | 'review' | 'closed', childOn }
-// POST { kind, name, phone, age?, month, agree, offers, lang, key? } -> { ref }
+// POST { kind: 'child', name, country, phone, kids: [{ age, month }], agree, offers, lang } or { kind: 'self', ..., month } -> { ok, count }
 // Never asks for, stores or logs a child's name. In review, entries need the review key and are saved as tests.
 const crypto = require('crypto');
-const { sb, settings, access, validate, drawFor } = require('./_birthday');
+const { sb, settings, access, validate } = require('./_birthday');
 const { overLimit } = require('./_rateLimit');
 const json = (code, body) => ({ statusCode: code, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 
@@ -20,21 +20,15 @@ exports.handler = async (event) => {
     const s = await settings();
     const mode = access(s, (event.headers || {})['x-birthday-key']);
     if (mode === 'closed') return json(403, { error: 'closed' });
-    const { errors, value } = validate(b);
+    const { errors, rows } = validate(b);
     if (errors) return json(400, { error: 'fields', fields: errors });
-    if (value.kind === 'child' && !s.child_on) return json(403, { error: 'closed' });
+    if (rows[0].kind === 'child' && !s.child_on) return json(403, { error: 'closed' });
     if (await overLimit('birthday', event, 12, 60)) return json(429, { error: 'busy' });
 
-    const test = mode === 'review';
-    const draw = drawFor(value.birth_month);
-    const row = { ...value, ref: 'HB-' + crypto.randomBytes(4).toString('hex').toUpperCase(), is_test: test, rules_version: s.rules_version,
-      delete_after: test ? new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10) : draw.deleteAfter };
-    const ins = await sb('birthday_entries', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) });
-    if (ins.ok) return json(200, { ref: row.ref, month: value.birth_month });
-    if (ins.status === 409) { // already entered for this birthday: same entry, counted once
-      const q = await sb(`birthday_entries?is_test=is.${test}&phone=eq.${encodeURIComponent(value.phone)}&kind=eq.${value.kind}&birth_month=eq.${value.birth_month}&child_age=${value.child_age == null ? 'is.null' : 'eq.' + value.child_age}&select=ref&limit=1`);
-      if (q.ok && q.data && q.data[0]) return json(200, { ref: q.data[0].ref, month: value.birth_month });
-    }
+    const body = rows.map(r => ({ ...r, ref: 'HB-' + crypto.randomBytes(4).toString('hex').toUpperCase(), is_test: mode === 'review', rules_version: s.rules_version }));
+    // Entering the same person again changes nothing: each one counts once.
+    const ins = await sb('birthday_entries?on_conflict=is_test,phone,kind,birth_month,child_age,twin', { method: 'POST', headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify(body) });
+    if (ins.ok) return json(200, { ok: true, count: body.length });
     console.error('birthday-enter: save failed', ins.status);
     return json(500, { error: 'server' });
   } catch (e) {
