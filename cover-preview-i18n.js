@@ -31,9 +31,12 @@
     net_d: { en: 'The free cover preview is open, but your connection dropped while the page was loading. Please try again.', ar: 'معاينة الغلاف المجانية متاحة، لكن الاتصال انقطع أثناء تحميل الصفحة، حاول مرة أخرى' },
     net_btn: { en: 'Try again', ar: 'حاول مرة أخرى' },
 
-    step_story: { en: '1. Choose a story', ar: '1- اختر قصة' },
+    step_story: { en: 'Choose a story', ar: 'اختر قصة' },
+    pick_d: { en: 'Your chosen story', ar: 'القصة التي اخترتها' },
+    pick_def: { en: 'You can change it any time', ar: 'يمكنك تغييرها في أي وقت' },
+    pick_change: { en: 'Change', ar: 'تغيير' },
     step_child: { en: '2. Tell us about your child', ar: '2- أخبرنا عن طفلك' },
-    step_photo: { en: '3. Add one photo', ar: '3- أضف صورة واحدة' },
+    step_photo: { en: '1. Add one photo', ar: '1- أضف صورة واحدة' },
     book_lang: { en: 'Cover language', ar: 'لغة الغلاف' },
     lang_en: { en: 'English', ar: 'الإنجليزية' },
     lang_ar: { en: 'Arabic', ar: 'العربية' },
@@ -47,7 +50,7 @@
     girl: { en: 'Girl', ar: 'بنت' },
     photo_btn: { en: 'Choose a photo', ar: 'اختر صورة' },
     // Optional parent photo (Nov 2026, UAE National Day cover shows Dad)
-    dad_t: { en: "4. Add Dad's photo (optional)", ar: '4- أضف صورة الأب (اختياري)' },
+    dad_t: { en: "3. Add Dad's photo (optional)", ar: '3- أضف صورة الأب (اختياري)' },
     dad_d: { en: 'Dad is on this cover too. Add his photo to see him on it as well, or skip this step and we keep the illustrated dad.', ar: 'يظهر الأب على هذا الغلاف أيضًا، أضف صورته لتراه عليه، أو تخطَّ هذه الخطوة ونُبقي رسمة الأب كما هي' },
     dad_btn: { en: "Add Dad's photo", ar: 'أضف صورة الأب' },
     dad_remove: { en: 'Remove', ar: 'إزالة' },
@@ -58,7 +61,7 @@
     dad_many: { en: "Dad's photo shows more than one person. Please choose a photo showing only him, or remove it.", ar: 'يظهر في صورة الأب أكثر من شخص، اختر صورة يظهر فيها وحده أو أزلها' },
     dad_rejected: { en: "Dad's photo can't be used. Please choose a different one, or remove it.", ar: 'لا يمكن استخدام صورة الأب، اختر صورة أخرى أو أزلها' },
     // Mum on the cover (Nov 2026, Leave It to Me!)
-    mum_t: { en: "4. Add Mum's photo (optional)", ar: '4- أضف صورة الأم (اختياري)' },
+    mum_t: { en: "3. Add Mum's photo (optional)", ar: '3- أضف صورة الأم (اختياري)' },
     mum_d: { en: 'Mum is on this cover too. Add her photo to see her on it as well, or skip this step and we keep the illustrated mum.', ar: 'تظهر الأم على هذا الغلاف أيضًا، أضف صورتها لتراها عليه، أو تخطَّ هذه الخطوة ونُبقي رسمة الأم' },
     mum_btn: { en: "Add Mum's photo", ar: 'أضف صورة الأم' },
     mum_remove: { en: 'Remove', ar: 'إزالة' },

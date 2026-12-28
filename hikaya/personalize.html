@@ -398,6 +398,13 @@
   .wizard-nav .btn-back { display: none !important; }
   .wizard-nav { margin-top: 14px; }
   .wizard-nav .btn-next, #continue-order-btn { width: 100%; justify-content: center; }
+  .ph-early { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #F6EDDF; color: var(--ink); font-size: 13.5px; line-height: 1.45; }
+  /* Continue stays on screen on phones while the first step is open (28 Dec 2026) */
+  @media (max-width: 767px) {
+    #wizard-step-details.active { padding-bottom: 0; }
+    #wizard-step-details.active .wizard-nav { position: sticky; bottom: 0; z-index: 5; margin: 14px -14px 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--white, #fff); border-top: 1px solid var(--taupe, #E6D7C4); border-radius: 0 0 16px 16px; }
+    body[data-flow] #wizard-step-details .btn-primary.is-waiting { background: var(--brand, #8B5A3C); color: #fff; }
+  }
   @media (min-width: 901px) {
     body[data-flow] .order-layout > .order-summary { position: sticky; top: calc(var(--hk-head-h, 100px) + 16px); max-height: calc(100vh - var(--hk-head-h, 100px) - 32px); overflow-y: auto; scrollbar-width: thin; }
     body[data-flow] .order-summary .summary-cover { width: clamp(180px, calc(100vh - var(--hk-head-h, 100px) - 330px), 100%); margin-inline: auto; }
@@ -466,7 +473,7 @@
   <div class="order-layout">
     <div class="order-summary">
       <button type="button" class="summary-bar" id="summary-bar" aria-expanded="false" aria-controls="summary-body">
-        <span class="sb-story" id="sb-story" data-i18n="lx.summary_t">Your book</span><span class="sb-name" id="sb-name"></span><span class="sb-price" data-hk-price-now><s class="hk-was">AED 199</s> <span class="hk-now">AED 169</span></span><span class="sb-chev" aria-hidden="true"></span>
+        <span class="sb-story" id="sb-story" data-i18n="lx.summary_t">Your book</span><span class="sb-name" id="sb-name"></span><span class="sb-price" data-hk-price-now><span class="hk-now">AED 169</span></span><span class="sb-chev" aria-hidden="true"></span>
       </button>
       <div class="summary-body" id="summary-body">
       <h2 class="sr-only" data-i18n="cart.order_summary">Order Summary</h2>
@@ -509,6 +516,8 @@
 
       <!-- Step: Name & Age -->
       <div class="wizard-step" data-step="details" id="wizard-step-details">
+        <!-- 28 Dec 2026: say it before the photo step (139 started the details, 61 reached the photo) -->
+        <p class="ph-early"><b data-i18n="ph.early_t">No photo with you?</b> <span data-i18n="ph.early_d">You can add it after ordering</span></p>
         <div class="req-note"><span class="req-mark">*</span> <span data-i18n="personalize.required_note">Required</span></div>
         <div class="form-grid">
           <div class="field full"><label class="field-label" for="child-name"><span data-i18n="personalize.child_name">Child's first name</span><span class="req-mark">*</span></label><input type="text" id="child-name" name="child_name" placeholder="e.g. Adam" required maxlength="20" autocomplete="off" aria-describedby="child-name-error" data-i18n-placeholder="personalize.child_name_ph" /><p class="field-error" id="child-name-error" role="alert" hidden></p></div>

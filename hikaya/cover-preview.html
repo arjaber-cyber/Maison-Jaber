@@ -90,6 +90,15 @@
   .cp-badge { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2; background: rgba(38,28,23,.78); color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; padding: 5px 10px; border-radius: 20px; }
   .cp-disc { font-size: 12.5px; color: var(--ink-soft); max-width: 520px; margin: 14px auto 0; line-height: 1.55; }
   .cp-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  /* Headings sit above their fields (short Arabic headings used to share the row with the button) */
+  #v-form .cp-card:not(.cp-pick):not([hidden]) { display: block; }
+  /* The picked story as one line (28 Dec 2026) */
+  .cp-pick { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+  .cp-pick img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex: none; background: var(--sand); }
+  .cp-pick-t { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: 15px; line-height: 1.35; }
+  .cp-pick-t small { font-size: 12.5px; color: var(--ink-soft); }
+  .cp-pick .cp-linkbtn { min-height: 44px; font-weight: 700; }
+  @media (max-width: 560px) { .cp-hero { margin-bottom: 16px; } .cp-card + .cp-card { margin-top: 12px; } }
   /* Completely Customised Story (Dec 2026): pick the character's look */
   .cp-looks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 560px; }
   .cp-look { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid var(--taupe); border-radius: 14px; background: #fff; cursor: pointer; font: inherit; color: var(--ink); text-align: center; }
@@ -133,9 +142,28 @@
   </div>
 
   <form id="v-form" hidden novalidate>
-    <div class="cp-card">
-      <h2 data-i18n="cp.step_story">1. Choose a story</h2>
+    <!-- 28 Dec 2026: photo first. The story is already picked (the one they came from, or a default) and shown as one
+         line; "Change" opens the full list. 287 people opened this page in 30 days and 43 started a cover, with the
+         photo button more than two phone screens down. -->
+    <div class="cp-card cp-pick" id="pick-row">
+      <img id="pick-img" alt="" width="56" height="56" />
+      <span class="cp-pick-t"><b id="pick-name"></b><small id="pick-sub" data-i18n="cp.pick_d">Your chosen story</small></span>
+      <button type="button" class="cp-linkbtn" id="pick-change" aria-expanded="false" aria-controls="story-card" data-i18n="cp.pick_change">Change</button>
+    </div>
+    <div class="cp-card" id="story-card" hidden>
+      <h2 data-i18n="cp.step_story">Choose a story</h2>
       <div class="cp-stories" id="stories" role="group"></div>
+    </div>
+
+    <div class="cp-card">
+      <h2 data-i18n="cp.step_photo">1. Add one photo</h2>
+      <div class="cp-photo">
+        <img class="cp-thumb" id="thumb" alt="" />
+        <label class="btn btn-primary" for="cp-file" id="file-lbl"><span data-i18n="cp.photo_btn">Choose a photo</span></label>
+        <input type="file" id="cp-file" accept="image/*" hidden />
+      </div>
+      <p class="cp-pstat" id="pstat" hidden></p>
+      <p class="cp-tips" data-i18n="cp.photo_tips">Best results: one child, face clearly visible.</p>
     </div>
 
     <!-- Completely Customised Story (Dec 2026): no fixed artwork, so the preview makes the child's character instead of a cover. -->
@@ -174,20 +202,9 @@
       </div>
     </div>
 
-    <div class="cp-card">
-      <h2 data-i18n="cp.step_photo">3. Add one photo</h2>
-      <div class="cp-photo">
-        <img class="cp-thumb" id="thumb" alt="" />
-        <label class="btn btn-secondary" for="cp-file" id="file-lbl"><span data-i18n="cp.photo_btn">Choose a photo</span></label>
-        <input type="file" id="cp-file" accept="image/*" hidden />
-      </div>
-      <p class="cp-pstat" id="pstat" hidden></p>
-      <p class="cp-tips" data-i18n="cp.photo_tips">Best results: one child, face clearly visible.</p>
-    </div>
-
     <!-- Stories with a parent on the cover (Nov 2026: UAE National Day, Dad): an optional photo of that parent. -->
     <div class="cp-card" id="adult-card" hidden>
-      <h2 data-i18n="cp.dad_t">4. Add Dad's photo (optional)</h2>
+      <h2 data-i18n="cp.dad_t">3. Add Dad's photo (optional)</h2>
       <p class="cp-adult-d" data-i18n="cp.dad_d">Dad is on this cover too. Add his photo to see him on it as well, or skip this step and we keep the illustrated dad.</p>
       <div class="cp-photo">
         <img class="cp-thumb" id="athumb" alt="" />
@@ -392,16 +409,31 @@
       const full = storyCover(s); img.src = full.replace(/\.jpg$/, '-300.webp'); img.onerror = () => { img.onerror = () => { img.onerror = null; img.src = full; }; img.src = full.replace(/\.jpg$/, '-600.jpg'); };
       const sp = document.createElement('span'); sp.textContent = storyTitle(s);
       b.append(img, sp);
-      b.addEventListener('click', () => { state.slug = s.slug; try { localStorage.setItem('hk_cp_story', s.slug); } catch (e) {} renderStories(); syncAdult(); syncChar(); });
+      b.addEventListener('click', () => { state.slug = s.slug; state.defaulted = false; try { localStorage.setItem('hk_cp_story', s.slug); } catch (e) {} renderStories(); syncAdult(); syncChar(); openPicker(false); });
       box.appendChild(b);
     });
-    const sel = box.querySelector('[aria-pressed="true"]');
-    if (sel) sel.scrollIntoView({ block: 'nearest' });
+    paintPick();
   }
+  // ---------- the picked story as one line ----------
+  // Visitors who come without a story start with one that suits any child and has no parent on the cover.
+  const DEFAULT_STORY = 'door-of-a-thousand-stars';
+  function paintPick() {
+    const s = state.stories.find(x => x.slug === state.slug);
+    $('pick-row').hidden = !s; if (!s) return;
+    $('pick-name').textContent = storyTitle(s); setTxt($('pick-sub'), state.defaulted ? 'pick_def' : 'pick_d');
+    const im = $('pick-img'), full = storyCover(s); im.onerror = () => { im.onerror = null; im.src = full; }; im.src = full.replace(/\.jpg$/, '-300.webp');
+  }
+  function openPicker(on) {
+    $('story-card').hidden = !on; $('pick-change').setAttribute('aria-expanded', String(on));
+    if (on) { const sel = $('stories').querySelector('[aria-pressed="true"]'); if (sel) sel.focus({ preventScroll: true }); track('cover_preview_change_story', {}); }
+    else if (document.activeElement === document.body) $('pick-change').focus({ preventScroll: true });
+  }
+  $('pick-change').addEventListener('click', () => openPicker($('story-card').hidden));
   async function loadStories() {
     let list = [];
     try { const r = await fetch('/.netlify/functions/get-stories', { headers: { Accept: 'application/json' } }); const j = await r.json(); list = (j.stories || []).filter(s => SUPPORTED.includes(s.slug) && s.active !== false); } catch (e) {}
     if (!list.length) list = SUPPORTED.map(slug => ({ slug, title: slug.replace(/-/g, ' ') }));
+    if (!list.some(s => s.slug === state.slug)) { state.defaulted = true; state.slug = (list.find(s => s.slug === DEFAULT_STORY) || list[0]).slug; }
     if (state.slug) list.sort((a, b) => (b.slug === state.slug) - (a.slug === state.slug));
     state.stories = list; renderStories(); syncAdult(); syncChar();
   }

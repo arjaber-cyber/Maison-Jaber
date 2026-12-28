@@ -459,13 +459,24 @@ function arLinks(body, pageUrl) {
 }
 
 // Price and delivery lines that region.js/chrome.js fill in the browser (default country: UAE, as in the English HTML).
-const UAE = { was: "AED 199", now: "AED 169", eta: 5 };
+const UAE = { now: "AED 169", eta: 5 };
+/* Price box, same markup and words as chrome.js renderPriceBox() (28 Dec 2026). KEEP IN SYNC. */
+function priceBox(l, kind) {
+  const ar = l === "ar", st = kind === "story", arr = '<span class="arr" aria-hidden="true">→</span>';
+  const p = v => `<bdi dir="ltr">AED ${v}</bdi>`, q = ar ? "?lang=ar" : "", q2 = ar ? "&amp;lang=ar" : "";
+  const w = ar ? { b: st ? "هذه القصة" : "قصة من مجموعتنا", c: st ? "قصة تُكتب لطفلك من البداية" : "القصة المخصّصة بالكامل" } : { b: st ? "This story" : "Choose from our collection", c: st ? "Written just for your child" : "Completely Customised Story" };
+  const code = '<bdi class="hk-w-code" dir="ltr">FIRSTORDER</bdi>';
+  return (st ? `<p class="pb-row"><span>${w.b}</span><b>${p(169)}</b></p>` : `<a class="pb-row" href="stories.html${q}"><span>${w.b}</span><b>${p(169)} ${arr}</b></a>`)
+    + `<a class="pb-row" href="story.html?s=completely-customised-story${q2}"><span>${w.c}</span><b>${p(199)} ${arr}</b></a>`
+    + `<p class="pb-first">${ar ? `أول طلب: ${p(149)} مع الكود ${code}` : `First order: ${p(149)} with ${code}`}</p>`;
+}
 function priceHtmlAr() {
-  return `<s class="hk-was"><span class="sr-only">${esc(tAr("lx.was"))} </span><bdi>${UAE.was}</bdi></s> <span class="hk-now"><span class="sr-only">${esc(tAr("lx.now"))} </span><bdi>${UAE.now}</bdi></span>`;
+  return `<span class="hk-now"><bdi>${UAE.now}</bdi></span>`; // no crossed-out price (28 Dec 2026), as in region.js
 }
 function regionFillsAr(body) {
   const uae = tAr("home6_regions.UAE");
   const eta = String(tAr("lx.eta")).replace("{country}", uae).replace("{n}", UAE.eta);
+  body = body.replace(/(<div class="hk-pbox" data-hk-pbox="home">)[\s\S]*?<\/div>/, (m, a) => a + priceBox("ar", "home") + "</div>");
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-price-line\b[^>]*>/gi, () => String(tAr("lx.price_line")).split("{price}").map(esc).join(priceHtmlAr()));
   // A price box with data-hk-fixed (the Completely Customised Story, AED 199) keeps its own flat price, no "was" (11 Dec 2026).
   body = fillElements(body, /<([a-z0-9]+)\b[^>]*\sdata-hk-price-now\b[^>]*>/gi, tag => {
@@ -566,7 +577,12 @@ function storyPageFill(html, s, all, l) {
   html = html.replace('<p class="ages" id="st-ages"></p>', `<p class="ages" id="st-ages">${esc(ages)}</p>`);
   if (chips.length) html = html.replace('<ul class="chips" id="st-chips"></ul>', `<ul class="chips" id="st-chips">${chips.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`);
   if (cover) html = html.replace('<div class="main" id="st-main"></div>', `<div class="main" id="st-main"><div class="cover"><img src="${esc(cover)}"${/\/story-assets\/[^/]+\/cover(-ar)?\.jpg$/.test(cover) ? coverSrcset(cover, "(max-width: 767px) 100vw, 46vw") : ""} alt="${esc(String(tAr("lx.cover_alt")).replace("{title}", title))}" fetchpriority="high" decoding="async" width="560" height="560" /></div></div>`);
-  html = html.replace('<div class="pdp-price" id="st-price"></div>', `<div class="pdp-price" id="st-price">${fixed ? `<span class="now">AED ${fixed}</span>` : `<span class="now">${UAE.now}</span><span class="was"><span class="sr-only">${esc(tAr("lx.was"))} </span>${UAE.was}</span>`}</div>${tier}`);
+  html = html.replace('<div class="pdp-price" id="st-price"></div>', `<div class="pdp-price" id="st-price">${fixed ? `<span class="now">AED ${fixed}</span>` : `<span class="now">${UAE.now}</span>`}</div>${tier}`);
+  // Collection stories: price box under the title; the single price line below it is hidden, as in browse.js renderPrice().
+  if (!fixed && !s.custom_story) {
+    html = html.replace('<div class="hk-pbox" id="st-pbox" data-hk-pbox="story" hidden></div>', `<div class="hk-pbox" id="st-pbox" data-hk-pbox="story">${priceBox(l, "story")}</div>`)
+      .replace('<div class="pdp-price" id="st-price">', '<div class="pdp-price" id="st-price" hidden>').replace('<p class="st-tier" id="st-tier">', '<p class="st-tier" id="st-tier" hidden>');
+  }
   // Completely Customised Story: flat price, no bundle discount, no cover preview "how it works" link (same rules as browse.js).
   if (fixed) html = html.replace(/<span data-st-price>[\s\S]*?<\/span><\/span>/, `<span data-st-price><span class="hk-now">AED ${fixed}</span></span>`);
   if (s.no_discount || s.custom_story || fixed) html = html.replace(/<p class="bundle"[^>]*>[\s\S]*?<\/p>/, "");
