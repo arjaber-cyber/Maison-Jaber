@@ -159,6 +159,17 @@
   for = "/hikaya/ripe*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+# Birthday Stars (Dec 2026): monthly free draw. Unlisted and never indexed until launch.
+[[redirects]]
+  from = "/hikaya/birthday"
+  to = "/hikaya/birthday.html"
+  status = 200
+  force = true
+[[headers]]
+  for = "/hikaya/birthday*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
 [[redirects]]
   from = "/contact"
   to = "/hikaya/"

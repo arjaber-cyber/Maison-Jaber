@@ -662,7 +662,7 @@
      Leave empty and the WhatsApp button stays hidden everywhere. */
   const WHATSAPP_NUMBER = '971508011769';
   const WHATSAPP_DISPLAY = '+971 50 801 1769';
-  const WA_SKIP = ['admin', 'login', 'invoice'];
+  const WA_SKIP = ['admin', 'login', 'invoice', 'birthday'];
   /* WhatsApp reach (Dec 2026): every button opens a small "Ask us" sheet with quick topics. Each topic opens WhatsApp
      with a ready message in the page language (naming the story when the page knows it), so the chat starts with context.
      Customers always start the chat themselves; nothing is ever sent to them. */
@@ -917,6 +917,26 @@
       aria: 'عرض الترحيب',
     },
   };
+  /* ---------------- Birthday Stars banner (Dec 2026) ----------------
+     Built and switched OFF. Turn on by setting BIRTHDAY.on = true (homepage only; it takes the place of the
+     first-order strip). To look at it before launch, open the homepage with ?stars=preview . */
+  const BIRTHDAY = { on: false };
+  const BTXT = {
+    en: { t: 'Win a book starring you or your child', s: 'Free monthly draw', b: 'Enter free' },
+    ar: { t: 'اربح كتابا البطل فيه أنت أو طفلك', s: 'سحب أعياد الميلاد الشهري', b: 'شارك مجانا' },
+  };
+  function birthdayBarOn() {
+    if (PAGE !== 'index' && PAGE !== 'hikaya') return false;
+    if (BIRTHDAY.on) return true;
+    try { return new URLSearchParams(qsStr()).get('stars') === 'preview'; } catch (_) { return false; }
+  }
+  function renderBirthdayBar(el) {
+    const b = BTXT[lang() === 'ar' ? 'ar' : 'en'];
+    el.hidden = false; el.classList.add('hk-bstar'); el.setAttribute('aria-label', b.s);
+    const stars = [[4, 14, .9, 0], [29, 70, .7, .9], [43, 8, .8, 1.6], [62, 76, 1, .4], [77, 8, .7, 1.2], [95, 16, 1.1, 2], [90, 78, .7, .7]]
+      .map(([x, y, z, d]) => `<i style="left:${x}%;top:${y}%;font-size:${z}em;animation-delay:${d}s" aria-hidden="true">✦</i>`).join('');
+    el.innerHTML = `<a href="birthday${lang() === 'ar' ? '?lang=ar' : ''}">${stars}<span class="bs-cv"><img src="/story-assets/your-story-your-way/cover-300.webp" width="60" height="60" alt=""><img src="/story-assets/completely-customised-story/cover-300.webp" width="60" height="60" alt=""></span><span class="bs-tx"><b>${esc(b.t)}</b><small>${esc(b.s)}</small></span><u>${esc(b.b)}</u></a>`;
+  }
   const SPARK = '<span class="hk-w-spark" aria-hidden="true">✦</span>';
   function welcomeFill(s, r) {
     const amt = window.hikayaCodeAmount ? window.hikayaCodeAmount(WELCOME.aed, r) : WELCOME.aed;
@@ -944,7 +964,8 @@
          data-hk-off (Completely Customised Story), and the cart card hides when every book in it is fixed-price.
          On story.html the card waits for browse.js to mark it data-hk-ready once the story is known (no flash). */
       const cartAllFixed = kind === 'cart' && (() => { try { const c = window.hikayaCart; const items = c ? c.getCart() : []; return items.length > 0 && items.every(i => Number(i && i.fixedPriceAed) > 0); } catch (_) { return false; } })();
-      if (!WELCOME.on || (kind === 'bar' && (PAGE === 'checkout' || noCodePage)) || el.hasAttribute('data-hk-off') || cartAllFixed || (kind === 'card' && PAGE === 'story' && !el.hasAttribute('data-hk-ready'))) { el.hidden = true; el.innerHTML = ''; return; }
+      if (kind === 'bar' && birthdayBarOn()) { renderBirthdayBar(el); return; }
+      if (!WELCOME.on || (kind === 'bar' && (PAGE === 'checkout' || noCodePage || PAGE === 'birthday')) || el.hasAttribute('data-hk-off') || cartAllFixed || (kind === 'card' && PAGE === 'story' && !el.hasAttribute('data-hk-ready'))) { el.hidden = true; el.innerHTML = ''; return; }
       el.hidden = false;
       if (kind === 'bar') {
         el.setAttribute('aria-label', w.aria);
@@ -976,7 +997,7 @@
      sees one small card under the header: "Welcome back, Adam's book is waiting", one tap to checkout.
      Reads only what is already saved on the device (the cart); nothing new is stored except "closed".
      Never on the order pages themselves. The x hides it for good for that cart. */
-  const WB_SKIP = ['checkout', 'cart', 'personalize', 'book-added', 'login', 'account', 'track-order', 'invoice', 'admin', 'ripe', 'feedback', 'add-photo', 'data-deletion'];
+  const WB_SKIP = ['checkout', 'cart', 'personalize', 'book-added', 'login', 'account', 'track-order', 'invoice', 'admin', 'ripe', 'feedback', 'add-photo', 'data-deletion', 'birthday'];
   let wbNewVisit = false;
   try { wbNewVisit = !sessionStorage.getItem('hk_visit_on'); sessionStorage.setItem('hk_visit_on', '1'); } catch (_) {}
   function renderWelcomeBack() {

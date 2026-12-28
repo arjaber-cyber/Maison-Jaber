@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<!-- Birthday Stars (Dec 2026). Unlisted until launch: noindex, not in the sitemap, not linked anywhere.
+     The server (birthday-enter.js) decides whether it is open. No analytics, ads or recording scripts on this page. -->
+<meta name="robots" content="noindex, nofollow" />
+<script>(function(){try{if(/\/$/.test(location.pathname)){location.replace(location.pathname.replace(/\/+$/,'')+location.search);return}var q=/[?&]lang=(ar|en)(?:&|#|$)/.exec(location.search);if(q)localStorage.setItem("hikaya_lang",q[1]);if(localStorage.getItem("hikaya_lang")==="ar"){var d=document.documentElement;d.lang="ar";d.dir="rtl"}}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Hikaya Birthday Stars</title>
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="192x192" href="/hikaya/images/favicon-192.png" />
+<link rel="apple-touch-icon" href="/hikaya/images/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="hikaya.css" />
+<style>
+[hidden] { display: none !important; }
+.bd { max-width: 1140px; margin: 0 auto; padding: 0 20px 56px; }
+.bd-hero { position: relative; margin: 0 -20px; }
+.bd-hero img { width: 100%; height: 280px; object-fit: cover; object-position: 50% 42%; }
+.bd-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 58%, var(--ivory) 99%); }
+.bd-intro { text-align: center; padding: 2px 0 18px; }
+.bd-intro h1 { font-size: 36px; line-height: 1.15; }
+.bd-intro p { color: var(--ink-soft); margin-top: 6px; font-size: 16.5px; }
+[dir="rtl"] .bd-intro h1 { font-family: var(--sans); font-size: 32px; font-weight: 800; line-height: 1.4; }
+.bd-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+.bd-pick label { position: relative; cursor: pointer; background: #641E2E; color: #FFF4E0; border: 3px solid transparent; border-radius: 90px 90px 16px 16px; padding: 22px 10px 13px; text-align: center; font-weight: 700; font-size: 14.5px; }
+.bd-pick label + label { background: #154F51; }
+.bd-pick input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.bd-pick b { display: block; font: 700 23px/1.2 var(--serif); margin-bottom: 8px; }
+[dir="rtl"] .bd-pick b { font: 700 19px/1.4 var(--sans); }
+.bd-pick img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; margin-bottom: 10px; }
+.bd-pick label:has(input:checked) { border-color: #E2B04A; box-shadow: 0 0 0 3px #F6DFA4; }
+.bd-pick label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
+.bd-card { background: var(--white); border: 1px solid #E6D7C4; border-radius: 18px; padding: 20px 18px; }
+.bd-f { margin: 0 0 15px; min-width: 0; }
+.bd-f > label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.bd-f em, .bd-ck em { color: #B3261E; font-style: normal; margin-inline-start: 3px; }
+.bd-f input, .bd-f select { width: 100%; min-height: 50px; border: 1px solid #BFA78F; border-radius: 12px; background-color: #fff; padding: 0 14px; font: 500 16px var(--sans); color: var(--ink); }
+.bd-f select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23573624' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 14px; background-position: right 14px center; }
+[dir="rtl"] .bd-f select { background-position: left 14px center; }
+.bd-tel { display: flex; direction: ltr; border: 1px solid #BFA78F; border-radius: 12px; background: #fff; }
+.bd-tel span { display: flex; align-items: center; padding: 0 0 0 14px; color: var(--ink-soft); font-weight: 600; }
+.bd-tel input { border: 0; background: none; padding-inline-start: 8px; }
+.bd-tel input:focus { outline: none; }
+.bd-tel:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.bd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bd-two.one { grid-template-columns: 1fr; }
+.bd-ck { display: flex; gap: 11px; font-size: 14px; line-height: 1.5; margin: 0; cursor: pointer; }
+.bd-ck input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--brand); }
+.bd-ckw { margin: 0 0 14px; }
+.bd-ck button { display: inline; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; color: var(--brand-dark); }
+.bd-e { display: block; color: #B3261E; font-size: 13px; font-weight: 600; margin-top: 5px; }
+.bd-ckw .bd-e { margin-inline-start: 33px; }
+.bad input, .bad select, .bad .bd-tel { border-color: #B3261E; }
+.bad .bd-tel input { border: 0; }
+.bad .bd-ck input { outline: 2px solid #B3261E; outline-offset: 1px; }
+.bd-top { background: #FBE9E7; color: #8C1D18; border-radius: 12px; padding: 11px 14px; font-size: 14.5px; font-weight: 700; margin-bottom: 16px; }
+.bd-go { width: 100%; min-height: 54px; font-size: 17px; }
+.bd-info { margin-top: 18px; border-top: 1px solid #E6D7C4; }
+.bd-info details { border-bottom: 1px solid #E6D7C4; scroll-margin-top: 110px; }
+.bd-info summary { cursor: pointer; font-weight: 700; padding: 14px 2px; min-height: 48px; }
+.bd-info ul { margin: 0 0 16px; padding-inline-start: 20px; font-size: 14.5px; color: var(--ink-soft); }
+.bd-info li { margin-bottom: 6px; }
+.bd-info .tbc { background: #FFF0BE; color: var(--ink); font-weight: 700; padding: 0 5px; border-radius: 4px; }
+.bd-note { background: #FFF0BE; color: #3A1C0C; text-align: center; font-size: 13.5px; font-weight: 700; padding: 9px 16px; }
+.bd-box { max-width: 520px; margin: 0 auto; text-align: center; padding: 52px 0; }
+.bd-box h1, .bd-box h2 { font-size: 34px; }
+.bd-box p { color: var(--ink-soft); margin: 10px 0 22px; }
+.bd-ok { text-align: center; padding: 22px 6px; }
+.bd-ok .star { font-size: 44px; line-height: 1; color: #C98F35; }
+.bd-ok .ref { display: inline-block; background: var(--card); border-radius: 10px; padding: 8px 16px; font-weight: 700; margin: 14px 0 20px; }
+.bd-ok .btn { width: 100%; }
+@media (min-width: 900px) {
+  .bd-form { display: grid; grid-template-columns: 1.05fr 1fr; gap: 52px; align-items: start; padding-top: 34px; }
+  .bd-side { position: sticky; top: 24px; }
+  .bd-hero { margin: 0; }
+  .bd-hero img { height: 430px; object-position: 50% 35%; }
+  .bd-hero::after { background: linear-gradient(90deg, var(--ivory), transparent 15%, transparent 85%, var(--ivory)), linear-gradient(var(--ivory), transparent 13%, transparent 78%, var(--ivory) 99%); }
+  .bd-intro { text-align: start; }
+  .bd-intro h1 { font-size: 50px; }
+  [dir="rtl"] .bd-intro h1 { font-size: 42px; }
+}
+</style>
+</head>
+<body data-page="birthday">
+<div id="hk-top"></div>
+<main id="main" tabindex="-1">
+  <div class="bd-note" id="bd-review" hidden data-b="review"></div>
+  <div class="bd">
+    <div class="bd-box" id="bd-wait" role="status"><p data-b="wait"></p></div>
+    <div class="bd-box" id="bd-closed" hidden>
+      <h1 data-b="soon_t"></h1><p data-b="soon_d"></p>
+      <a class="btn btn-primary" href="stories.html" data-b="stories"></a>
+    </div>
+    <div class="bd-form" id="bd-open" hidden>
+      <div class="bd-side">
+        <div class="bd-hero"><img src="/story-assets/birthday-stars/hero-780.webp" srcset="/story-assets/birthday-stars/hero-780.webp 780w, /story-assets/birthday-stars/hero-1200.webp 1200w" sizes="(min-width: 900px) 560px, 100vw" width="1200" height="800" data-balt="alt" alt="" /></div>
+        <div class="bd-intro"><h1 data-b="title"></h1><p data-b="sub"></p></div>
+      </div>
+      <div>
+        <form id="bd-f" novalidate autocomplete="on">
+          <fieldset class="bd-pick" id="bd-pick">
+            <legend class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" data-b="who"></legend>
+            <label><input type="radio" name="kind" value="self" /><b data-b="me"></b><img src="/story-assets/your-story-your-way/cover-300.webp" width="300" height="300" alt="" /><span data-b="me_b"></span></label>
+            <label id="bd-kid"><input type="radio" name="kind" value="child" checked /><b data-b="kid"></b><img src="/story-assets/completely-customised-story/cover-300.webp" width="300" height="300" alt="" /><span data-b="kid_b"></span></label>
+          </fieldset>
+          <div class="bd-card" id="bd-fields">
+            <div class="bd-top" id="bd-top" role="alert" hidden></div>
+            <div class="bd-f" data-f="name"><label for="bd-name"><span data-b="name"></span><em aria-hidden="true">*</em></label><input id="bd-name" type="text" maxlength="60" autocomplete="given-name" required /></div>
+            <div class="bd-f" data-f="phone"><label for="bd-phone"><span data-b="phone"></span><em aria-hidden="true">*</em></label><div class="bd-tel"><span aria-hidden="true">+971</span><input id="bd-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="50 123 4567" required /></div></div>
+            <div class="bd-two" id="bd-two">
+              <div class="bd-f" data-f="age"><label for="bd-age"><span data-b="age"></span><em aria-hidden="true">*</em></label><select id="bd-age" autocomplete="off" required></select></div>
+              <div class="bd-f" data-f="month"><label for="bd-month"><span data-b="month"></span><em aria-hidden="true">*</em></label><select id="bd-month" autocomplete="off" required></select></div>
+            </div>
+            <div class="bd-ckw" data-f="agree"><label class="bd-ck"><input id="bd-agree" type="checkbox" required /><span id="bd-agree-t"></span></label></div>
+            <div class="bd-ckw"><label class="bd-ck"><input id="bd-offers" type="checkbox" /><span data-b="offers"></span></label></div>
+            <button class="btn btn-primary bd-go" type="submit" id="bd-go" data-b="go"></button>
+          </div>
+          <div class="bd-card bd-ok" id="bd-ok" tabindex="-1" hidden>
+            <div class="star" aria-hidden="true">✦</div>
+            <h2 data-b="ok_t"></h2><p id="bd-ok-d"></p><div class="ref" dir="ltr" id="bd-ref"></div>
+            <button type="button" class="btn btn-primary" id="bd-more" data-b="more"></button>
+          </div>
+        </form>
+        <div class="bd-info">
+          <details id="bd-rules"><summary data-b="rules_t"></summary><ul id="bd-rules-l"></ul></details>
+          <details id="bd-priv"><summary data-b="priv_t"></summary><ul id="bd-priv-l"></ul></details>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="hk-foot"></div>
+<script src="/i18n.js" defer></script>
+<script src="/home6-i18n.js" defer></script>
+<script src="/pages-i18n.js" defer></script>
+<script src="/site-photos.js" defer></script>
+<script src="/region.js" defer></script>
+<script src="/cart.js" defer></script>
+<script src="chrome.js" defer></script>
+<script src="birthday.js" defer></script>
+</body>
+</html>

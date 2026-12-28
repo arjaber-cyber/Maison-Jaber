@@ -2036,3 +2036,32 @@ html.vx-social #track-new > li:nth-child(n+4) { display: none; }
   .hero.hx .hero-copy > .hx-bnpl { grid-area: pay; }
   .hero.hx .hero-copy > .hand { display: none; }
 }
+
+/* ---------------- Birthday Stars banner (Dec 2026, switched off in chrome.js) ---------------- */
+.hk-welcome-bar.hk-bstar { padding: 0; border: 0; }
+.hk-bstar a { position: relative; display: flex; align-items: center; justify-content: center; gap: 24px; height: 60px; padding: 0 24px; overflow: hidden; text-decoration: none; color: #3A1C0C; font-size: 17px; background: linear-gradient(105deg, #C98F35, #F3CF7C 24%, #FFF0BE 46%, #F0C564 64%, #C78A2F); border-bottom: 2px solid #8A5A1C; letter-spacing: 0; }
+.hk-bstar a::before { content: ""; position: absolute; inset: -250% auto -250% 0; width: 26%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); transform: translateX(-140%) rotate(16deg); animation: hk-bs-shine 3.6s ease-in-out infinite; }
+.hk-bstar a > * { position: relative; }
+.hk-bstar .bs-cv { flex: none; display: flex; }
+.hk-bstar .bs-cv img { width: 48px; height: 48px; border-radius: 7px; border: 2px solid #FFFAF0; box-shadow: 0 5px 12px -4px #5A3208; transform: rotate(-4deg); }
+.hk-bstar .bs-cv img + img { margin-inline-start: -8px; transform: rotate(5deg); }
+.hk-bstar .bs-tx { min-width: 0; text-align: start; }
+.hk-bstar b { display: block; font: 700 25px/1.05 var(--serif); }
+.hk-bstar small { display: block; font-size: 13px; font-weight: 700; line-height: 1.3; margin-top: 3px; }
+.hk-bstar u { flex: none; text-decoration: none; background: #4A2412; color: #FFF3CF; font-weight: 800; font-size: 15px; line-height: 1.2; padding: 12px 20px; border-radius: 99px; }
+.hk-bstar a > i { position: absolute; font-style: normal; color: #fff; text-shadow: 0 0 .5em #FFF8D8; animation: hk-bs-tw 2.4s ease-in-out infinite; pointer-events: none; }
+[dir="rtl"] .hk-bstar b { font: 800 20px/1.35 var(--sans); }
+@media (max-width: 767px) {
+  .hk-bstar a { height: 72px; gap: 10px; padding: 0 12px; font-size: 16px; }
+  .hk-bstar .bs-cv img { width: 52px; height: 52px; }
+  .hk-bstar .bs-cv img + img { margin-inline-start: -22px; }
+  .hk-bstar .bs-tx { flex: 1; }
+  .hk-bstar b { font-size: 19px; line-height: 1.02; }
+  .hk-bstar small { font-size: 12px; margin-top: 2px; }
+  .hk-bstar u { font-size: 13.5px; padding: 11px 13px; }
+  [dir="rtl"] .hk-bstar b { font-size: 15.5px; line-height: 1.35; }
+  [dir="rtl"] .hk-bstar small { margin-top: 0; }
+}
+@keyframes hk-bs-shine { 0%, 35% { transform: translateX(-140%) rotate(16deg); } 80%, 100% { transform: translateX(420%) rotate(16deg); } }
+@keyframes hk-bs-tw { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .hk-bstar a::before { display: none; } .hk-bstar a > i { animation: none; } }

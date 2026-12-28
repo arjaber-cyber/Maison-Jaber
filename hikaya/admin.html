@@ -505,6 +505,7 @@
 <script src="admin-campaigns.js"></script>
 <script src="admin-cover-previews.js"></script>
 <script src="admin-feedback.js"></script>
+<script src="admin-birthday.js"></script>
 <script src="admin-customers.js"></script>
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="192x192" href="/hikaya/images/favicon-192.png" />
@@ -535,6 +536,7 @@
   <button role="tab" data-tab="visitors" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Visitors</button>
   <button role="tab" data-tab="campaigns" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 8.5a4.5 4.5 0 0 1 0 7M19.5 6a8 8 0 0 1 0 12"/></svg>Campaigns</button>
   <button role="tab" data-tab="feedback" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Feedback</button>
+  <button role="tab" data-tab="birthday" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-8H4zM4 15c2 2 4 2 5.3 0 1.4 2 4 2 5.4 0 1.3 2 3.3 2 5.3 0M12 12V8M12 5.5c1-1 .7-2-0-3-.7 1-1 2 0 3z"/></svg>Birthday</button>
   <button role="tab" data-tab="discounts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Discounts</button>
   <button role="tab" data-tab="stories" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Stories</button>
   <button role="tab" data-tab="covers" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-2.5 3-3.5 5-3.5s4 1 5 3.5"/></svg>Cover previews</button>
@@ -594,6 +596,13 @@
   <p>Ratings and comments from customers, sent automatically 3 days after delivery. Each answer gets a 10% thank-you code (one per customer).</p>
 </div>
 <div class="wrap" id="fb-root" style="margin-bottom:48px;"></div>
+</div>
+<div data-panel="birthday" hidden>
+<div class="wrap page-head">
+  <h1>Birthday Stars</h1>
+  <p>Entries for the free monthly birthday draw. Parents enter in their own name; we never ask for the child's name.</p>
+</div>
+<div class="wrap" id="bd-root" style="margin-bottom:48px;"></div>
 </div>
 <div data-panel="covers" hidden>
 <div class="wrap page-head">
@@ -800,6 +809,7 @@
     if (window.hkVisits) window.hkVisits.load(adminPassword);
     if (window.hkCampaigns) window.hkCampaigns.load(adminPassword);
     if (window.hkFeedback) window.hkFeedback.load(adminPassword);
+    if (window.hkBirthday) window.hkBirthday.load(adminPassword);
     if (window.hkCoverPreviews) window.hkCoverPreviews.load(adminPassword);
     if (window.hkCustomers) window.hkCustomers.load(adminPassword);
     // Personalize requests now arrive as real orders (cart + checkout); the old Netlify Forms feed is retired.
@@ -1675,7 +1685,7 @@
     try { history.replaceState(null, '', '#' + k); } catch (_) {}
   }
   tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
-  const h = location.hash.slice(1); if (['orders', 'customers', 'visitors', 'campaigns', 'feedback', 'discounts', 'stories', 'photos', 'covers'].includes(h)) show(h);
+  const h = location.hash.slice(1); if (['orders', 'customers', 'visitors', 'campaigns', 'feedback', 'birthday', 'discounts', 'stories', 'photos', 'covers'].includes(h)) show(h);
 })();
 </script>
 <script>document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){document.documentElement.classList.remove('i18n-wait')})});</script>
