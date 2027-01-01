@@ -49,6 +49,7 @@ const STATIC_PAGES = [
   ["guide-new-year-reading-resolutions.html", "0.7", "monthly"],
   ["personalised-storybooks-for-adults.html", "0.7", "monthly", "personalised-storybooks-for-adults-ar.html"],
   ["your-story.html", "0.8", "weekly"],
+  ["guide-gifts-for-nieces-and-nephews.html", "0.7", "monthly"],
   // END STATIC_PAGES (tools/seo/register_pages.py adds new pages above this line)
 ];
 

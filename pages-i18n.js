@@ -354,6 +354,7 @@
     guide_arabic_stories_for_kids: { en: "Arabic Stories for Kids: 8 Ways to Love Reading | Hikaya", ar: "قصص أطفال بالعربية: 8 طرق لتحبيب طفلك في القراءة بالعربية | حكاية" },
     guide_personalised_gifts_for_kids: { en: "Personalised Gifts for Kids: 10 Keepsake Ideas | Hikaya", ar: "هدايا مخصصة للأطفال: 10 أفكار يحتفظون بها لسنوات | حكاية" },
     guide_new_year_reading_resolutions: { en: "New Year Reading Resolutions for Kids: 8 Ideas | Hikaya", ar: "قرارات القراءة للعام الجديد: 8 طرق لبناء عادة القراءة في العائلة | حكاية" },
+    guide_gifts_for_nieces_and_nephews: { en: "Gifts for Nieces and Nephews: 8 Thoughtful Ideas | Hikaya", ar: "هدايا لأبناء الإخوة والأخوات: 8 أفكار مميزة | حكاية" },
     '404': { en: 'Page not found | Hikaya', ar: 'الصفحة غير موجودة | حكاية' },
   };
   T.trk = {

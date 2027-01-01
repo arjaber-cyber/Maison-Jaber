@@ -232,6 +232,10 @@ export const PAGES = {
     en: { title: "A Personalised Book About the Two of You | Hikaya", desc: "Tell us your story and we write, illustrate and print it as a gift-boxed hardcover. For your partner, a parent or a lifelong friend. AED 199, UAE & GCC." },
     ar: { title: "كتاب قصة مخصص لشريك حياتك ولمن تحبون | حكاية", desc: "احكوا لنا قصتكم ونحن نكتبها ونرسمها ونطبعها بغلاف مقوّى في علبة هدية، لشريك الحياة أو أحد الوالدين أو صديق العمر، بسعر 199 درهماً مع التوصيل في الإمارات والخليج" },
   },
+  "guide-gifts-for-nieces-and-nephews.html": {
+    en: { title: "Gifts for Nieces and Nephews: 8 Thoughtful Ideas | Hikaya", desc: "Gift ideas for nieces and nephews aged 2 to 8, from a storybook where they are the hero to days out, plus tips for gifting several kids or from afar." },
+    ar: { title: "هدايا لأبناء الإخوة والأخوات: 8 أفكار مميزة | حكاية", desc: "أفكار هدايا مميزة لأبناء الإخوة والأخوات من 2 إلى 8 سنوات، من قصة يكون الطفل بطلها إلى النزهات المشتركة، مع نصائح للإهداء لعدة أطفال أو من بعيد" },
+  },
   // END PAGES (tools/seo/register_pages.py adds new pages above this line)
 };
 
@@ -912,6 +916,7 @@ export const config = {
   cache: "manual",
   path: [
     // PATHS (tools/seo/register_pages.py adds new pages below this line)
+    "/hikaya/guide-gifts-for-nieces-and-nephews.html",
     "/hikaya/guide-new-year-reading-resolutions.html",
     "/hikaya/guide-personalised-gifts-for-kids.html",
     "/hikaya/guide-arabic-stories-for-kids.html",
