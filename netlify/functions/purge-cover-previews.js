@@ -23,12 +23,29 @@ function h(key, extra) {
   return Object.assign({ apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, extra || {});
 }
 
+// Ripe cover booth (Jan 2027): same 48-hour promise. Deletes the photos and the cover of every booth row older than
+// 46 hours (never the lab tests) and clears the file paths. Runs on its own, so a problem here
+// never stops the clean-up below.
+async function purgeRipe(key, cutoff) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/ripe_covers?select=id&source=eq.booth&purged_at=is.null&created_at=lt.${encodeURIComponent(cutoff)}&order=created_at.asc&limit=250`, { headers: h(key) });
+  if (!res.ok) throw new Error(`select ripe ${res.status}`);
+  const ids = (await res.json()).map(r => r.id);
+  if (!ids.length) return 0;
+  const prefixes = ids.flatMap(id => [`ripe/booth/${id}.jpg`, `ripe/photos/${id}-1.jpg`, `ripe/photos/${id}-2.jpg`, `ripe/photos/${id}-3.jpg`]);
+  const del = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}`, { method: 'DELETE', headers: h(key), body: JSON.stringify({ prefixes }) });
+  if (!del.ok) throw new Error(`delete ripe files ${del.status}`);
+  const upd = await fetch(`${SUPABASE_URL}/rest/v1/ripe_covers?id=in.(${ids.join(',')})`, { method: 'PATCH', headers: h(key, { Prefer: 'return=minimal' }), body: JSON.stringify({ purged_at: new Date().toISOString(), photo_paths: [], result_path: null }) });
+  if (!upd.ok) throw new Error(`update ripe ${upd.status}`);
+  return ids.length;
+}
+
 exports.handler = async () => {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) { console.error('purge-cover-previews: SUPABASE_SERVICE_ROLE_KEY is not set'); return { statusCode: 503 }; }
   const cutoff = new Date(Date.now() - KEEP_HOURS * 3600 * 1000).toISOString();
   const maxCutoff = new Date(Date.now() - MAX_DAYS * 24 * 3600 * 1000).toISOString();
   let rows = 0, files = 0, linked = 0;
+  try { const n = await purgeRipe(key, cutoff); if (n) console.log(`purge-cover-previews: purged ${n} Ripe booth cover(s)`); } catch (e) { console.error('purge ripe booth error:', e); }
   try {
     // 1. Characters chosen on orders: mark them ordered (kept with the order, and shown as ordered in the daily report).
     const or = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=order_number,order_status,payment_status,status_updated_at,stage_history,items&limit=10000`, { headers: h(key) });
