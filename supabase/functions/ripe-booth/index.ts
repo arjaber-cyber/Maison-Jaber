@@ -4,11 +4,10 @@
 //   POST { action:"start", key, request_id, name, age, gender, look, phone, photos:[b64 x1-3], consent:true }
 //   POST { action:"status", key, id }
 //   POST { action:"lab-run", key, batch, name, age, gender, look, photo_path }   synthetic test children only
-//   GET  ?sheet=<batch uuid>   contact sheet of a lab batch (JPEG)
+//   GET  ?sheet=<batch uuid>   image links of a lab batch
 // app_flags: ripe_booth_mode (off|live), ripe_booth_key, ripe_booth_daily_cap (covers per 24h).
 // The title and logos are NOT painted by the AI: the page draws them, so names are always spelled right.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const OPENAI = Deno.env.get("OPENAI_API_KEY") ?? "";
@@ -58,7 +57,7 @@ function prompt(j: any, refs: number) {
   const s = SCENE[j.story], girl = j.gender === "girl", toon = j.look === "toon";
   const who = j.age >= 18 ? (girl ? "woman" : "man") : girl ? "girl" : "boy";
   const style = toon
-    ? `STYLE: a fully stylised 3D CG CARTOON, like a frame from a modern big-studio 3D animated family film. This must be unmistakably a cartoon, never a realistic person or a retouched photo: noticeably bigger, rounder, glossy eyes with large irises and bright catchlights; small simplified nose; slightly larger head; soft round cheeks; smooth poreless CG skin with a soft glow; hair sculpted into chunky, clean 3D clumps, never individual photographic hairs; clean simplified 3D fabric. Render the animals, plants and objects in the same smooth 3D cartoon style. Original character: do not copy any existing film character.`
+    ? `STYLE (as important as likeness): RE-RENDER THE WHOLE PICTURE as a 3D CG CARTOON, like a frame from a modern big-studio 3D animated family film. Image 1 is only the guide for layout and colours; its painted, realistic rendering must disappear completely. If a viewer could mistake the hero for a real child or a painting of a real child, it is wrong. The hero is a caricatured cartoon character who still clearly resembles the photo: head about one third larger than in real life; very large, round, glossy eyes, about twice the natural size, with big irises and bright catchlights; tiny button nose; thick simplified eyebrows; round full cheeks; small chin; short rounded limbs and chunky simplified shoes and hands; smooth poreless CG skin with a soft glow; hair sculpted into chunky, clean 3D clumps, never individual photographic hairs; clean simplified 3D fabric. Render the animals, plants and objects in the same smooth 3D cartoon style. Original character: do not copy any existing film character.`
     : `STYLE: exactly the painterly-realistic storybook style of image 1: true-to-life proportions and features, warm golden light, gentle brush texture. The face must look hand-painted in the same light as the scene, never like a pasted photo and never like a cartoon.`;
   const head = girl
     ? `If she wears a hijab in the photo, keep a neat, simple hijab in a soft colour, covering the hair as in the photo. Remove any other headwear and show her own natural hair.`
@@ -75,8 +74,8 @@ HEAD: ${head}
 
 ${style}
 
-KEEP THE SCENE: same composition, camera and colours as image 1, with ${s.keep}. The hero stays large and central, in the same position and size as the boy in image 1. The head is attached naturally, with correct neck and proportions. Hands have five natural fingers.
-KEEP CLEAR: the top quarter of the picture is calm open sky with nothing in front of it, and the hero's head stays completely below it. The bottom strip stays plain and empty.
+KEEP THE SCENE: same composition, camera and colours as image 1, with ${s.keep}. The hero is central and a little LARGER (about 15%) than the boy in image 1, so the face is big and easy to recognise. Grow the hero DOWNWARD, toward the bottom of the picture, never upward. The head is attached naturally, with correct neck and proportions. Hands have five natural fingers.
+KEEP CLEAR (the title is printed there later): the top quarter of the picture is calm open sky. The highest point of the hero's hair is at least 25% of the picture height below the top edge. Move the hero down if needed. The bottom strip stays plain and empty.
 Exactly one person. NO TEXT: no title, letters, numbers, logos or watermarks anywhere.
 OUTPUT: one square image.`;
 }
@@ -111,23 +110,9 @@ async function photoOk(photo: Uint8Array) {
 }
 
 async function sheet(batch: string) {
-  const { data } = await sb.from("ripe_covers").select("*").eq("batch", batch).eq("source", "lab").order("created_at");
-  const S = 400, kids: Record<string, any[]> = {};
-  for (const r of data ?? []) (kids[r.child_name] ??= []).push(r);
-  const names = Object.keys(kids), out = new Image(S * 6, S * Math.max(1, Math.ceil(names.length / 2)));
-  out.fill(0xffffffff);
-  const put = async (path: string | null | undefined, x: number, y: number) => {
-    if (!path) return;
-    const i = await Image.decode(await down(path)) as Image;
-    i.resize(S, S); out.composite(i, x, y);
-  };
-  for (let n = 0; n < names.length; n++) {
-    const rs = kids[names[n]], x = (n % 2) * S * 3, y = Math.floor(n / 2) * S;
-    await put(rs[0].photo_paths[0], x, y);
-    await put(rs.find((r) => r.look === "real")?.result_path, x + S, y);
-    await put(rs.find((r) => r.look === "toon")?.result_path, x + S * 2, y);
-  }
-  return new Response(await out.encodeJPEG(88), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "no-store" } });
+  const { data } = await sb.from("ripe_covers").select("child_name,age,gender,look,story,status,ms,photo_paths,result_path").eq("batch", batch).eq("source", "lab").order("created_at");
+  const sign = async (p?: string | null) => p ? (await sb.storage.from(BUCKET).createSignedUrl(p, 3600)).data?.signedUrl : null;
+  return json(200, await Promise.all((data ?? []).map(async ({ photo_paths, result_path, ...r }: any) => ({ ...r, photo: await sign(photo_paths[0]), cover: await sign(result_path) }))));
 }
 
 Deno.serve(async (req) => {
