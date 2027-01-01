@@ -278,6 +278,7 @@
     h1: { en: '<b>20 illustrated pages</b> in a keepsake hardcover, with your child as the hero', ar: '<b>20 صفحة مرسومة</b> بغلاف مقوّى يبقى ذكرى، وطفلك بطل كل صفحة' },
     h2: { en: '<b>Your own message</b> to them on the very first page', ar: '<b>رسالتك الخاصة</b> له في أول صفحة من القصة' },
     h3: { en: 'Arrives in our <b>luxury gift box</b>, wrapped and ready to give', ar: 'تصل في <b>علبة هدية فاخرة</b>، مغلّفة وجاهزة للإهداء' },
+    protect: { en: 'How we protect your photo', ar: 'كيف نحمي صورة طفلك؟' },
     see_box: { en: 'See what’s inside the box', ar: 'شاهد ما في العلبة' },
     pay_from: { en: 'Pay in 4 from', ar: 'ادفع على 4 دفعات تبدأ من' },
     kicker: { en: 'Everything that arrives at your door', ar: 'كل ما يصل إلى بابك' },

@@ -73,16 +73,11 @@
     media.appendChild(stars);
     var buy = document.createElement('a'); buy.className = 'hx-rot-buy'; buy.href = 'cover-preview.html';
     buy.setAttribute('data-cp-entry', 'home_hero_photo'); buy.setAttribute('data-hero-cta', 'cover_photo');
-    buy.innerHTML = '<span class="hx-rot-p"></span><span class="hx-rot-t"></span><span class="arr" aria-hidden="true">→</span>';
+    buy.innerHTML = '<span class="hx-rot-t"></span><span class="arr" aria-hidden="true">→</span>';
     media.appendChild(buy);
-    var priceSrc = hero.querySelector('.vx-hero-price .hk-now bdi') || hero.querySelector('.hk-now bdi');
-    function syncBuy() {
-      var p = priceSrc ? priceSrc.textContent.trim() : '';
-      buy.firstChild.textContent = p; buy.firstChild.hidden = !p;
-      buy.children[1].textContent = BUY[lang()];
-    }
+    // No price on this button (28 Dec 2026): both prices are in the box right under the photo.
+    function syncBuy() { buy.firstChild.textContent = BUY[lang()]; }
     syncBuy();
-    if (priceSrc && window.MutationObserver) new MutationObserver(syncBuy).observe(hero.querySelector('.vx-hero-price') || priceSrc, { childList: true, subtree: true, characterData: true });
     media.setAttribute('role', 'button'); media.setAttribute('tabindex', '0'); media.setAttribute('aria-label', NEXT[L]);
 
     var cap = document.createElement('div'); cap.className = 'hx-rot-cap';

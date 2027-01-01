@@ -33,6 +33,8 @@
     'a11y.child_photo': ['Add a photo of them', 'أضيفوا صورة الشخص'],
     'bl.photo_consent': ['I have permission to share the photo(s) I upload, and I authorise Hikaya by Maison Jaber to use them only to create this personalised book. They will not be used for any other purpose, and they are automatically deleted from our records 15 days after delivery.', 'لدي إذن بمشاركة الصور التي أرفعها، وأوافق على أن تستخدمها حكاية من ميزون جابر فقط لإنشاء هذا الكتاب المخصص، ولن تُستخدم لأي غرض آخر، وتُحذف تلقائياً من سجلاتنا بعد 15 يوماً من التوصيل'],
     'ph.card_t': ['Your photos are safe with us', 'صوركم في أمان معنا'],
+    'ph.early_t': ['Keeping it a surprise?', 'تريدونها مفاجأة؟'],
+    'ph.early_d': ['You can add the photo after ordering', 'يمكنكم إضافة الصورة بعد الطلب'],
     'ph.later_link': ['Keeping it a surprise? Add the photo after ordering', 'تريدونها مفاجأة؟ أضيفوا الصورة بعد الطلب'],
     'qa.name_req': ['Please enter their first name', 'يرجى كتابة الاسم الأول'],
     'qa.msg_d': ['These are the first words they will read, so they should come from you.', 'هذه أول كلمات سيقرؤونها، فلتكن منكم'],

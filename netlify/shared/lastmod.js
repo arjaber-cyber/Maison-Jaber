@@ -34,10 +34,10 @@ export const LASTMOD = {
  "personalised-books-uae.html": "2026-12-21",
  "personalised-storybooks-for-adults-ar.html": "2026-12-25",
  "personalised-storybooks-for-adults.html": "2026-12-25",
- "privacy.html": "2026-12-22",
- "refund-policy.html": "2026-12-22",
- "stories.html": "2026-12-22",
- "story.html": "2026-12-11",
- "terms.html": "2026-12-22",
+ "privacy.html": "2026-12-25",
+ "refund-policy.html": "2026-12-25",
+ "stories.html": "2026-12-28",
+ "story.html": "2026-12-28",
+ "terms.html": "2026-12-25",
  "your-story.html": "2026-12-25"
 };

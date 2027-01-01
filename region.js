@@ -14,6 +14,9 @@
    (AED 30 at the AED rates below; KSA/Qatar use the same number, 30). No free delivery outside the UAE, whatever the number of books (2 Dec 2026). */
 /* Ziina charges in AED: local price x rate (keep in sync with netlify/functions/_pricing.js). */
 window.HIKAYA_AED_RATES = { AED: 1, SAR: 0.97933, QAR: 1.00893, BHD: 9.76729, OMR: 9.55137, KWD: 11.95 };
+/* Crossed-out "was" price (28 Dec 2026): off, because AED 199 is also the Completely Customised Story's real price and
+   the two were confused. Set to true to bring it back everywhere on the shop pages. */
+window.HIKAYA_SHOW_WAS = false;
 window.HIKAYA_REGIONS = {
   UAE:      { zone: 'GCC', countryCodes: ['AE'], currency: 'AED', symbol: 'AED', bookWas: 199, bookNow: 169, deliveryFee: 0, methods: ['ziina'], label: 'United Arab Emirates', shortLabel: 'UAE' },
   Saudi:    { zone: 'GCC', countryCodes: ['SA'], currency: 'SAR', symbol: 'SAR', bookWas: 199, bookNow: 169, deliveryFee: 30, methods: ['ziina'], label: 'Saudi Arabia', shortLabel: 'KSA' },
@@ -249,7 +252,7 @@ window.hikayaAedHtml = function (total, region) {
   // or just the price alone if there's no discount for this region.
   function priceHtml(region) {
     region = region || currentRegion();
-    if (region.bookWas > region.bookNow) {
+    if (window.HIKAYA_SHOW_WAS && region.bookWas > region.bookNow) {
       return `<bdi class="was-price" style="text-decoration:line-through; color:#6B5A4E; margin-inline-end:6px;">${fmtPrice(region.bookWas, region)}</bdi><strong><bdi>${fmtPrice(region.bookNow, region)}</bdi></strong>`;
     }
     return `<strong><bdi>${fmtPrice(region.bookNow, region)}</bdi></strong>`;

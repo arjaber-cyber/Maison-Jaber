@@ -280,7 +280,7 @@
           ${item.storyBrief ? `<div class="meta">✎ ${escH(t('cs.cart_brief', 'Your story brief added'))}${(item.customCharacters || []).length ? ' · ' + escH(t('cs.cart_chars', '{n} extra characters').replace('{n}', item.customCharacters.length)) : ''}</div>` : ''}
           <div class="item-actions"><a class="edit-btn" href="${editHref(item)}">${escH(t('ce.edit', 'Edit details'))}</a><button type="button" class="remove-btn" data-id="${item.id}">${t('cart.remove', 'Remove')}</button></div>
         </div>
-        <div class="price">${window.hikayaCart.fixedPriceOf(item, region) ? fmt(window.hikayaCart.fixedPriceOf(item, region), region) : `${region.bookWas > pricing.perBookDiscounted ? `<s class="hk-was">${fmt(region.bookWas, region)}</s>` : ''}${fmt(pricing.perBookDiscounted, region)}`}</div>
+        <div class="price">${window.hikayaCart.fixedPriceOf(item, region) ? fmt(window.hikayaCart.fixedPriceOf(item, region), region) : `${region.bookNow > pricing.perBookDiscounted ? `<s class="hk-was">${fmt(region.bookNow, region)}</s>` : ''}${fmt(pricing.perBookDiscounted, region)}`}</div>
       </div>
     `).join('');
 

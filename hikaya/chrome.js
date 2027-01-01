@@ -604,7 +604,7 @@
   const fixedAed = s => (s && Number(s.fixed_price_aed) > 0) ? Number(s.fixed_price_aed) : 0;
   function storyPriceValue(s) { const r = regionObj(); if (!r) return fixedAed(s) || 169; return fixedAed(s) ? (window.hikayaCodeAmount ? window.hikayaCodeAmount(fixedAed(s), r) : fixedAed(s)) : r.bookNow; }
   function priceNow(s) { const r = regionObj(); return r ? fmt(storyPriceValue(s), r) : 'AED ' + (fixedAed(s) || 169); }
-  function priceWas(s) { if (fixedAed(s)) return ''; const r = regionObj(); return r && r.bookWas > r.bookNow ? fmt(r.bookWas, r) : ''; }
+  function priceWas(s) { if (!window.HIKAYA_SHOW_WAS || fixedAed(s)) return ''; const r = regionObj(); return r && r.bookWas > r.bookNow ? fmt(r.bookWas, r) : ''; }
   /* "Was X, now Y" markup used everywhere a book price is shown (struck-through was + bold now). */
   function priceHtml(s) {
     const was = priceWas(s), now = priceNow(s);
@@ -956,6 +956,29 @@
      KEEP THE DATES IN SYNC with CUSTOM_DAY in netlify/functions/_pricing.js (the server decides). */
   const customDay = () => { const n = Date.now(); return n >= Date.parse('2027-01-02T00:00:00+04:00') && n < Date.parse('2027-01-03T00:00:00+04:00'); };
   const noCodePage = (() => { if (/\/your-story(\.html)?$/.test(location.pathname)) return true; try { const q = new URLSearchParams(location.search); return NO_CODE_SLUGS.includes(q.get('s') || q.get('story') || ''); } catch (_) { return false; } })();
+  /* Price box (28 Dec 2026): the two books side by side with their own prices, plus what a first order pays.
+     <div data-hk-pbox="home"> on the homepage, "story" on collection story pages. Follows country and language. */
+  const PBOX = {
+    en: { home: 'Choose from our collection', story: 'This story', cs: 'Completely Customised Story', cs_story: 'Written just for your child', first: 'First order: {price} with {code}' },
+    ar: { home: 'قصة من مجموعتنا', story: 'هذه القصة', cs: 'القصة المخصّصة بالكامل', cs_story: 'قصة تُكتب لطفلك من البداية', first: 'أول طلب: {price} مع الكود {code}' },
+  };
+  function renderPriceBox() {
+    const w = PBOX[lang() === 'ar' ? 'ar' : 'en']; const r = regionObj(regionKey());
+    document.querySelectorAll('[data-hk-pbox]').forEach(el => {
+      const st = el.getAttribute('data-hk-pbox') === 'story';
+      const arr = '<span class="arr" aria-hidden="true">→</span>';
+      const p = s => `<bdi dir="ltr">${esc(priceNow(s))}</bdi>`;
+      const book = `<span>${esc(st ? w.story : w.home)}</span><b>${p(null)}${st ? '' : ' ' + arr}</b>`;
+      el.innerHTML = (st ? `<p class="pb-row">${book}</p>` : `<a class="pb-row" href="stories.html" data-hero-cta="pbox_collection">${book}</a>`)
+        + `<a class="pb-row" href="story.html?s=completely-customised-story" data-hero-cta="pbox_custom"><span>${esc(st ? w.cs_story : w.cs)}</span><b>${p({ fixed_price_aed: 199 })} ${arr}</b></a>`
+        + (WELCOME.on ? `<p class="pb-first">${welcomeFill(w.first, r)}</p>` : '');
+      keepLang(el);
+    });
+  }
+  document.addEventListener('hikaya:regionchange', renderPriceBox);
+  document.addEventListener('hikaya:langchange', renderPriceBox);
+  window.hikayaRenderPriceBox = renderPriceBox;
+
   function renderWelcome() {
     const els = document.querySelectorAll('[data-hk-welcome]');
     if (!els.length) return;
@@ -1119,7 +1142,7 @@
     if (PROD_BASE && window.MutationObserver) new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { const r = n.matches('a[href]') ? n.parentNode : n; keepNamespace(r); keepLang(r); } }))).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('hikaya:langchange', () => keepLang());
     initRegion(); initLang(); initNav(); initSticky(); initCarousels();
-    renderLang(); renderRegion(); renderWhatsApp(); renderWelcome(); renderWelcomeBack(); renderArabicOffer();
+    renderLang(); renderRegion(); renderWhatsApp(); renderWelcome(); renderPriceBox(); renderWelcomeBack(); renderArabicOffer();
     document.addEventListener('hikaya:langchange', renderWhatsApp);
     if (window.hikayaApplyRegion) window.hikayaApplyRegion();
     /* Arabic visitors: translations are now applied, so reveal the page (instead of waiting for the 2.5 s safety timeout). */

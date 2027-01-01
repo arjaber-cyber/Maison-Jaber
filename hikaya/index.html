@@ -56,6 +56,7 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
 </head>
 
 <body class="hk-home">
+<script>/* Phones hide "How it works" to keep the page short (28 Dec 2026); a link to it opens it. */(function(){function f(e){if(location.hash==="#how-it-works"){document.documentElement.classList.add("hk-show-how");var s=e&&document.getElementById("how-it-works");if(s)s.scrollIntoView()}}f();window.addEventListener("hashchange",f)})();</script>
 <div id="hk-top"></div>
 
 <main id="main" tabindex="-1">
@@ -87,15 +88,15 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
         <li data-i18n-html="vx.h2"><b>Your own message</b> to them on the very first page</li>
         <li data-i18n-html="vx.h3">Arrives in our <b>luxury gift box</b>, wrapped and ready to give</li>
       </ul>
+      <!-- 28 Dec 2026: two clear prices and the first-order price in one box (chrome.js renderPriceBox) -->
       <div class="hx-buy">
-        <p class="hx-price vx-hero-price" data-hk-price-now><s class="hk-was"><span class="sr-only">Was </span><bdi>AED 199</bdi></s> <span class="hk-now"><span class="sr-only">now </span><bdi>AED 169</bdi></span></p>
-        <p class="vx-incl" data-i18n="vx.incl">Any story from our collection · gift-boxed &amp; wrapped</p>
-        <a class="hx-cs-line" href="story.html?s=completely-customised-story" data-hero-cta="cs_line"><span data-i18n="vx.cs_hero">Written from scratch:</span> <b data-i18n="vx.cs_short">Customised Story</b> <span class="hx-cs-p">· <span data-hk-price-now data-hk-fixed="199"><span class="hk-now"><bdi>AED 199</bdi></span></span> <span class="arr" aria-hidden="true">→</span></span></a>
+        <div class="hk-pbox" data-hk-pbox="home"><a class="pb-row" href="stories.html"><span>Choose from our collection</span><b><bdi>AED 169</bdi> <span class="arr" aria-hidden="true">→</span></b></a><a class="pb-row" href="story.html?s=completely-customised-story"><span>Completely Customised Story</span><b><bdi>AED 199</bdi> <span class="arr" aria-hidden="true">→</span></b></a><p class="pb-first">First order: <bdi>AED 149</bdi> with <bdi class="hk-w-code">FIRSTORDER</bdi></p></div>
       </div>
       <div class="hx-ctas">
         <a class="btn btn-primary hx-cta-primary" href="cover-preview.html" data-cp-entry="home_hero" data-hero-cta="cover"><span data-i18n="home6.cta_cover_free">Try Your Child’s Cover FREE</span> <span class="arr" aria-hidden="true">→</span></a>
         <a class="btn btn-secondary hx-cta-secondary" href="#inside-the-box" data-hero-cta="box" data-i18n="vx.see_box">See what’s inside the box</a>
       </div>
+      <a class="hx-priv" href="privacy.html" data-photo-privacy data-i18n="vx.protect">How we protect your photo</a>
       <p class="hk-rating hx-rating" data-hk-rating="link" hidden></p>
       <p class="hx-bnpl vx-pay" data-hk-bnpl><span data-i18n="vx.pay_from">Pay in 4 from</span> <bdi class="hx-bnpl-amt" dir="ltr">AED 42.25</bdi> <span data-i18n="home6.bnpl_with">with</span> <span class="hx-bnpl-logos"><span class="hx-chip-tabby" data-bnpl="tabby" role="img" aria-label="Tabby"><img src="images/pay/tabby-wordmark.svg" width="209" height="57" alt="" /></span><span class="hx-or" data-i18n="home6.bnpl_or">or</span><img class="hx-logo hx-logo-tamara" data-bnpl="tamara" src="https://cdn.tamara.co/assets/svg/tamara-logo-badge-en.svg" height="22" alt="Tamara" onerror="this.onerror=null;this.src='images/pay/tamara.svg';this.classList.remove('hx-logo-tamara')" /></span></p>
       <span class="hand" data-i18n="home6.hero_hand">Little stories. Big memories.</span>
@@ -192,7 +193,7 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
         </ul>
         <div class="vx-price-card">
           <p class="vx-all" data-i18n="vx.all_for">A story from our collection, all of this for</p>
-          <p class="hx-price vx-price" data-hk-price-now><s class="hk-was"><span class="sr-only">Was </span><bdi>AED 199</bdi></s> <span class="hk-now"><span class="sr-only">now </span><bdi>AED 169</bdi></span></p>
+          <p class="hx-price vx-price" data-hk-price-now><span class="hk-now"><bdi>AED 169</bdi></span></p>
           <p class="hx-bnpl vx-pay vx-pay-in" data-hk-bnpl><span data-i18n="home6.bnpl_pre">Or 4 payments of</span> <bdi class="hx-bnpl-amt" dir="ltr">AED 42.25</bdi> <span data-i18n="home6.bnpl_with">with</span> <span class="hx-bnpl-logos"><span class="hx-chip-tabby" data-bnpl="tabby" role="img" aria-label="Tabby"><img src="images/pay/tabby-wordmark.svg" width="209" height="57" alt="" /></span><span class="hx-or" data-i18n="home6.bnpl_or">or</span><img class="hx-logo hx-logo-tamara" data-bnpl="tamara" src="https://cdn.tamara.co/assets/svg/tamara-logo-badge-en.svg" height="22" alt="Tamara" onerror="this.onerror=null;this.src='images/pay/tamara.svg';this.classList.remove('hx-logo-tamara')" /></span></p>
           <div class="hk-welcome-card vx-code" data-hk-welcome="card" hidden></div>
           <p class="vx-sib"><span data-i18n="vx.sib">Two little ones?</span> <a href="#siblings" data-sib-each="2" data-i18n="vx.sib_link">2 books 10% off</a></p>

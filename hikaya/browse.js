@@ -45,7 +45,15 @@
     if (!gridEl.children.length) gridEl.innerHTML = H.skeletonHtml(4);
     const all = await H.loadCatalog();
     gridEl.removeAttribute('aria-busy');
-    const ageSel = document.getElementById('f-age'), themeSel = document.getElementById('f-theme'), sortSel = document.getElementById('f-sort'), occSel = document.getElementById('f-occ');
+    const ageSel = document.getElementById('f-age'), themeSel = document.getElementById('f-theme'), sortSel = document.getElementById('f-sort'), occSel = document.getElementById('f-occ'), qEl = document.getElementById('f-q');
+    /* Search box (28 Dec 2026): titles, one-liners, themes, occasions and family words, in English and Arabic at once.
+       Arabic letters are matched loosely (أ/إ/آ = ا, ة = ه, ى = ي, no marks). Every word typed must match. */
+    const norm = v => String(v || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[’']/g, '');
+    const FAMILY_WORDS = { 'my-dad-my-hero': 'dad daddy father papa superhero بابا اب والد', 'uae-national-day': 'dad father uae emirates اب بابا الامارات', 'leave-it-to-me': 'mum mom mama mother breakfast cooking ماما ام امي فطور', 'grandpas-wild-safari': 'grandpa grandfather animals elephant جد جدو حيوانات', 'royal-garden-gathering': 'princess queen picnic teacher اميره', 'why-is-baby-looking-at-me': 'baby sibling brother sister newborn مولود اخ اخت بيبي', 'christmas-star': 'xmas كريسماس', 'christmas-tree-door': 'xmas dragon كريسماس تنين', 'the-christmas-list': 'xmas كريسماس', 'storm-above-the-city': 'superhero captain flying ducks بطل خارق', 'teddys-night-adventure': 'bear bedtime sleep دب نوم', 'door-of-a-thousand-stars': 'whale star bedtime sky نجوم حوت', 'silver-wing-mission': 'space rocket فضاء', 'just-one-more': 'screen time tablet video شاشه ايباد', 'the-last-box': 'moving new house بيت جديد', 'the-cracked-blue-vase': 'honesty truth صدق', 'to-the-rescue': 'kite animals ducklings helping dog cat حيوانات مساعده', 'house-of-missing-things': 'tidy lost clues ترتيب', 'completely-customised-story': 'custom customised customized personalised own idea football pet مخصصه' };
+    const hay = new Map();
+    const hayOf = s => { if (!hay.has(s)) hay.set(s, norm([s.title, s.title_ar, H.titlePlain(s), (s.slug || '').replace(/-/g, ' '), s.theme, s.description, H.oneLiner(s), H.premise(s), JSON.stringify(s.premise || ''), JSON.stringify(s.card_note || ''), (s.moments || []).map(m => m + ' ' + H.themeLabel(m)).join(' '), H.OCCASIONS.filter(o => H.inOccasion(s, o.key)).map(o => o.key + ' ' + H.occasionLabel(o.key)).join(' '), FAMILY_WORDS[s.slug] || ''].join(' '))); return hay.get(s); };
+    const matches = (s, words) => words.every(w => hayOf(s).includes(w));
+    if (qEl && qs.get('q')) qEl.value = qs.get('q').slice(0, 60);
     const grid = document.getElementById('grid'), count = document.getElementById('count'), empty = document.getElementById('empty');
     function options() {
       const a = ageSel.value || qs.get('age') || '', th = themeSel.value || qs.get('theme') || '', so = sortSel.value || qs.get('sort') || 'featured', oc = (occSel && occSel.value) || qs.get('occasion') || '';
@@ -57,7 +65,8 @@
     }
     function render() {
       const a = ageSel.value, th = themeSel.value, so = sortSel.value, oc = occSel ? occSel.value : '';
-      let list = all.filter(s => H.inBand(s, a) && inGroup(s, th) && H.inOccasion(s, oc));
+      const q = qEl ? qEl.value.trim() : ''; const words = norm(q).split(/\s+/).filter(Boolean);
+      let list = all.filter(s => H.inBand(s, a) && inGroup(s, th) && H.inOccasion(s, oc) && matches(s, words));
       renderOccBanner(oc);
       if (so === 'featured') { list = sortFeatured(list); if (oc && H.occasionRank) list = H.occasionRank(list, oc); } // other seasons last (19 Nov 2026)
       if (so === 'newest') list = [...list].sort((x, y) => String(y.created_at || '').localeCompare(String(x.created_at || '')) || (y.sort_order || 0) - (x.sort_order || 0));
@@ -65,10 +74,10 @@
       grid.innerHTML = list.map((s, i) => H.cardHtml(s, 'li', i < 2 ? (i ? 'eager' : 'high') : '')).join(''); // first covers are in the first screen: no lazy loading
       count.textContent = list.length === 1 ? t('pg.count_one', '1 story') : tpl(t('pg.count', '{n} stories'), { n: list.length });
       /* The empty state only appears when the visitor has chosen filters that match nothing. */
-      empty.hidden = list.length > 0 || !(a || th || oc);
-      if (!list.length && !(a || th || oc)) grid.innerHTML = `<li class="catalog-note">${esc(t('lx.catalog_wait', 'New stories are on their way. Please check back soon.'))}</li>`;
-      document.getElementById('reset').hidden = !(a || th || oc);
-      const p = new URLSearchParams(); if (oc) p.set('occasion', oc); if (a) p.set('age', a); if (th) p.set('theme', th); if (so !== 'featured') p.set('sort', so);
+      empty.hidden = list.length > 0 || !(a || th || oc || q);
+      if (!list.length && !(a || th || oc || q)) grid.innerHTML = `<li class="catalog-note">${esc(t('lx.catalog_wait', 'New stories are on their way. Please check back soon.'))}</li>`;
+      document.getElementById('reset').hidden = !(a || th || oc || q);
+      const p = new URLSearchParams(); if (oc) p.set('occasion', oc); if (a) p.set('age', a); if (th) p.set('theme', th); if (so !== 'featured') p.set('sort', so); if (q) p.set('q', q);
       H.setQS(p.toString() ? '?' + p : '');
     }
     function renderOccBanner(oc) {
@@ -77,12 +86,17 @@
       document.getElementById('occ-banner-ico').innerHTML = H.occIcon(o);
       document.getElementById('occ-banner-t').textContent = tpl(t('occ.banner', 'Gifts for {occasion}'), { occasion: H.occasionLabel(o.key) });
     }
-    const clearAll = () => { ageSel.value = ''; themeSel.value = ''; if (occSel) occSel.value = ''; render(); };
+    const clearAll = () => { ageSel.value = ''; themeSel.value = ''; if (occSel) occSel.value = ''; if (qEl) qEl.value = ''; render(); };
     [ageSel, themeSel, sortSel, occSel].filter(Boolean).forEach(el => el.addEventListener('change', render));
+    if (qEl) {
+      let tm = null, sent = '';
+      qEl.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { render(); const v = qEl.value.trim(); if (v.length > 2 && v !== sent && window.hikayaTrackEvent) { sent = v; window.hikayaTrackEvent('shop_search', { results: grid.querySelectorAll('.story-card').length }); } }, 180); });
+      qEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); qEl.blur(); } });
+    }
     document.getElementById('reset').addEventListener('click', clearAll);
     document.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', clearAll));
     options(); render();
-    document.addEventListener('hikaya:langchange', () => { options(); render(); });
+    document.addEventListener('hikaya:langchange', () => { hay.clear(); options(); render(); });
   }
 
   /* ================= Age group ================= */
@@ -324,6 +338,11 @@
       H.initCarousels();
     }
     function renderPrice() {
+      /* 28 Dec 2026: collection stories show the price box under the title; the single price and the "written from
+         scratch" line below would only repeat it. Fixed-price books keep their own price line. */
+      const boxed = !(s.custom_story || Number(s.fixed_price_aed) > 0);
+      const pb = document.getElementById('st-pbox'); if (pb) { pb.hidden = !boxed; if (window.hikayaRenderPriceBox) window.hikayaRenderPriceBox(); }
+      document.getElementById('st-price').hidden = boxed && !!pb;
       const was = H.priceWas(s);
       document.getElementById('st-price').innerHTML = `<span class="now">${esc(H.priceNow(s))}</span>${was ? `<span class="was"><span class="sr-only">${esc(t('lx.was', 'Was'))} </span>${esc(was)}</span>` : ''}`;
       document.querySelectorAll('[data-st-price]').forEach(el => { el.innerHTML = H.priceHtml(s); });
@@ -331,6 +350,7 @@
       // collection story offers the written-from-scratch option, so nobody mistakes one price for the other.
       let tier = document.getElementById('st-tier');
       if (!tier) { tier = document.createElement('p'); tier.id = 'st-tier'; tier.className = 'st-tier'; document.getElementById('st-price').after(tier); }
+      tier.hidden = boxed && !!pb;
       if (s.custom_story) tier.textContent = t('cs.pdp_what', 'One price for everything: we write the script around your child, design every page, then print, gift-box and deliver it');
       else {
         const parts = t('cs.pdp_upsell', 'Want a story written from scratch instead? Completely Customised Story · {price}').split('{price}');
