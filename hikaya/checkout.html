@@ -992,13 +992,13 @@
           renderPaymentSection();
           return;
         }
-        if (!data.storySlug && pc.itemCount && !pc.regularCount) {
+        if (!data.storySlug && !data.customOk && pc.itemCount && !pc.regularCount) {
           appliedPromo = null;
           setPromoMsg('error', isAr() ? 'لا يمكن استخدام أكواد الخصم على القصة المخصّصة بالكامل' : "Discount codes can't be used on the Completely Customised Story.");
           renderPaymentSection();
           return;
         }
-        appliedPromo = { code: data.code || code.toUpperCase(), type: data.type, value: Number(data.value) || 0, storySlug: data.storySlug || null };
+        appliedPromo = { code: data.code || code.toUpperCase(), type: data.type, value: Number(data.value) || 0, storySlug: data.storySlug || null, customOk: !!data.customOk };
         promoInput.disabled = true;
         promoBtn.disabled = true;
         const fp = computeFinalPricing(REGIONS[currentRegionKey]);
@@ -1052,9 +1052,10 @@
     let bundlePct = pricing.tier.discountPct;
     let promoApplied = null, promoNotBetter = false;
     /* Story-locked code (e.g. CUSTOM30): off ONE book of that story only; other books keep the bundle. Mirrors _pricing.js. */
-    if (appliedPromo && appliedPromo.storySlug) {
+    // customOk (one-day offer): the code may come off one Completely Customised Story when there are no collection books.
+    if (appliedPromo && (appliedPromo.storySlug || (appliedPromo.customOk && regularCount === 0))) {
       const p = appliedPromo;
-      const target = (window.hikayaCart.getCart() || []).find(i => i && i.slug === p.storySlug);
+      const target = (window.hikayaCart.getCart() || []).find(i => i && (p.storySlug ? i.slug === p.storySlug : window.hikayaCart.fixedPriceOf(i, region)));
       if (target) {
         const unit = window.hikayaCart.fixedPriceOf(target, region) || pricing.perBookFull;
         const local = window.hikayaCodeAmount ? window.hikayaCodeAmount(p.value, region) : p.value;

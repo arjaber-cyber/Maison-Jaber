@@ -952,6 +952,9 @@
   /* Pages about a book that never takes codes (story page / personalise page of the Completely Customised Story):
      no first-order strip at the top either. Read from the address so the strip never appears and then jumps away. */
   const NO_CODE_SLUGS = ['completely-customised-story', 'your-story-your-way'];
+  /* One-day offer (2 Jan 2027, UAE time): the code also works on these books, so the strip and the cart card show too.
+     KEEP THE DATES IN SYNC with CUSTOM_DAY in netlify/functions/_pricing.js (the server decides). */
+  const customDay = () => { const n = Date.now(); return n >= Date.parse('2027-01-02T00:00:00+04:00') && n < Date.parse('2027-01-03T00:00:00+04:00'); };
   const noCodePage = (() => { if (/\/your-story(\.html)?$/.test(location.pathname)) return true; try { const q = new URLSearchParams(location.search); return NO_CODE_SLUGS.includes(q.get('s') || q.get('story') || ''); } catch (_) { return false; } })();
   function renderWelcome() {
     const els = document.querySelectorAll('[data-hk-welcome]');
@@ -963,9 +966,9 @@
       /* No first-order code next to books that never take discounts (30 Nov 2026): a story page marks its card
          data-hk-off (Completely Customised Story), and the cart card hides when every book in it is fixed-price.
          On story.html the card waits for browse.js to mark it data-hk-ready once the story is known (no flash). */
-      const cartAllFixed = kind === 'cart' && (() => { try { const c = window.hikayaCart; const items = c ? c.getCart() : []; return items.length > 0 && items.every(i => Number(i && i.fixedPriceAed) > 0); } catch (_) { return false; } })();
+      const cartAllFixed = kind === 'cart' && !customDay() && (() => { try { const c = window.hikayaCart; const items = c ? c.getCart() : []; return items.length > 0 && items.every(i => Number(i && i.fixedPriceAed) > 0); } catch (_) { return false; } })();
       if (kind === 'bar' && birthdayBarOn()) { renderBirthdayBar(el); return; }
-      if (!WELCOME.on || (kind === 'bar' && (PAGE === 'checkout' || noCodePage || PAGE === 'birthday')) || el.hasAttribute('data-hk-off') || cartAllFixed || (kind === 'card' && PAGE === 'story' && !el.hasAttribute('data-hk-ready'))) { el.hidden = true; el.innerHTML = ''; return; }
+      if (!WELCOME.on || (kind === 'bar' && (PAGE === 'checkout' || (noCodePage && !customDay()) || PAGE === 'birthday')) || el.hasAttribute('data-hk-off') || cartAllFixed || (kind === 'card' && PAGE === 'story' && !el.hasAttribute('data-hk-ready'))) { el.hidden = true; el.innerHTML = ''; return; }
       el.hidden = false;
       if (kind === 'bar') {
         el.setAttribute('aria-label', w.aria);

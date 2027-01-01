@@ -42,6 +42,12 @@ const { verifiedMember, DISCOUNTS_MEMBERS_ONLY } = require('./_member');
 
 const BUILT_IN_STORIES = ['The Bravest Little One', 'The Cloud Ship', "The Star Who Couldn't Sleep"];
 
+/* One-day offer (2 Jan 2027, UAE time): FIRSTORDER also works on the Completely Customised Story (and its adult
+   version). Takes the normal code amount off ONE such book, only when the cart has no collection books (those take
+   the code as usual). Starts and ends by itself. KEEP THE DATES IN SYNC with CUSTOM_DAY in hikaya/chrome.js. */
+const CUSTOM_DAY = { code: 'FIRSTORDER', from: Date.parse('2027-01-02T00:00:00+04:00'), to: Date.parse('2027-01-03T00:00:00+04:00') };
+const customStoryOk = (code, now = Date.now()) => code === CUSTOM_DAY.code && now >= CUSTOM_DAY.from && now < CUSTOM_DAY.to;
+
 const round2 = n => Math.round(n * 100) / 100;
 
 // A fixed (AED) code in the order's currency: book-price ratio, rounded to a clean amount
@@ -170,6 +176,7 @@ async function loadPromo(code, { email, phone } = {}) {
     area: r.area || null,
     // Story-locked codes (30 Nov 2026, e.g. CUSTOM30): take money off ONE book of that story only.
     storySlug: r.story_slug || null,
+    customOk: customStoryOk(c), // one-day offer: may be used on the Completely Customised Story
   };
 }
 
@@ -242,8 +249,13 @@ async function priceOrder({ regionKey, items, promoCode, email, auth }) {
     else if (promo.type === 'free_order') storyCodeOff = unit;
     if (!(storyCodeOff > 0)) throw promoError('not_found');
     applied = promo;
-  } else if (promo && !regular.length) throw promoError('no_discount_item');
-  if (promo && !promo.storySlug) {
+  } else if (promo && !regular.length) {
+    const target = promo.customOk && promo.type === 'fixed' && items.find(i => stories[i.story] && stories[i.story].custom_story && fixedAedOf(i));
+    if (!target) throw promoError('no_discount_item');
+    storyCodeOff = Math.min(codeAmountLocal(fixedAedOf(target), region), codeAmountLocal(promo.value, region));
+    applied = promo;
+  }
+  if (promo && !promo.storySlug && regular.length) {
     if (promo.minOrderAed != null && toAed(fullBooks) < promo.minOrderAed) {
       throw promoError('min_order', { message: `This code needs an order of at least AED ${promo.minOrderAed} (before discounts).` });
     }
