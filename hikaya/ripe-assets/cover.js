@@ -8,7 +8,7 @@ window.RipeCover = (() => {
   // Two lines with their size as % of the cover width.
   function title(name, story) {
     const ar = isArabic(name), a = ar ? name : name + ' and the', b = T[story][ar ? 1 : 0];
-    return ar ? { ar, a, b, sa: Math.min(10.5, 110 / a.length), sb: Math.min(9.2, 165 / b.length) }
+    return ar ? { ar, a, b, sa: Math.min(9.8, 110 / a.length), sb: Math.min(8.5, 165 / b.length) }
               : { ar, a, b, sa: Math.min(7.6, 140 / a.length), sb: Math.min(8.8, 150 / b.length) };
   }
   async function api(body) {

@@ -71,7 +71,7 @@ input[type=text],input[type=tel]{width:100%;height:52px;border:1.5px solid var(-
 @media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
 .seg button{min-height:52px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font-weight:600;padding:0 4px}
 [aria-pressed=true]{background:var(--dark)!important;border-color:var(--dark)!important;color:#fff}
-.tel{display:flex;gap:8px;direction:ltr}.tel span{flex:none;display:grid;place-content:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:600}
+.tel{display:flex;gap:8px;direction:ltr}.cc-pick{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;font-weight:600;background:#fff}.cc-pick svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4}.cc-pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.cc-pick:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .ok{display:flex;gap:12px;align-items:flex-start;margin:0 0 20px;cursor:pointer}.ok input{width:24px;height:24px;flex:none;accent-color:var(--btn);margin:0}
 .go{width:100%;min-height:58px;border:0;border-radius:99px;background:var(--btn);color:var(--card);font-weight:700;font-size:17px;padding:8px 20px}
 .go.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
@@ -98,7 +98,7 @@ input[type=text],input[type=tel]{width:100%;height:52px;border:1.5px solid var(-
     </div>
     <fieldset><label class="lb" for="age" data-t="age"></label><input id="age" type="text" inputmode="numeric" maxlength="3" autocomplete="off" dir="ltr"></fieldset>
     <fieldset><legend data-t="look"></legend><div class="seg" id="look"><button type="button" data-v="real" data-t="real"></button><button type="button" data-v="toon" data-t="toon"></button></div><p class="hint" data-t="lookHint"></p></fieldset>
-    <fieldset><label class="lb" for="tel" data-t="tel"></label><div class="tel"><span>+971</span><input id="tel" type="tel" inputmode="tel" autocomplete="off" placeholder="50 123 4567"></div><p class="hint" data-t="telHint"></p></fieldset>
+    <fieldset><label class="lb" for="tel" data-t="tel"></label><div class="tel"><div class="cc-pick" id="ccp"><span class="cc-flag" aria-hidden="true"></span><span class="cc-code">+971</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="cc" aria-label="Country code"></select></div><input id="tel" type="tel" inputmode="tel" autocomplete="off" placeholder="50 123 4567"></div><p class="hint" data-t="telHint"></p></fieldset>
     <label class="ok"><input id="ok" type="checkbox"><span><span data-t="ok"></span> <a href="/hikaya/terms.html" data-t="terms" target="_blank" rel="noopener"></a> · <a href="/hikaya/privacy.html#cover-preview" data-t="privacy" target="_blank" rel="noopener"></a></span></label>
     <button class="go" type="submit" data-t="go"></button>
     <p class="err" id="err" role="alert"></p>
@@ -111,6 +111,7 @@ input[type=text],input[type=tel]{width:100%;height:52px;border:1.5px solid var(-
   </div>
 </section>
 </main>
+<script src="/hikaya/phone-cc.js"></script>
 <script src="/hikaya/ripe-assets/qrcode.js"></script>
 <script src="/hikaya/ripe-assets/cover.js"></script>
 <script>
@@ -120,7 +121,7 @@ en:{at:'at',h1:'Put your child on a storybook cover',lede:'Add a photo, choose a
 photo:"Your child's photo",take:'Take a photo',upload:'Upload',photoHint:'1 to 3 photos. One child, face clear, looking at the camera.',
 name:"Child's first name",nameHint:'English letters for an English cover, Arabic for an Arabic one.',who:'Child is a',boy:'Boy',girl:'Girl',age:'Age',look:'Start with',real:'Real look',toon:'3D cartoon',lookHint:'You can try the other look straight after.',
 tel:'WhatsApp number',telHint:'So we can reach you about your cover.',ok:'I allow Hikaya to use this photo for the preview.',terms:'Terms',privacy:'Privacy',go:'Make my cover',
-e:{p:"Add your child's photo first.",n:"Enter your child's first name, in English or Arabic letters.",w:'Choose boy or girl.',a:"Enter your child's age.",t:'Enter a UAE mobile number, like 50 123 4567.',c:'Tick the box so we can use the photo.',
+e:{p:"Add your child's photo first.",n:"Enter your child's first name, in English or Arabic letters.",w:'Choose boy or girl.',a:"Enter your child's age.",t:'Enter a valid WhatsApp number, without the country code.',c:'Tick the box so we can use the photo.',
 img:"We couldn't open that photo. Try another one, or take a new one.",photo_rejected:"We can't use this photo. Please try another one.",full:'The booth has reached its limit for today. Please ask our team.',off:'The booth is closed right now. Please ask our team.',key:'This device is not set up for the booth. Please ask our team.',net:'The connection dropped. Check the internet and try again.',fail:"That one didn't work. Please try again, or use another photo."},
 mk:n=>`Painting ${n}'s cover`,msgs:['Looking at the photo','Painting the adventure','Adding the light and colours','Last touches'],speed:'This takes about half a minute.',
 dn:n=>`${n}'s cover is ready`,scan:'Scan to save the cover',scanHint:'Point your phone camera at the code. Save it today, as the link is deleted within 48 hours.',
@@ -129,7 +130,7 @@ ar:{at:'في',h1:'ضع طفلك على غلاف قصة',lede:'أضف صورة و
 photo:'صورة طفلك',take:'التقط صورة',upload:'ارفع صورة',photoHint:'من صورة إلى 3 صور لطفل واحد بوجه واضح ينظر إلى الكاميرا',
 name:'اسم الطفل الأول',nameHint:'اكتب الاسم بالعربية لغلاف عربي أو بالإنجليزية لغلاف إنجليزي',who:'الطفل',boy:'ولد',girl:'بنت',age:'العمر',look:'ابدأ بـ',real:'شكل واقعي',toon:'كرتون ثلاثي الأبعاد',lookHint:'يمكنك تجربة الشكل الآخر بعدها مباشرة',
 tel:'رقم الواتساب',telHint:'لنتواصل معك بخصوص الغلاف',ok:'أسمح لحكاية باستخدام هذه الصورة للمعاينة',terms:'الشروط',privacy:'الخصوصية',go:'اصنع الغلاف',
-e:{p:'أضف صورة طفلك أولاً',n:'اكتب اسم الطفل الأول بالعربية أو بالإنجليزية',w:'اختر ولد أو بنت',a:'اكتب عمر طفلك',t:'أدخل رقم هاتف إماراتي مثل 50 123 4567',c:'ضع علامة للسماح باستخدام الصورة',
+e:{p:'أضف صورة طفلك أولاً',n:'اكتب اسم الطفل الأول بالعربية أو بالإنجليزية',w:'اختر ولد أو بنت',a:'اكتب عمر طفلك',t:'أدخل رقم واتساب صحيحاً بدون رمز الدولة',c:'ضع علامة للسماح باستخدام الصورة',
 img:'لم نتمكن من فتح هذه الصورة، جرّب صورة أخرى أو التقط صورة جديدة',photo_rejected:'لا يمكننا استخدام هذه الصورة، جرّب صورة أخرى',full:'وصلنا إلى الحد اليومي، يرجى سؤال فريقنا',off:'الخدمة مغلقة الآن، يرجى سؤال فريقنا',key:'هذا الجهاز غير مُعد للخدمة، يرجى سؤال فريقنا',net:'انقطع الاتصال، تحقق من الإنترنت وحاول مرة أخرى',fail:'لم تنجح هذه المرة، حاول مرة أخرى أو استخدم صورة أخرى'},
 mk:n=>`نرسم غلاف ${n}`,msgs:['ننظر إلى الصورة','نرسم المغامرة','نضيف الضوء والألوان','اللمسات الأخيرة'],speed:'يستغرق ذلك نحو نصف دقيقة',
 dn:n=>`غلاف ${n} جاهز`,scan:'امسح الرمز لحفظ الغلاف',scanHint:'وجّه كاميرا هاتفك نحو الرمز، واحفظ الغلاف اليوم لأن الرابط يُحذف خلال 48 ساعة',
@@ -175,9 +176,15 @@ async function add(e){const fs=[...e.target.files];e.target.value='';err();
   for(const f of fs){if(pics.length>2)break;try{pics.push(await shrink(f))}catch(_){err('img')}}draw()}
 $('camera').onchange=$('upload').onchange=add;
 for(const k of['who','look'])$(k).onclick=e=>{const b=e.target.closest('button');if(b){S[k]=b.dataset.v;err();draw()}};
-$('name').oninput=draw;
+$('name').oninput=()=>{err();draw()};$('tel').oninput=$('ok').onchange=()=>err();
 $('age').oninput=e=>{const v=e.target.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');e.target.value=v;S.age=+v||0;draw()};
-$('lang').onclick=()=>{L=L==='en'?'ar':'en';err();draw()};
+const mountCC=iso=>window.HikayaPhone.mount($('ccp'),{defaultIso:iso});
+const setCC=iso=>{$('cc').value=iso;$('cc').dispatchEvent(new Event('change'))};
+$('lang').onclick=()=>{L=L==='en'?'ar':'en';err();draw();mountCC($('cc').value)};
+// Full number with country code. Arabic digits are fine; a number pasted with its own +code keeps that code.
+const latin=v=>v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const fullTel=()=>window.HikayaPhone.compose($('cc').value||'AE',latin($('tel').value)).replace(/\s/g,'');
+const telOk=()=>{const f=fullTel();return ($('cc').value||'AE')==='AE'&&f.startsWith('+971')?/^\+9715\d{8}$/.test(f):/^\+[1-9]\d{7,14}$/.test(f)};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function make(){
   const me=++run,look=S.look,t0=Date.now();clearTimeout(idle);
@@ -185,7 +192,7 @@ async function make(){
   const tick=setInterval(()=>{const s=(Date.now()-t0)/1000,i=Math.min(3,Math.floor(s/9));$('mkmsg').textContent=T[L].msgs[i]+' · '+T[L].speed;$('fill').style.width=Math.min(96,4+92*(1-Math.exp(-s/20)))+'%'},400);
   const stop=k=>{if(me!==run)return;S.view=Object.keys(made).length?'done':'form';if(S.view==='done')S.look=Object.keys(made)[0];draw();if(S.view==='form')err(k);else $('dn').textContent=T[L].e[k]||T[L].e.fail};
   try{
-    const body={action:'start',key:KEY,request_id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2),name:nm(),age:S.age,gender:S.who,look,phone:'+971'+$('tel').value.replace(/\D/g,''),photos:pics,consent:true};
+    const body={action:'start',key:KEY,request_id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2),name:nm(),age:S.age,gender:S.who,look,phone:fullTel(),photos:pics,consent:true};
     let r;for(let n=0;;n++){try{r=await RC.api(body);break}catch(x){if(n>1)throw x;await wait(1500)}}
     if(!r.id)return stop(r.code);
     let miss=0;
@@ -202,15 +209,15 @@ async function make(){
     }
   }catch(_){stop('net')}finally{clearInterval(tick);$('fill').style.width='0'}
 }
-$('form').onsubmit=e=>{e.preventDefault();const tel=$('tel').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').replace(/^(00)?971/,'').replace(/^0/,'');
-  const er=!pics.length?['p','upload']:!/^(?:[A-Za-z][A-Za-z' -]*|[\u0621-\u064A][\u0621-\u0652\u0670-\u06D3 ]*)$/.test(nm())?['n','name']:!S.who?['w']:!(S.age>=1&&S.age<=110)?['a','age']:!/^5\d{8}$/.test(tel)?['t','tel']:!$('ok').checked?['c','ok']:0;
+$('form').onsubmit=e=>{e.preventDefault();
+  const er=!pics.length?['p','upload']:!/^(?:[A-Za-z][A-Za-z' -]*|[\u0621-\u064A][\u0621-\u0652\u0670-\u06D3 ]*)$/.test(nm())?['n','name']:!S.who?['w']:!(S.age>=1&&S.age<=110)?['a','age']:!telOk()?['t','tel']:!$('ok').checked?['c','ok']:0;
   err(er&&er[0]);if(er){if(er[1])$(er[1]).focus();return}
-  $('tel').value=tel.replace(/(..)(...)(....)/,'$1 $2 $3');made={};make()};
+  made={};make()};
 $('other').onclick=()=>{S.look=S.look==='real'?'toon':'real';if(made[S.look]){draw()}else make()};
 // Clears the photos, name and number from the screen for the next family.
-function reset(){run++;clearTimeout(idle);Object.values(made).forEach(m=>URL.revokeObjectURL(m.img));made={};pics=[];S=fresh();$('form').reset();err();draw();scrollTo({top:0})}
+function reset(){run++;clearTimeout(idle);Object.values(made).forEach(m=>URL.revokeObjectURL(m.img));made={};pics=[];S=fresh();$('form').reset();setCC('AE');err();draw();scrollTo({top:0})}
 $('next').onclick=reset;
-draw();if(!KEY)err('key');
+draw();mountCC('AE');if(!KEY)err('key');
 }
 </script>
 </body>
