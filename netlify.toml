@@ -159,6 +159,17 @@
   for = "/hikaya/ripe*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+# Ripe cover booth (Jan 2027): booth page + the parent's own cover page from the QR code. noindex comes from /hikaya/ripe* above.
+[[redirects]]
+  from = "/hikaya/ripe-booth"
+  to = "/hikaya/ripe-booth.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/hikaya/ripe-cover"
+  to = "/hikaya/ripe-cover.html"
+  status = 200
+  force = true
 # Birthday Stars (Dec 2026): monthly free draw. Unlisted and never indexed until launch.
 [[redirects]]
   from = "/hikaya/birthday"

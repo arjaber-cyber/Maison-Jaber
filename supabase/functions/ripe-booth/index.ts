@@ -3,6 +3,7 @@
 // Separate from cover-preview-live. Own table (ripe_covers) and own folder (cover-previews/ripe/).
 //   POST { action:"start", key, request_id, name, age, gender, look, phone, photos:[b64 x1-3], consent:true }
 //   POST { action:"status", key, id }
+//   POST { action:"cover", id, t }   the parent's own cover page (from the QR code); t = share_token
 //   POST { action:"lab-run", key, batch, name, age, gender, look, photo_path }   synthetic test children only
 //   GET  ?sheet=<batch uuid>   image links of a lab batch
 // app_flags: ripe_booth_mode (off|live), ripe_booth_key, ripe_booth_daily_cap (covers per 24h).
@@ -122,24 +123,31 @@ Deno.serve(async (req) => {
     return UUID.test(b) ? await sheet(b) : json(404, { error: "not found" });
   }
   const b = await req.json().catch(() => ({}));
+  if (b.action === "cover") {
+    if (!UUID.test(String(b.id)) || !/^[0-9a-f]{32}$/.test(String(b.t))) return json(404, { code: "not_found" });
+    const { data: r } = await sb.from("ripe_covers").select("status,result_path,story,child_name,purged_at").eq("id", b.id).eq("share_token", b.t).maybeSingle();
+    if (!r || r.status !== "ok" || r.purged_at || !r.result_path) return json(404, { code: "not_found" });
+    const { data: s } = await sb.storage.from(BUCKET).createSignedUrl(r.result_path, 3600);
+    return json(200, { url: s?.signedUrl, story: r.story, name: r.child_name });
+  }
   const { data: f } = await sb.from("app_flags").select("key,value").like("key", "ripe_booth_%");
   const flag = Object.fromEntries((f ?? []).map((r: any) => [r.key, String(r.value ?? "")]));
   if (!flag.ripe_booth_key || b.key !== flag.ripe_booth_key) return json(401, { code: "key" });
 
   if (b.action === "status") {
     if (!UUID.test(String(b.id))) return json(404, { code: "not_found" });
-    const { data: r } = await sb.from("ripe_covers").select("id,status,result_path,story,look").eq("id", b.id).maybeSingle();
+    const { data: r } = await sb.from("ripe_covers").select("id,status,result_path,story,look,share_token").eq("id", b.id).maybeSingle();
     if (!r) return json(404, { code: "not_found" });
     if (r.status !== "ok") return json(200, { id: r.id, status: r.status });
     const { data: s } = await sb.storage.from(BUCKET).createSignedUrl(r.result_path, 3600);
-    return json(200, { id: r.id, status: "ok", url: s?.signedUrl, story: r.story, look: r.look });
+    return json(200, { id: r.id, status: "ok", url: s?.signedUrl, story: r.story, look: r.look, t: r.share_token });
   }
 
   const lab = b.action === "lab-run";
   if (!lab && b.action !== "start") return json(400, { code: "action" });
   if (!lab && flag.ripe_booth_mode !== "live") return json(403, { code: "off" });
   const name = String(b.name ?? "").trim(), age = Math.round(Number(b.age)), look = b.look === "toon" ? "toon" : "real";
-  if (!/^[A-Za-z][A-Za-z' -]{0,19}$/.test(name)) return json(400, { code: "name" });
+  if (!/^(?:[A-Za-z][A-Za-z' -]{0,19}|[\u0621-\u064A][\u0621-\u0652\u0670-\u06D3 ]{0,19})$/.test(name)) return json(400, { code: "name" });
   if (!(age >= 1 && age <= 110)) return json(400, { code: "age" });
   if (b.gender !== "boy" && b.gender !== "girl") return json(400, { code: "gender" });
   const row: any = { id: crypto.randomUUID(), source: lab ? "lab" : "booth", story: storyFor(age), look, child_name: name, age, gender: b.gender };
