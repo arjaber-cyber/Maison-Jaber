@@ -118,6 +118,7 @@ input[type=text],input[type=tel]{width:100%;height:52px;border:1.5px solid var(-
 <script src="/hikaya/ripe-assets/cover.js"></script>
 <script>
 {
+const RC=window.RipeCover;
 const T={
 en:{at:'at',h1:'Put your child on a storybook cover',lede:'Add a photo, choose a look, and take the cover home on your phone.',
 photo:"Your child's photo",take:'Take a photo',upload:'Upload',photoHint:'1 to 3 photos. One child, face clear, looking at the camera.',
@@ -125,8 +126,8 @@ name:"Child's first name",clang:'Cover language',nameHint:{en:'In English letter
 tel:'WhatsApp number',telHint:'So we can reach you about your cover.',ok:'I allow Hikaya to use this photo for the preview.',terms:'Terms',privacy:'Privacy',go:'Make my cover',
 e:{p:"Add your child's photo first.",n:"Enter your child's first name.",nen:'Write the name in English letters, or switch the cover to Arabic.',nar:'Write the name in Arabic letters, or switch the cover to English.',chk:'We wrote the name for you. Check the spelling, then tap again.',w:'Choose boy or girl.',a:"Enter your child's age.",t:'Enter a valid WhatsApp number, without the country code.',c:'Tick the box so we can use the photo.',
 img:"We couldn't open that photo. Try another one, or take a new one.",photo_rejected:"We can't use this photo. Please try another one.",full:'The booth has reached its limit for today. Please ask our team.',off:'The booth is closed right now. Please ask our team.',key:'This device is not set up for the booth. Please ask our team.',net:'The connection dropped. Check the internet and try again.',fail:"That one didn't work. Please try again, or use another photo."},
-mk:n=>`Painting ${n}'s cover`,msgs:['Looking at the photo','Painting the adventure','Adding the light and colours','Last touches'],speed:'This takes about half a minute.',
-dn:n=>`${n}'s cover is ready`,scan:'Scan to save the cover',scanHint:'Point your phone camera at the code. Save it today, as the link is deleted within 48 hours.',
+mk:n=>RC.isArabic(n)?'Painting the cover':`Painting ${n}'s cover`,msgs:['Looking at the photo','Painting the adventure','Adding the light and colours','Last touches'],speed:'This takes about half a minute.',
+dn:n=>RC.isArabic(n)?'The cover is ready':`${n}'s cover is ready`,scan:'Scan to save the cover',scanHint:'Point your phone camera at the code. Save it today, as the link is deleted within 48 hours.',
 see:{real:'See the real look too',toon:'See it in 3D cartoon too'},next:'Next child',cap:s=>`An adventure for ages ${s}`,rm:'Remove photo '},
 ar:{at:'في',h1:'ضع طفلك على غلاف قصة',lede:'أضف صورة واختر الشكل وخذ الغلاف معك على هاتفك',
 photo:'صورة طفلك',take:'التقط صورة',upload:'ارفع صورة',photoHint:'من صورة إلى 3 صور لطفل واحد بوجه واضح ينظر إلى الكاميرا',
@@ -137,7 +138,7 @@ img:'لم نتمكن من فتح هذه الصورة، جرّب صورة أخر�
 mk:n=>`نرسم غلاف ${n}`,msgs:['ننظر إلى الصورة','نرسم المغامرة','نضيف الضوء والألوان','اللمسات الأخيرة'],speed:'يستغرق ذلك نحو نصف دقيقة',
 dn:n=>`غلاف ${n} جاهز`,scan:'امسح الرمز لحفظ الغلاف',scanHint:'وجّه كاميرا هاتفك نحو الرمز، واحفظ الغلاف اليوم لأن الرابط يُحذف خلال 48 ساعة',
 see:{real:'شاهد الشكل الواقعي أيضاً',toon:'شاهده بشكل كرتون ثلاثي الأبعاد أيضاً'},next:'الطفل التالي',cap:s=>`مغامرة للأعمار ${s}`,rm:'احذف الصورة '}};
-const $=i=>document.getElementById(i),RC=window.RipeCover,fresh=()=>({who:'',age:0,look:'real',cl:'',view:'form'});
+const $=i=>document.getElementById(i),fresh=()=>({who:'',age:0,look:'real',cl:'',view:'form'});
 // Booth key: comes once in the link (#k=...), then stays on this device.
 let KEY='';try{const m=location.hash.match(/k=([\w-]+)/);if(m){localStorage.setItem('ripe_booth_key',m[1]);history.replaceState(null,'',location.pathname)}KEY=localStorage.getItem('ripe_booth_key')||(m?m[1]:'')}catch(_){KEY=(location.hash.match(/k=([\w-]+)/)||[])[1]||''}
 let L='en',S=fresh(),pics=[],made={},run=0,idle;
@@ -180,13 +181,13 @@ async function add(e){const fs=[...e.target.files];e.target.value='';err();
 $('camera').onchange=$('upload').onchange=add;
 for(const k of['who','look'])$(k).onclick=e=>{const b=e.target.closest('button');if(b){S[k]=b.dataset.v;err();draw()}};
 $('name').oninput=()=>{err();draw()};
-// The name must be in the cover's letters. If it isn't, the site's own name tool suggests the spelling (Sara <-> سارة).
+// The name must be in the cover's letters. If it isn't, the booth suggests the spelling (Sara <-> سارة).
 const EN=/^[A-Za-z][A-Za-z' -]*$/,AR=/^[\u0621-\u064A][\u0621-\u0652\u0670-\u06D3 ]*$/,cov=()=>S.cl||L,fits=()=>(cov()==='ar'?AR:EN).test(nm());
 let asking=null;
 async function fixName(){
   const n=nm(),to=cov();if(!n||fits()||!(EN.test(n)||AR.test(n)))return false;
   if(asking&&asking.k===n+to)return asking.p;
-  const p=(async()=>{try{const r=await fetch('/.netlify/functions/translate-name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,to}),signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined}),j=await r.json();
+  const p=(async()=>{try{const j=await RC.api({action:'name',key:KEY,name:n,to});
     if(j.name&&nm()===n&&cov()===to){$('name').value=j.name;draw();return fits()}}catch(_){}return false})();
   asking={k:n+to,p};p.finally(()=>{asking=null});return p}
 $('name').onchange=fixName;

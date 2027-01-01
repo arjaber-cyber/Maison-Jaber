@@ -3,6 +3,7 @@
 // Separate from cover-preview-live. Own table (ripe_covers) and own folder (cover-previews/ripe/).
 //   POST { action:"start", key, request_id, name, age, gender, look, phone, photos:[b64 x1-3], consent:true }
 //   POST { action:"status", key, id }
+//   POST { action:"name", key, name, to:"ar"|"en" }   suggests the name in the cover's letters (the parent checks it)
 //   POST { action:"cover", id, t }   the parent's own cover page (from the QR code); t = share_token
 //   POST { action:"lab-run", key, batch, name, age, gender, look, photo_path }   synthetic test children only
 //   GET  ?sheet=<batch uuid>   image links of a lab batch
@@ -141,6 +142,17 @@ Deno.serve(async (req) => {
     if (r.status !== "ok") return json(200, { id: r.id, status: r.status });
     const { data: s } = await sb.storage.from(BUCKET).createSignedUrl(r.result_path, 3600);
     return json(200, { id: r.id, status: "ok", url: s?.signedUrl, story: r.story, look: r.look, t: r.share_token });
+  }
+
+  if (b.action === "name") {
+    const n = String(b.name ?? "").trim().slice(0, 20), ar = b.to === "ar";
+    if (!/^[A-Za-z\u0621-\u06D3' -]+$/.test(n)) return json(400, { code: "name" });
+    const r = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", signal: AbortSignal.timeout(7000), headers: { Authorization: `Bearer ${OPENAI}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "gpt-4.1-mini", temperature: 0, max_tokens: 20, messages: [
+        { role: "system", content: `You write children's first names in ${ar ? "Arabic script, without diacritics" : "English (Latin letters)"}. Use the most common spelling in the Gulf (UAE/Saudi). Reply with the name only: no quotes, punctuation or explanation. If the input is not a name, reply with nothing.` },
+        { role: "user", content: n }] }) }).then((x) => x.ok ? x.json() : null).catch(() => null);
+    const out = String(r?.choices?.[0]?.message?.content ?? "").trim();
+    return json(200, { name: (ar ? /^[\u0621-\u064A][\u0621-\u064A ]{0,19}$/ : /^[A-Za-z][A-Za-z' -]{0,19}$/).test(out) ? out : "" });
   }
 
   const lab = b.action === "lab-run";
