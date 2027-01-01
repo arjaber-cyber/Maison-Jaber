@@ -88,7 +88,7 @@ async function generate(row: any, photos: Uint8Array[]) {
     await set({ status: "running" });
     const fd = new FormData();
     fd.append("model", "gpt-image-2"); fd.append("prompt", prompt(row, photos.length));
-    fd.append("image[]", new Blob([await base(`${row.story}-${row.look}`)], { type: "image/jpeg" }), "cover.jpg");
+    fd.append("image[]", new Blob([await base(row.story === "market" && row.look === "real" ? "market-real-v2" : `${row.story}-${row.look}`)], { type: "image/jpeg" }), "cover.jpg");
     photos.forEach((p, i) => fd.append("image[]", new Blob([p], { type: "image/jpeg" }), `photo${i + 1}.jpg`));
     fd.append("size", "1024x1024"); fd.append("quality", "medium"); fd.append("n", "1");
     fd.append("output_format", "jpeg"); fd.append("output_compression", "90");
