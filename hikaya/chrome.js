@@ -63,7 +63,7 @@
   </div>
 </div>
 <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" data-i18n-aria="a11y.mobile_nav" hidden><ul>
-  ${li}
+  ${li.replace(/(<li><a href="stories\.html"[\s\S]*?<\/li>)/, '$1<li><a href="story.html?s=completely-customised-story" data-i18n="home6.foot_custom">Completely customised story</a></li>')}
   <li><a href="help.html" data-i18n="home6.nav_faq">FAQs</a></li>
   <li><a href="search.html" data-i18n="home6.foot_search">Search</a></li>
   <li><a href="account.html" data-i18n="home6.nav_account">Account</a></li>
@@ -125,7 +125,7 @@
     </div>
   </form>
   <div class="foot-bottom">
-    <span data-i18n="home6.foot_copy">© 2026 Maison Jaber. All rights reserved.</span>
+    <span data-i18n="home6.foot_copy">© 2027 Maison Jaber. All rights reserved.</span>
     <span class="powered" data-i18n="pg.powered">Powered by Maison Jaber FZ-LLC</span>
     <span><a href="privacy.html" data-i18n="home6.foot_privacy">Privacy</a> &nbsp;·&nbsp; <a href="terms.html" data-i18n="home6.foot_terms">Terms</a> &nbsp;·&nbsp; <a href="#" data-cookie-settings data-i18n="home6.foot_cookies">Cookie settings</a></span>
   </div>

@@ -60,7 +60,7 @@
     p_name_d: { en: 'Woven through the title and the story', ar: 'في العنوان وعلى امتداد القصة' },
     p_photo: { en: 'Their look', ar: 'ملامحهم' },
     p_photo_d: { en: 'Illustrated from the photo you share', ar: 'نرسمها من الصورة التي تشاركها' },
-    p_pronouns: { en: 'Pronouns', ar: 'الضمائر' },
+    p_pronouns: { en: 'Boy or girl', ar: 'ولد أو بنت' },
     p_pronouns_d: { en: 'So the story speaks about them the right way', ar: 'لتتحدث القصة عنهم بالشكل الصحيح' },
     p_dedication: { en: 'Your message on the first page', ar: 'رسالتك في الصفحة الأولى' },
     p_dedication_d: { en: 'Every story opens with a message to your child, or write your own', ar: 'تبدأ كل قصة برسالة لطفلك، أو اكتب رسالتك الخاصة' },
@@ -602,8 +602,8 @@
   "ar": "كم سعر الكتاب؟"
  },
  "a10": {
-  "en": "Any story from our collection is on offer: was AED 199, now AED 169 in the UAE (was SAR 199, now SAR 169 in Saudi Arabia and was QAR 199, now QAR 169 in Qatar). In Kuwait it is KWD 14.25 (was KWD 16.75), in Bahrain BHD 17.25 (was BHD 20.50) and in Oman OMR 17.75 (was OMR 21). The Completely Customised Story, where we write the script and design every page just for your child, is AED 199 (SAR 199, QAR 199, KWD 16.75, BHD 20.25, OMR 21). Gift packaging is always included. Ordering collection stories for siblings? 2 books get 10% off each, and 3 or more get 15% off.",
-  "ar": "أي قصة من مجموعتنا بسعر العرض: كان 199 درهمًا والآن 169 درهمًا في الإمارات (كان 199 ريالًا والآن 169 ريالًا في السعودية، وكان 199 ريالًا قطريًا والآن 169 في قطر)، وفي الكويت 14.25 دينار (كان 16.75)، وفي البحرين 17.25 دينار (كان 20.50)، وفي عُمان 17.75 ريال (كان 21)، أما القصة المخصّصة بالكامل التي نكتب نصها ونصمّم كل صفحاتها خصيصًا لطفلك فسعرها 199 درهمًا (199 ريالًا سعوديًا، 199 ريالًا قطريًا، 16.75 دينارًا كويتيًا، 20.25 دينارًا بحرينيًا، 21 ريالًا عُمانيًا)، وتغليف الهدية مشمول دائمًا، وعند طلب قصص من المجموعة للإخوة يحصل كتابان على خصم 10% لكل كتاب، و3 كتب أو أكثر على خصم 15%"
+  "en": "Any story from our collection is AED 169 in the UAE, SAR 169 in Saudi Arabia, QAR 169 in Qatar, KWD 14.25 in Kuwait, BHD 17.25 in Bahrain and OMR 17.75 in Oman. The Completely Customised Story, where we write the script and design every page just for your child, is AED 199 (SAR 199, QAR 199, KWD 16.75, BHD 20.25, OMR 21). Gift packaging is always included. Ordering collection stories for siblings? 2 books get 10% off each, and 3 or more get 15% off.",
+  "ar": "سعر أي قصة من مجموعتنا 169 درهمًا في الإمارات و169 ريالًا في السعودية و169 ريالًا في قطر و14.25 دينارًا في الكويت و17.25 دينارًا في البحرين و17.75 ريالًا في عُمان، أما القصة المخصّصة بالكامل التي نكتب نصها ونصمّم كل صفحاتها خصيصًا لطفلك فسعرها 199 درهمًا (199 ريالًا سعوديًا، 199 ريالًا قطريًا، 16.75 دينارًا كويتيًا، 20.25 دينارًا بحرينيًا، 21 ريالًا عُمانيًا)، وتغليف الهدية مشمول دائمًا، وعند طلب قصص من المجموعة للإخوة يحصل كتابان على خصم 10% لكل كتاب، و3 كتب أو أكثر على خصم 15%"
  },
  "q11": {
   "en": "Is gift packaging included?",
@@ -1003,6 +1003,12 @@
     cart_brief: { en: 'Your story brief added', ar: 'تمت إضافة فكرة القصة' },
     cart_chars: { en: '{n} extra characters', ar: 'عدد الشخصيات الإضافية: {n}' },
     card_badge: { en: 'Written & illustrated just for your child', ar: 'نكتبها ونرسمها خصيصًا لطفلك' },
+    look_sub: { en: 'Sample pages from our collection books, to show the illustration and print style. Your book is written and drawn just for you.', ar: 'صفحات توضيحية من كتب مجموعتنا لتروا أسلوب الرسم والطباعة، أما كتابكم فنكتبه ونرسمه خصيصًا لكم' },
+    how_t: { en: 'How it works', ar: 'كيف تعمل' },
+    how_1: { en: 'Send one clear photo and your idea. No idea yet? We help you', ar: 'أرسلوا صورة واضحة وفكرتكم، لا توجد فكرة بعد؟ نساعدكم' },
+    how_2: { en: 'We write the story and illustrate 20 pages around your child', ar: 'نكتب القصة ونرسم 20 صفحة بطلها طفلكم' },
+    how_3: { en: 'A real printed hardcover arrives in our gift box', ar: 'يصلكم كتاب حقيقي مطبوع بغلاف مقوّى في علبة هدية' },
+    total: { en: 'Total with delivery: {total}. Charged in UAE dirhams (about {aed})', ar: 'المجموع مع التوصيل: {total}، ويُحصّل بالدرهم الإماراتي (نحو {aed})' },
     pdp_what: { en: 'One price for everything: we write the script around your child, design every page, then print, gift-box and deliver it', ar: 'سعر واحد يشمل كل شيء: نكتب النص حول طفلك ونصمّم كل صفحة، ثم نطبعها ونغلّفها في علبة هدية ونوصلها' },
     pdp_upsell: { en: 'Want a story written from scratch instead? Completely Customised Story · {price}', ar: 'تريد قصة تُكتب من البداية؟ القصة المخصّصة بالكامل · {price}' },
     pdp_brief: { en: 'Your story idea', ar: 'فكرة قصتكم' },

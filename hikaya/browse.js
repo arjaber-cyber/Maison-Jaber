@@ -270,6 +270,12 @@
       document.getElementById('st-happens').textContent = copy ? copy : arMode
         ? H.arPunct(H.localized(s.synopsis) || s.description_ar || H.premise(s))
         : (H.localized(s.synopsis) || (s.description && s.description !== H.premise(s) ? s.description : H.premise(s)));
+      // How it works, in three short lines (Completely Customised Story only)
+      let how = document.getElementById('st-how');
+      if (s.custom_story) {
+        if (!how) { how = document.createElement('section'); how.id = 'st-how'; how.className = 'sec st-how'; document.getElementById('st-happens').closest('section').before(how); }
+        how.innerHTML = `<h2 class="small">${esc(t('cs.how_t', 'How it works'))}</h2><ol>${[1, 2, 3].map(n => `<li>${esc(t('cs.how_' + n))}</li>`).join('')}</ol>`;
+      } else if (how) how.remove();
       // learns
       document.getElementById('st-learns').innerHTML = [...new Set((s.moments || []).map(m => H.groupOf(m) || 'courage'))].slice(0, 4).map(g => `<li>${ico(g)}<span>${esc(H.groupLabel(g))}</span></li>`).join('');
       document.getElementById('learns-sec').hidden = !(s.moments || []).length;
@@ -292,7 +298,12 @@
         ? `<p>${esc(t('cs.pdp_note_d', 'This story opens with your own welcome note to your child, which you write when you personalise it.'))}</p><a class="btn btn-secondary" href="${esc(msgHref)}">${esc(t('cs.pdp_note_btn', 'Start your story'))} <span aria-hidden="true">✎</span></a>`
         : `<p>${esc(t('qa.st_msg_d', 'This story opens with a message to your child. Want to write your own?'))}</p><a class="btn btn-secondary" href="${esc(msgHref + (msgHref.includes('?') ? '&' : '?') + 'msg=1')}">${esc(t('qa.st_msg_btn', 'Personalise the message'))} <span aria-hidden="true">✎</span></a>`;
       // Look inside: opens the full-screen page-turning book (front cover, up to 6 pages, back cover).
-      const flipPages = (Array.isArray(s.preview_images) ? s.preview_images.filter(Boolean) : []).slice(0, 6);
+      let flipPages = (Array.isArray(s.preview_images) ? s.preview_images.filter(Boolean) : []).slice(0, 6);
+      /* Completely Customised Story (2 Jan 2027): until it has its own sample pages (admin: preview images), "Look inside"
+         shows four pages from collection books, and the viewer says so. Real look only: these pages are not 3D cartoon. */
+      const borrowed = !!s.custom_story && !flipPages.length && pdpStyle !== 'cartoon3d';
+      if (borrowed) flipPages = [['royal-garden-gathering', 0], ['grandpas-wild-safari', 1], ['leave-it-to-me', 1], ['door-of-a-thousand-stars', 2]]
+        .map(([slug, i]) => { const x = all.find(b => b.slug === slug); return x && (x.preview_images || []).filter(Boolean)[i]; }).filter(Boolean);
       const canLook = !!(flipPages.length && s.cover_image_url && window.HikayaFlipbook);
       const lookIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"/><path d="M12 6.5v13"/></svg>';
       if (canLook) main.insertAdjacentHTML('beforeend', `<button type="button" class="lx-badge" data-look-inside>${lookIco}<span>${esc(t('fb.open', 'Look inside'))}</span></button>`);
@@ -300,9 +311,9 @@
       lookBtn.hidden = !canLook;
       lookBtn.querySelector('span').textContent = t('fb.open', 'Look inside');
       // Arabic books open from the other side: turn right-to-left when the Arabic pages are shown.
-      const rtlBook = H.lang() === 'ar' && Array.isArray(s.preview_images_ar) && s.preview_images_ar.filter(Boolean).length > 0;
+      const rtlBook = H.lang() === 'ar' && (borrowed || (Array.isArray(s.preview_images_ar) && s.preview_images_ar.filter(Boolean).length > 0));
       const flipTexts = flipPages.map(u => (window.hikayaPreviewText ? window.hikayaPreviewText(u) : '')); // QA-05
-      openLook = canLook ? () => window.HikayaFlipbook.open({ cover: s.cover_image_url, pages: flipPages, texts: flipTexts, back: s.back_cover_url, title: plain, t, ctaHref: H.personaliseHref(s), rtl: rtlBook }) : null;
+      openLook = canLook ? () => window.HikayaFlipbook.open({ cover: s.cover_image_url, pages: flipPages, texts: flipTexts, back: s.back_cover_url || (borrowed ? (all.find(b => b.slug === 'royal-garden-gathering') || {}).back_cover_url : null), title: plain, sub: borrowed ? t('cs.look_sub', 'Sample pages from our collection books, to show the illustration and print style. Your book is written and drawn just for you.') : '', t, ctaHref: H.personaliseHref(s), rtl: rtlBook }) : null;
       // Story cards link here with "#inside": open the book straight away (once).
       if (canLook && location.hash === '#inside' && !lookOpenedFromHash) { lookOpenedFromHash = true; setTimeout(openLook, 300); }
       // Inside the book (side column): hidden when the story has its "Look inside" book. Only for stories
@@ -355,6 +366,15 @@
       else {
         const parts = t('cs.pdp_upsell', 'Want a story written from scratch instead? Completely Customised Story · {price}').split('{price}');
         tier.innerHTML = `<a href="story.html?s=completely-customised-story">${esc(parts[0])}<bdi>${esc(H.priceNow({ fixed_price_aed: 199 }))}</bdi>${esc(parts[1] || '')} <span aria-hidden="true">→</span></a>`;
+      }
+      // Outside the UAE: the full amount with delivery, before the order form (2 Jan 2027).
+      const reg = (window.HIKAYA_REGIONS || {})[H.regionKey()], rate = reg && (window.HIKAYA_AED_RATES || {})[reg.currency];
+      let tot = document.getElementById('st-total');
+      if (!tot) { tot = document.createElement('p'); tot.id = 'st-total'; tot.className = 'st-total'; document.querySelector('.buy .hk-welcome-card').before(tot); }
+      tot.hidden = !(reg && reg.deliveryFee > 0 && rate);
+      if (!tot.hidden) {
+        const sum = Math.round((Number(H.storyPriceValue(s)) + reg.deliveryFee) * 100) / 100;
+        tot.textContent = t('cs.total', 'Total with delivery: {total}. Charged in UAE dirhams (about {aed})').replace('{total}', H.fmt ? H.fmt(sum, reg) : reg.currency + ' ' + sum).replace('{aed}', 'AED ' + Math.round(sum * rate));
       }
       // Tabby promo snippet under the price (UAE / AED only; hidden until Tabby is switched on, see region.js).
       if (window.hikayaTabbyWidget && window.hikayaRegion) window.hikayaTabbyWidget('promo', '#tabby-promo-product', H.storyPriceValue(s), 'product');

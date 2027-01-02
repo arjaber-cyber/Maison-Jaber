@@ -187,7 +187,7 @@
     viewer.querySelector('.lx-close').setAttribute('aria-label', t('fb.close', 'Close preview'));
     viewer.querySelector('.lx-hint').textContent = t('fb.hint2', 'Use the arrows, swipe, or drag a page corner');
     viewer.querySelector('.lx-title').textContent = opts.title || '';
-    viewer.querySelector('.lx-sub').textContent = t('fb.sub2', 'A peek inside. Your book is illustrated with your child as the hero.');
+    viewer.querySelector('.lx-sub').textContent = opts.sub || t('fb.sub2', 'A peek inside. Your book is illustrated with your child as the hero.');
     const cta = viewer.querySelector('.lx-cta');
     cta.href = opts.ctaHref || 'personalize.html';
     cta.textContent = t('lx.personalise', 'Personalise this story');

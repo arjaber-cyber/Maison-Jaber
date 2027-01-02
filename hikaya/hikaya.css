@@ -1502,7 +1502,7 @@ body[data-page="gift"] .page-hero .crumbs { padding-block: 0 10px; }
 @media (max-width: 767px) { .hk-offer { font-size: 12.5px; gap: 5px 6px; margin-top: 12px; } .hk-offer li { padding: 4px 9px; } }
 .hk-offer.hk-offer-quiet { gap: 2px 0; color: var(--ink-soft); }
 .hk-offer.hk-offer-quiet li { background: none; border: 0; padding: 0; border-radius: 0; }
-.hk-offer.hk-offer-quiet li + li::before { content: "·"; margin-inline: 7px; color: var(--taupe, #b8a58c); }
+.hk-offer.hk-offer-quiet li:not(:last-child)::after { content: "·"; margin-inline: 7px; color: var(--taupe, #b8a58c); }
 @media (max-width: 767px) {
   /* Homepage phone hero: keep price + buttons in the first screen; delivery facts sit just under the buttons. */
   .hero .hk-offer { order: 3; justify-content: center; margin: 10px 0 0; }
@@ -2107,3 +2107,15 @@ html.vx-social #track-new > li:nth-child(n+4) { display: none; }
   html.hx-rot:not(.vx-value) .hero.hx .hx-ctas, html.hx-rot:not(.vx-value) .hero.hx .hx-rating, html.hx-rot:not(.vx-value) .hero.hx .vx-pay { order: 2; }
 }
 @media (min-width: 768px) and (max-width: 1199px) { .pdp .buy > .hk-pbox { order: 0; } } /* tablets: above the buy button */
+
+/* Review fixes (2 Jan 2027) */
+.st-total { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+.st-total[hidden] { display: none; }
+.st-how ol { list-style: none; counter-reset: h; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.st-how li { counter-increment: h; display: flex; gap: 12px; align-items: center; line-height: 1.45; }
+.st-how li::before { content: counter(h); flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--sand); color: var(--brand-dark); font-weight: 700; }
+@media (min-width: 768px) { .st-how ol { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+.pdp .buy > .st-total { order: 0; }
+/* Phones: the free-cover button already sits under the cover, so the second card is not repeated */
+@media (max-width: 767px) { .pdp:has(.st-cp-top:not([hidden])) .st-cp-card { display: none; } }
+.story-finder.sf { padding: 20px 14px 18px; }

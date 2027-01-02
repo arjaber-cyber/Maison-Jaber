@@ -72,7 +72,7 @@
     mum_many: { en: "Mum's photo shows more than one person. Please choose a photo showing only her, or remove it.", ar: 'يظهر في صورة الأم أكثر من شخص، اختر صورة تظهر فيها وحدها أو أزلها' },
     mum_rejected: { en: "Mum's photo can't be used. Please choose a different one, or remove it.", ar: 'لا يمكن استخدام صورة الأم، اختر صورة أخرى أو أزلها' },
     photo_change: { en: 'Change photo', ar: 'غيّر الصورة' },
-    photo_tips: { en: 'Best results: one child, face clearly visible and looking at the camera, good light, nothing on the head (caps and hats are removed in the preview), no sunglasses.', ar: 'لأفضل نتيجة: طفل واحد، والوجه واضح وينظر إلى الكاميرا، وإضاءة جيدة، ولا شيء على الرأس (تُزال القبعات في المعاينة)، وبدون نظارات شمسية' },
+    photo_tips: { en: 'Best results: one child, face clearly visible and looking at the camera, good light, nothing on the head (caps and hats are removed in the preview, a girl’s hijab is fine), no sunglasses.', ar: 'لأفضل نتيجة: طفل واحد، والوجه واضح وينظر إلى الكاميرا، وإضاءة جيدة، ولا شيء على الرأس (تُزال القبعات في المعاينة، وحجاب البنت لا بأس به)، وبدون نظارات شمسية' },
     photo_checking: { en: 'Checking the photo…', ar: 'جارٍ فحص الصورة…' },
     photo_ok: { en: 'Great photo, ready to go', ar: 'صورة رائعة وجاهزة' },
     photo_noface: { en: "We couldn't find a clear face in this photo. Please choose one where your child's face is clearly visible.", ar: 'لم نجد وجهًا واضحًا في هذه الصورة، اختر صورة يظهر فيها وجه طفلك بوضوح' },

@@ -99,7 +99,7 @@ window.HIKAYA_REVIEWS = {
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tt = (k, f) => (window.hikayaT && window.hikayaT(k)) || f;
   const isAr = s => /[\u0600-\u06FF]/.test(s);
-  const clean = s => s.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+  const clean = s => s.replace(/([a-z])\s*[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]+\s+(?=[A-Z])/gu, '$1. ').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
   let pickIdx = -1;
   function render() {
     if (!cfg.ENABLED || !list.length) { els.forEach(el => { el.hidden = true; }); return; }
@@ -114,6 +114,11 @@ window.HIKAYA_REVIEWS = {
         el.innerHTML = `<span class="hk-rt-stars" aria-hidden="true">★</span> <b dir="ltr">${avg}</b> <span>· ${ar ? `${list.length} تقييمات` : `${list.length} reviews`}</span>`;
         el.setAttribute('aria-label', ar ? `التقييم ${avg} من 5، ${list.length} تقييمات` : `Rated ${avg} out of 5 from ${list.length} reviews`);
         el.hidden = false; return;
+      }
+      // Story pages already show the stars under the title: here only the quote, so the rating isn't repeated.
+      if (kind === 'quote' && document.querySelector('.st-rate[data-hk-rating="chip"]')) {
+        el.innerHTML = q ? `<span class="hk-rt-q" dir="${ar ? 'rtl' : 'ltr'}">${ar ? '«' + esc(q) + '»' : '“' + esc(q) + '”'}</span>` : '';
+        el.hidden = !q; return;
       }
       el.innerHTML = `<span class="hk-rt-line"><span class="hk-rt-stars" aria-hidden="true" dir="ltr">★★★★★</span> <b dir="ltr">${avg}</b> <span>${esc(tt('ux.sp_rating', '· {n} reviews from Hikaya families').replace('{n}', list.length))}</span>${kind === 'link' ? ` <a href="#hk-reviews">${esc(tt('ux.hp_read', 'read them'))}</a>` : ''}</span>`
         + (kind === 'quote' && q ? `<span class="hk-rt-q" dir="${ar ? 'rtl' : 'ltr'}">${ar ? '«' + esc(q) + '»' : '“' + esc(q) + '”'}</span>` : '');
@@ -150,7 +155,8 @@ window.HIKAYA_REVIEWS = {
 
   function render() {
     const l = lang(), t = T[l], rtl = l === 'ar';
-    const cards = list.map(r => {
+    // Reviews in the visitor's own language first (2 Jan 2027); the order inside each language is unchanged.
+    const cards = list.slice().sort((a, b) => (isAr(b.text) === rtl) - (isAr(a.text) === rtl)).map(r => {
       const ar = isAr(r.text);
       return `<li class="rv-card">
         <div class="rv-top" dir="ltr"><span class="rv-stars" role="img" aria-label="${esc(t.stars.replace('{r}', r.rating.toFixed(1)))}">${STAR.repeat(5)}</span><span class="rv-num" aria-hidden="true">${r.rating.toFixed(1)}</span></div>

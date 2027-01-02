@@ -146,7 +146,7 @@
     foot_privacy: { en: 'Privacy', ar: 'الخصوصية' },
     foot_terms: { en: 'Terms', ar: 'الشروط' },
     foot_cookies: { en: 'Cookie settings', ar: 'إعدادات ملفات تعريف الارتباط' },
-    foot_copy: { en: '© 2026 Maison Jaber. All rights reserved.', ar: '© 2026 ميزون جابر، جميع الحقوق محفوظة' },
+    foot_copy: { en: '© 2027 Maison Jaber. All rights reserved.', ar: '© 2027 ميزون جابر، جميع الحقوق محفوظة' },
   };
 
   // --- v2 (matches approved mockup) ---
@@ -337,6 +337,7 @@
     left_1: { en: 'Order by {date} · 1 day left', ar: 'اطلب حتى {date} · باقي يوم واحد' },
     left_0: { en: 'Last day to order: today', ar: 'آخر يوم للطلب: اليوم' },
     sp_try_t: { en: 'Your child here, not {name}', ar: 'طفلك هنا بدلًا من {name}' },
+    also_like: { en: 'You might also like', ar: 'قد يعجبكم أيضًا' },
     sp_try_t0: { en: 'Your child on this cover', ar: 'طفلك على هذا الغلاف' },
     sp_try_d: { en: 'See them on this cover, free, in about a minute', ar: 'شاهده على هذا الغلاف مجانًا خلال دقيقة تقريبًا' },
     sp_try_btn: { en: 'Try free', ar: 'جرّب مجانًا' },

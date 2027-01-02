@@ -504,7 +504,7 @@
         </div>
 
         <!-- Story finder (Nov 2026): age + occasion -> up to 3 existing stories. Filled by story-finder.js -->
-        <section class="story-finder" id="story-finder" aria-labelledby="sf-h"></section>
+        <section class="story-finder sf" id="story-finder" aria-labelledby="sf-h"><p class="kicker" data-sf-k></p><h3 class="sf-h" id="sf-h" data-sf-h></h3><div data-sf-card aria-live="polite"></div></section>
 
         <div class="story-grid" id="story-grid" role="radiogroup" aria-labelledby="wizard-title" aria-busy="true">
           <div class="story-pick-sk" aria-hidden="true"></div><div class="story-pick-sk" aria-hidden="true"></div><div class="story-pick-sk" aria-hidden="true"></div>
@@ -523,7 +523,7 @@
           <div class="field full"><label class="field-label" for="child-name"><span data-i18n="personalize.child_name">Child's first name</span><span class="req-mark">*</span></label><input type="text" id="child-name" name="child_name" placeholder="e.g. Adam" required maxlength="20" autocomplete="off" aria-describedby="child-name-error" data-i18n-placeholder="personalize.child_name_ph" /><p class="field-error" id="child-name-error" role="alert" hidden></p></div>
           <div class="field"><label class="field-label" for="child-age"><span data-i18n="personalize.child_age">Child's age</span><span class="req-mark">*</span></label><input type="number" id="child-age" name="child_age" min="2" max="10" step="1" inputmode="numeric" placeholder="e.g. 5" data-i18n-placeholder="personalize.child_age_ph" aria-describedby="child-age-error" /><p class="field-error" id="child-age-error" role="alert" hidden></p></div>
           <div class="field">
-            <span class="field-label" id="gender-label" data-i18n="personalize.gender_label">Who's the hero?</span><span class="req-mark" id="gender-req">*</span>
+            <span class="field-label"><span id="gender-label" data-i18n="personalize.gender_label">Who's the hero?</span><span class="req-mark" id="gender-req">*</span></span>
             <div class="gender-toggle" role="group" aria-labelledby="gender-label">
               <button type="button" class="gender-btn" data-value="boy" aria-pressed="false">
                 <svg viewBox="0 0 24 24" stroke-width="1.8" fill="none"><circle cx="12" cy="8" r="4.5"/><path d="M5 21c1.2-4.2 4-6.5 7-6.5s5.8 2.3 7 6.5"/></svg>
@@ -1040,6 +1040,7 @@
     else if (badge) badge.remove();
   }
 
+  var customSeen = false; // (var: read before this line runs) "Your story idea" has been opened at least once
   async function fetchCatalog() {
     try {
       const res = await fetch('/.netlify/functions/get-stories');
@@ -1054,6 +1055,16 @@
       return { stories, tableReady: true };
     }
   }
+  // Same order as the shop (chrome.js shopRank): Customised Story first, out-of-season stories last (2 Jan 2027).
+  function sortPicker() {
+    const H = window.Hikaya; if (!H || !H.shopRank) return;
+    const grid = document.getElementById('story-grid');
+    const rank = c => H.shopRank(STORY_CATALOG[c.dataset.value] || {});
+    const cards = [...grid.querySelectorAll('.story-pick')];
+    const sorted = cards.slice().sort((a, b) => rank(a) - rank(b));
+    if (sorted.some((c, i) => c !== cards[i])) sorted.forEach(c => grid.appendChild(c));
+  }
+  window.addEventListener('load', sortPicker);
   async function loadStoryCatalog() {
     try {
       const data = await fetchCatalog();
@@ -1098,6 +1109,7 @@
       const urlStory = new URLSearchParams(window.location.search).get('story');
       const pre = resolveStory(urlStory);
       if (storyPending) { setStoryPending(false); if (!pre) unlockStory(); }
+      sortPicker();
       if (pre && document.getElementById('story-input').value !== pre) { selectStory(pre); lockStory(); }
       else if (document.getElementById('story-input').value) selectStory(document.getElementById('story-input').value, { keepGrid: document.getElementById('story-grid').style.display !== 'none', silent: true });
       renderAll();
@@ -1903,7 +1915,8 @@
       case 'details': return nameOk() && ageState().ok && genderOk();
       case 'photo': return photoLater || keptPhotoActive() || (photoFiles.some(p => p.status === 'verified') && document.getElementById('photo-consent').checked);
       case 'family': return famOk();
-      case 'custom': return customOk();
+      // The brief is optional, so an untouched step must not count as done: it is opened once before the review (2 Jan 2027).
+      case 'custom': return customOk() && (customSeen || !isCustomStory() || !!EDIT || !!document.getElementById('cs-brief').value.trim());
       case 'extra': return !(info && info.has_extra_character) || (extraCharChoice === 'no' || (extraCharChoice === 'yes' && (keptExtraActive() || extraPhotoFiles.some(p => p.status === 'verified'))));
       default: return false;
     }
@@ -1928,7 +1941,7 @@
     if (step === 'photo' && photoLater) return '✓ ' + t('ph.later_sum', 'Photo after ordering');
     if (step === 'photo' && keptPhotoActive()) return '✓ ' + L2('Saved photo', 'الصورة محفوظة');
     if (step === 'photo') { const n = photoFiles.filter(p => p.status === 'verified').length; return n ? '✓ ' + t('personalize.summary_photos', 'Photos') + ': ' + n : ''; }
-    if (step === 'custom') { if (!customOk()) return ''; const n = customNamed().length; return '✓ ' + (styleFor(STORY_CATALOG[document.getElementById('story-input').value]) === 'cartoon3d' ? t('cs.st_toon', '3D cartoon') + ' · ' : '') + (document.getElementById('cs-brief').value.trim() ? t('cs.sum_brief', 'Brief added') : t('cs.sum_nobrief', "We'll contact you for the details")) + (n ? ' · ' + t('cs.sum_chars', '{n} characters').replace('{n}', n) : ''); }
+    if (step === 'custom') { if (!stepComplete('custom')) return ''; const n = customNamed().length; return '✓ ' + (styleFor(STORY_CATALOG[document.getElementById('story-input').value]) === 'cartoon3d' ? t('cs.st_toon', '3D cartoon') + ' · ' : '') + (document.getElementById('cs-brief').value.trim() ? t('cs.sum_brief', 'Brief added') : t('cs.sum_nobrief', "We'll contact you for the details")) + (n ? ' · ' + t('cs.sum_chars', '{n} characters').replace('{n}', n) : ''); }
     if (step === 'family') { if (!famChoice) return ''; const tx = famText(); return famChoice === 'photos' ? tx.rowPhoto : tx.rowAvatar; }
     if (step === 'extra' && info && extraCharChoice) return extraCharChoice === 'yes' ? t('personalize.summary_extra_yes', 'Real photo (+fee)') : t('personalize.summary_extra_no', 'Generated for you');
     return '';
@@ -2027,7 +2040,7 @@
     if (target) target.classList.add('active');
     if (stepName === 'family') renderFam();
     if (stepName === 'review') { applyCustomMsgMode(); renderReviewSummary(); langCheck(); ensureBookName(); }
-    if (stepName === 'custom') { renderCustomChars(); paintCustomStyle(); }
+    if (stepName === 'custom') { customSeen = true; renderCustomChars(); paintCustomStyle(); }
     renderWizardProgress();
     saveLocalDraft(stepName);
     if (target) requestAnimationFrame(() => {
@@ -2039,7 +2052,6 @@
     });
   }
 
-  let adultStorySeen = false;
   function goNext(fromStep) {
     if (fromStep === 'details') {
       // Belt and braces: never leave this step with an invalid age, even if Next was somehow enabled.
@@ -2053,10 +2065,7 @@
     const idx = steps.indexOf(fromStep);
     if (idx > -1 && idx < steps.length - 1) {
       // Jump to the first unfinished step after this one (after an Edit, finished steps stay closed).
-      // Adult storybook: "Tell us your story" is optional, so it counts as complete; still always open it once.
-      const showStory = st => st === 'custom' && !adultStorySeen && isAdultName(document.getElementById('story-input').value);
-      const next = steps.slice(idx + 1).find(st => st === 'review' || showStory(st) || !stepComplete(st)) || steps[idx + 1];
-      if (next === 'custom') adultStorySeen = true;
+      const next = steps.slice(idx + 1).find(st => st === 'review' || !stepComplete(st)) || steps[idx + 1];
       showWizardStep(next);
     }
   }

@@ -144,7 +144,7 @@ for c in C:
 ''' + ''.join(f'<script type="application/ld+json">{json.dumps(o, ensure_ascii=False)}</script>\n' for o in [product, faq_ld, bc]) + '</head>'
     fee_html = f'<span data-i18n="ctry.f_free">Free</span>' if c['fee'] == 0 else f'<bdi dir="ltr">{c["cur"]} {c["fee"]}</bdi>'
     facts = f'''<dl class="ctry-facts">
-      <div><dt data-i18n="ctry.f_price">Price per book</dt><dd><s><bdi dir="ltr">{c['cur']} {c['was']}</bdi></s> <strong><bdi dir="ltr">{c['cur']} {c['now']}</bdi></strong></dd></div>
+      <div><dt data-i18n="ctry.f_price">Price per book</dt><dd><strong><bdi dir="ltr">{c['cur']} {c['now']}</bdi></strong></dd></div>
       <div><dt data-i18n="ctry.f_del">Delivery</dt><dd>{fee_html}</dd></div>
       <div><dt data-i18n="ctry.f_time">Delivery time</dt><dd data-ctry-days="{c['eta']}">About {c['eta']} working days</dd></div>
       <div><dt data-i18n="ctry.f_lang">Book language</dt><dd data-i18n="ctry.f_lang_v">Arabic, English, German, French, Mandarin Chinese or Russian</dd></div>
