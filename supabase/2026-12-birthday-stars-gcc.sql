@@ -1,5 +1,5 @@
 -- Birthday Stars, second round (2 Jan 2027): GCC customers, several children in one go with name and boy/girl, no automatic deletion.
--- NOT APPLIED YET: run together with the deploy. name_key: the same child entered twice counts once; twins have different names.
+-- Applied 2 Jan 2027. name_key: the same child entered twice counts once; twins have different names.
 alter table public.birthday_entries alter column delete_after drop not null;
 alter table public.birthday_entries add column if not exists child_name text check (char_length(child_name) between 2 and 40);
 alter table public.birthday_entries add column if not exists child_gender text check (child_gender in ('boy','girl'));

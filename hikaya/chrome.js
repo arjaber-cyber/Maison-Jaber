@@ -919,9 +919,9 @@
     },
   };
   /* ---------------- Birthday Stars banner (Dec 2026) ----------------
-     Built and switched OFF. Turn on by setting BIRTHDAY.on = true (homepage only; it takes the place of the
-     first-order strip). To look at it before launch, open the homepage with ?stars=preview . */
-  const BIRTHDAY = { on: false };
+     Live since 2 Jan 2027. Switch off by setting BIRTHDAY.on = false (homepage only; it takes the place of the
+     first-order strip). ?stars=preview shows it while off. */
+  const BIRTHDAY = { on: true };
   const BTXT = {
     en: { t: 'Win a book starring you or your child', s: 'Free monthly draw', b: 'Enter free' },
     ar: { t: 'اربح كتابا البطل فيه أنت أو طفلك', s: 'سحب أعياد الميلاد الشهري', b: 'شارك مجانا' },
