@@ -8,7 +8,7 @@ exports.handler = async (event) => {
   try {
     if (event.httpMethod === 'GET') {
       const s = await settings();
-      const r = await sb('birthday_entries?select=id,ref,kind,parent_name,phone,child_age,birth_month,offers,lang,is_test,created_at&order=created_at.desc&limit=5000');
+      const r = await sb('birthday_entries?select=id,ref,kind,parent_name,phone,child_name,child_gender,child_age,birth_month,offers,lang,is_test,created_at&order=created_at.desc&limit=5000');
       if (!r.ok) throw new Error('entries ' + r.status);
       return json(200, { state: s.state, childOn: s.child_on, entries: r.data || [] });
     }

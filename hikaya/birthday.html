@@ -51,7 +51,9 @@
 .bd-kid + .bd-kid { border-top: 1px solid #E6D7C4; padding-top: 14px; }
 .bd-kh { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14.5px; color: #154F51; margin-bottom: 8px; }
 .bd-kh button { border: 0; background: none; font: 600 13.5px var(--sans); color: var(--ink-soft); text-decoration: underline; cursor: pointer; min-height: 36px; padding: 0 4px; }
-.bd-add { width: 100%; min-height: 48px; border: 1.5px dashed #154F51; border-radius: 12px; background: #F1F6F3; color: #154F51; font: 700 15px var(--sans); cursor: pointer; margin: 0 0 18px; }
+.bd-add { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; border: 1.5px dashed #154F51; border-radius: 12px; background: #F1F6F3; color: #154F51; font: 700 15px var(--sans); cursor: pointer; margin: 0 0 18px; }
+.bd-add[hidden] { display: none; }
+.bd-add i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #154F51; color: #fff; font: 600 21px/27px var(--sans); text-align: center; }
 .bd-ok ul { list-style: none; margin: 14px 0 20px; padding: 0; } .bd-ok li { background: var(--card); border-radius: 10px; padding: 9px 14px; font-weight: 700; margin-top: 8px; }
 .bd-tel input:focus { outline: none; }
 .bd-tel:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }

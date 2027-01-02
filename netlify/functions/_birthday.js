@@ -36,34 +36,34 @@ function gccMobile(iso, raw) {
   return null;
 }
 const MAX_KIDS = 8;
+const clean = v => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim();
 const isMonth = m => Number.isInteger(m) && m >= 1 && m <= 12;
-// Returns { rows } (one per person in the draw) or { errors: { field: true, kids: { index: { age, month } } } }.
+// Returns { rows } (one per person in the draw) or { errors: { field: true, kids: { index: { name, gender, age, month } } } }.
 function validate(b) {
   const e = {}, kind = b.kind === 'self' ? 'self' : b.kind === 'child' ? 'child' : null;
-  const name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim();
+  const name = clean(b.name);
   const phone = gccMobile(b.country, b.phone);
   if (!kind) e.kind = true;
   if (name.length < 2 || name.length > 60) e.name = true;
   if (!phone) e.phone = true;
   let people = [];
-  if (kind === 'self') { people = [{ child_age: null, birth_month: b.month }]; if (!isMonth(b.month)) e.month = true; }
+  if (kind === 'self') { people = [{ child_name: null, child_gender: null, child_age: null, birth_month: b.month }]; if (!isMonth(b.month)) e.month = true; }
   if (kind === 'child') {
     const kids = Array.isArray(b.kids) ? b.kids : [];
-    if (!kids.length || kids.length > MAX_KIDS) e.kids = { 0: { age: true, month: true } };
+    if (!kids.length || kids.length > MAX_KIDS) e.kids = { 0: { name: true, gender: true, age: true, month: true } };
     else kids.forEach((k, i) => {
       const bad = {}; k = k && typeof k === 'object' ? k : {};
+      const kn = clean(k.name);
+      if (kn.length < 2 || kn.length > 40) bad.name = true;
+      if (k.gender !== 'boy' && k.gender !== 'girl') bad.gender = true;
       if (!Number.isInteger(k.age) || k.age < 0 || k.age > 17) bad.age = true;
       if (!isMonth(k.month)) bad.month = true;
       if (Object.keys(bad).length) (e.kids = e.kids || {})[i] = bad;
-      people.push({ child_age: k.age, birth_month: k.month });
+      people.push({ child_name: kn, child_gender: k.gender, child_age: k.age, birth_month: k.month });
     });
   }
   if (b.agree !== true) e.agree = true;
   if (Object.keys(e).length) return { errors: e };
-  const seen = {};
-  return { rows: people.map(p => {
-    const k = p.child_age + ':' + p.birth_month; seen[k] = (seen[k] || 0) + 1;
-    return { kind, parent_name: name, phone, ...p, twin: seen[k], offers: b.offers === true, lang: b.lang === 'ar' ? 'ar' : 'en' };
-  }) };
+  return { rows: people.map(p => ({ kind, parent_name: name, phone, ...p, offers: b.offers === true, lang: b.lang === 'ar' ? 'ar' : 'en' })) };
 }
 module.exports = { sb, settings, access, validate, gccMobile };
