@@ -566,8 +566,8 @@
   "ar": "لأي الأعمار هذه القصص؟"
  },
  "a6": {
-  "en": "Ages 2–4, 4–6 and 6–8. Every story shows its age range, and we make the edition that matches your child's age.",
-  "ar": "للأعمار من 2 إلى 4، ومن 4 إلى 6، ومن 6 إلى 8 سنوات، وتظهر الفئة العمرية على كل قصة، ونصنع الإصدار المناسب لعمر طفلك"
+  "en": "Our collection stories are for ages 2–4, 4–6 and 6–8: each story shows its age range, and we make the edition that matches your child's age. The Completely Customised Story suits any age, grown-ups too. The free cover preview works for ages 1 to 12.",
+  "ar": "قصص مجموعتنا للأعمار من 2 إلى 4، ومن 4 إلى 6، ومن 6 إلى 8 سنوات، وتظهر الفئة العمرية على كل قصة ونصنع الإصدار المناسب لعمر طفلك، أما القصة المخصّصة بالكامل فتناسب أي عمر حتى الكبار، ومعاينة الغلاف المجانية للأعمار من 1 إلى 12 سنة"
  },
  "q7": {
   "en": "Which languages are available?",
@@ -702,8 +702,8 @@
   "ar": "إلى متى تحتفظون بالصور؟"
  },
  "a21": {
-  "en": "Uploaded photos are deleted automatically 15 days after your book is delivered. Photos from orders that are not completed are deleted within 15 days of upload. You can ask us to delete them sooner at any time by emailing hello@maison-jaber.com.",
-  "ar": "تُحذف الصور المرفوعة تلقائيًا بعد 15 يومًا من توصيل الكتاب، أما صور الطلبات غير المكتملة فتُحذف خلال 15 يومًا من رفعها، ويمكنك أن تطلب حذفها قبل ذلك في أي وقت عبر البريد hello@maison-jaber.com"
+  "en": "It depends on what you used. Free cover preview: the photo and the preview are deleted within 48 hours. Book orders: we need the photo to make your book, so it is deleted 15 days after your book is delivered. Orders that are not completed: within 15 days of upload. You can ask us to delete them sooner at any time by emailing hello@maison-jaber.com.",
+  "ar": "حسب ما استخدمته، في معاينة الغلاف المجانية تُحذف الصورة والمعاينة خلال 48 ساعة، وفي طلبات الكتب نحتاج الصورة لصنع كتابك فتُحذف بعد 15 يومًا من توصيله، أما الطلبات غير المكتملة فتُحذف صورها خلال 15 يومًا من رفعها، ويمكنك أن تطلب حذفها قبل ذلك في أي وقت عبر البريد hello@maison-jaber.com"
  },
  "q22": {
   "en": "Who can upload a child's photo?",

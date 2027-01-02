@@ -527,6 +527,7 @@
       </div>
       <div class="promo-message" id="promo-message"></div>
 
+      <div class="price-row" id="books-row" style="display:none;"><span id="books-label"></span><span class="note" id="books-note"></span></div>
       <div class="price-row" id="bundle-discount-row" style="display:none;"><span data-i18n="checkout.bundle_discount">Bundle discount</span><span class="note" id="bundle-discount-note"></span></div>
       <div class="price-row" id="promo-discount-row" style="display:none;"><span data-i18n="checkout.promo_discount">Discount code</span><span class="note" id="promo-discount-note"></span></div>
       <div class="price-row" id="extra-char-row" style="display:none;"><span data-i18n="cart.extra_character_fee">Extra character photo</span><span class="note" id="extra-char-note"></span></div>
@@ -1093,6 +1094,15 @@
     return { ...pricing, extraCharacterFee: extraFee, deliveryFee, booksTotal, bundlePct, total, promoApplied, promoNotBetter };
   }
 
+  /* Price lines (2 Jan 2027): books at full price, what the one discount takes off, delivery, total. Display only:
+     the numbers come from computeFinalPricing above, the server still decides what is charged. */
+  function fullPriceOf(f) {
+    const n = f.regularCount != null ? f.regularCount : f.itemCount;
+    return Math.round((f.perBookFull * n + (f.fixedTotal || 0)) * 100) / 100;
+  }
+  function discountOf(f) { return Math.max(0, Math.round((fullPriceOf(f) + f.deliveryFee + (f.extraCharacterFee || 0) - f.total) * 100) / 100); } // from the rounded total, so the lines always add up
+  function booksLabel(n) { return n === 1 ? t('ux.co_book1', '1 book') : n === 2 ? t('ux.co_book2', '2 books') : t('ux.co_books', '{n} books').replace('{n}', n); }
+
   function renderCartSummary() {
     const region = REGIONS[currentRegionKey];
     const itemsWrap = document.getElementById('summary-cart-items');
@@ -1101,6 +1111,7 @@
 
     if (cart.length === 0) {
       itemsWrap.innerHTML = `<p style="font-size:13px; color:var(--text-on-light-soft); text-align:center; padding:10px 0;">${t('checkout.cart_empty', 'Your cart is empty.')} <a href="personalize.html" style="text-decoration:underline;">${t('checkout.cart_empty_cta', 'Create a book')}</a></p>`;
+      document.getElementById('books-row').style.display = 'none';
       document.getElementById('bundle-discount-row').style.display = 'none';
       document.getElementById('promo-discount-row').style.display = 'none';
       document.getElementById('price-delivery').textContent = '—';
@@ -1136,10 +1147,13 @@
     const fmt = (n) => window.hikayaFormatPrice ? window.hikayaFormatPrice(n, region) : `${region.symbol} ${n}`;
     const final = computeFinalPricing(region);
 
+    document.getElementById('books-row').style.display = 'flex';
+    document.getElementById('books-label').textContent = booksLabel(cart.length);
+    document.getElementById('books-note').textContent = fmt(fullPriceOf(final));
     const discountRow = document.getElementById('bundle-discount-row');
     if (final.bundlePct > 0) {
       discountRow.style.display = 'flex';
-      document.getElementById('bundle-discount-note').textContent = `-${final.bundlePct}%`;
+      document.getElementById('bundle-discount-note').textContent = `−${fmt(discountOf(final))} (${final.bundlePct}%)`;
     } else {
       discountRow.style.display = 'none';
     }
@@ -1155,7 +1169,9 @@
     const promoRow = document.getElementById('promo-discount-row');
     if (final.promoApplied) {
       promoRow.style.display = 'flex';
-      document.getElementById('promo-discount-note').textContent = final.promoApplied.label;
+      const off = discountOf(final);
+      document.getElementById('promo-discount-note').textContent = off > 0 ? `−${fmt(off)}` : final.promoApplied.label;
+      promoRow.querySelector('span').textContent = t('checkout.promo_discount', 'Discount code') + ' ' + final.promoApplied.code;
     } else {
       promoRow.style.display = 'none';
     }
@@ -1190,6 +1206,8 @@
       + (uae && window.hikayaTamaraOn && window.hikayaTamaraOn() ? `<img src="https://cdn.tamara.co/assets/svg/tamara-logo-badge-${(window.hikayaLang && window.hikayaLang() === 'ar') ? 'ar' : 'en'}.svg" height="22" alt="Tamara" onerror="this.onerror=null;this.src='images/pay/tamara.svg'">` : '');
     el.innerHTML = `<h2>${esc(t('ux.co_your_order', 'Your order'))}</h2>${items}
       <div class="pk-rows">
+        <div class="pk-row"><span>${esc(booksLabel(cart.length))}</span><span dir="ltr">${esc(fmt(fullPriceOf(final)))}</span></div>
+        ${discountOf(final) > 0 ? `<div class="pk-row"><span>${esc(final.promoApplied ? t('checkout.promo_discount', 'Discount code') + ' ' + final.promoApplied.code : t('checkout.bundle_discount', 'Bundle discount') + ' ' + final.bundlePct + '%')}</span><span dir="ltr">−${esc(fmt(discountOf(final)))}</span></div>` : ''}
         <div class="pk-row"><span>${esc(t('ux.co_delivery', 'Delivery'))}</span><span>${final.deliveryFee === 0 ? esc(t('ux.co_free', 'Free')) : esc(fmt(final.deliveryFee))}</span></div>
         <div class="pk-row total"><span>${esc(t('ux.co_total', 'Total'))}</span><span dir="ltr">${esc(fmt(final.total))}</span></div>
       </div>

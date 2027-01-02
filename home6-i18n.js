@@ -150,7 +150,22 @@
   };
 
   // --- v2 (matches approved mockup) ---
-  T.home6.hero_sub = { en: "Personalised children’s storybooks starring your child, in Arabic, English, German, French, Mandarin Chinese or Russian. Hardcover, gift-boxed and delivered across the UAE & GCC.", ar: "قصص أطفال مخصّصة بطلها طفلك، بالعربية أو الإنجليزية أو الألمانية أو الفرنسية أو الصينية (الماندرين) أو الروسية، بغلاف مقوّى في علبة هدية، ونوصلها إلى جميع أنحاء الإمارات ودول الخليج" };
+  T.cmp = {
+    t: { en: 'Two ways to make their book', ar: 'طريقتان لصنع كتابهم' },
+    d1: { en: 'Same hardcover, same gift box. For', ar: 'الغلاف المقوّى نفسه وعلبة الهدية نفسها، ومقابل' },
+    d2: { en: 'more, the story itself is written only for them', ar: 'إضافية تُكتب القصة نفسها لطفلك وحده' },
+    a_t: { en: 'A story from our collection', ar: 'قصة من مجموعتنا' },
+    a1: { en: 'You pick one of our ready stories, for ages 2 to 8', ar: 'تختار إحدى قصصنا الجاهزة، للأعمار من 2 إلى 8 سنوات' },
+    a2: { en: 'Your child’s name and face on every page', ar: 'اسم طفلك وملامحه في كل صفحة' },
+    a3: { en: 'Your own message on the first page', ar: 'رسالتك الخاصة في الصفحة الأولى' },
+    a_b: { en: 'Choose their story', ar: 'اختر قصته' },
+    b_t: { en: 'Completely Customised Story', ar: 'القصة المخصّصة بالكامل' },
+    b1: { en: 'A new story written from your idea, for any age', ar: 'قصة جديدة نكتبها من فكرتك، لأي عمر' },
+    b2: { en: 'Add family, friends or pets', ar: 'أضف العائلة أو الأصدقاء أو الحيوانات الأليفة' },
+    b3: { en: 'Choose a real look or 3D cartoon', ar: 'اختر الشكل الواقعي أو الكرتوني ثلاثي الأبعاد' },
+    b_b: { en: 'Start from your idea', ar: 'ابدأ من فكرتك' },
+  };
+  T.home6.hero_sub = { en: "Personalised children’s storybooks starring your child. Hardcover, gift-boxed and delivered across the UAE & GCC.", ar: "قصص أطفال مخصّصة بطلها طفلك، بغلاف مقوّى في علبة هدية، مع التوصيل في الإمارات والخليج" };
   T.home6.hero_hand = { en: "Little stories. Big memories.", ar: "قصص صغيرة، ذكريات كبيرة" };
   T.home6.how_title = { en: "From a story to their story.", ar: "من قصة… إلى قصتهم" };
   T.home6.s1_alt = { en: "Hikaya storybooks on a shelf, ready to choose from", ar: "كتب حكاية على الرف جاهزة للاختيار" };
@@ -337,6 +352,9 @@
     left_1: { en: 'Order by {date} · 1 day left', ar: 'اطلب حتى {date} · باقي يوم واحد' },
     left_0: { en: 'Last day to order: today', ar: 'آخر يوم للطلب: اليوم' },
     sp_try_t: { en: 'Your child here, not {name}', ar: 'طفلك هنا بدلًا من {name}' },
+    co_book1: { en: '1 book', ar: 'كتاب واحد' },
+    co_book2: { en: '2 books', ar: 'كتابان' },
+    co_books: { en: '{n} books', ar: '{n} كتب' },
     also_like: { en: 'You might also like', ar: 'قد يعجبكم أيضًا' },
     sp_try_t0: { en: 'Your child on this cover', ar: 'طفلك على هذا الغلاف' },
     sp_try_d: { en: 'See them on this cover, free, in about a minute', ar: 'شاهده على هذا الغلاف مجانًا خلال دقيقة تقريبًا' },

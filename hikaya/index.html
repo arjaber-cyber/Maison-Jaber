@@ -80,7 +80,7 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
   <div class="wrap">
     <div class="hero-copy">
       <h1 id="hero-title" data-i18n-html="home6.hero_h1"><span class="hx-l hx-l1">Their name.</span> <span class="hx-l hx-l2">Their story.</span> <span class="hx-l hx-l3">A memory they'll keep.</span></h1>
-      <p class="lede" data-i18n="home6.hero_sub">Personalised children’s storybooks starring your child, in Arabic, English, German, French, Mandarin Chinese or Russian. Hardcover, gift-boxed and delivered across the UAE &amp; GCC.</p>
+      <p class="lede" data-i18n="home6.hero_sub">Personalised children’s storybooks starring your child. Hardcover, gift-boxed and delivered across the UAE &amp; GCC.</p>
       <!-- Value first (Nov 2026): what they get, then the price. On phones the "value" group (html.vx-value) hides the
            price here and meets it in "Everything that arrives at your door" below; Google and other visitors see it here. -->
       <ul class="vx-hero-value">
@@ -142,6 +142,22 @@ localStorage.setItem(K,JSON.stringify(s));window.hkHero={ch:s.ch,v:v};if(v==="va
     <p class="kicker" data-sf-k data-i18n="sf.k">Not sure which story?</p>
     <h2 id="sf-t" data-sf-h data-i18n="sf.h">Find their story in 3 taps</h2>
     <div class="sf-card" data-sf-card aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 01a3 TWO WAYS (2 Jan 2027): what the customised book adds. Prices and the difference follow the shopper's country (chrome.js). -->
+<section class="cmp" id="two-ways" aria-labelledby="cmp-t">
+  <div class="wrap">
+    <div class="cmp-hd"><h2 id="cmp-t" data-i18n="cmp.t">Two ways to make their book</h2>
+      <p><span data-i18n="cmp.d1">Same hardcover, same gift box. For</span> <bdi data-hk-price-diff>AED 30</bdi> <span data-i18n="cmp.d2">more, the story itself is written only for them</span></p></div>
+    <div class="cmp-g">
+      <div class="cmp-c"><h3 data-i18n="cmp.a_t">A story from our collection</h3><p class="cmp-p" data-hk-price-now><span class="hk-now"><bdi>AED 169</bdi></span></p>
+        <ul><li data-i18n="cmp.a1">You pick one of our ready stories, for ages 2 to 8</li><li data-i18n="cmp.a2">Your child’s name and face on every page</li><li data-i18n="cmp.a3">Your own message on the first page</li></ul>
+        <a class="btn btn-secondary" href="stories.html" data-hero-cta="cmp_collection" data-i18n="cmp.a_b">Choose their story</a></div>
+      <div class="cmp-c"><h3 data-i18n="cmp.b_t">Completely Customised Story</h3><p class="cmp-p" data-hk-price-now data-hk-fixed="199"><span class="hk-now"><bdi>AED 199</bdi></span></p>
+        <ul><li data-i18n="cmp.b1">A new story written from your idea, for any age</li><li data-i18n="cmp.b2">Add family, friends or pets</li><li data-i18n="cmp.b3">Choose a real look or 3D cartoon</li></ul>
+        <a class="btn btn-primary" href="story.html?s=completely-customised-story" data-hero-cta="cmp_custom" data-i18n="cmp.b_b">Start from your idea</a></div>
+    </div>
   </div>
 </section>
 

@@ -64,6 +64,12 @@
   .cp-priv { font-size: 12.5px; color: var(--ink-soft); margin: 12px 0 0; }
   .cp-go { width: 100%; margin-top: 18px; }
   .cp-go[disabled] { opacity: .55; cursor: not-allowed; }
+  .cp-eg { margin: 0 0 12px; text-align: center; } .cp-eg[hidden] { display: none; }
+  .cp-eg-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .cp-eg-row img { width: 104px; height: 104px; border-radius: 12px; object-fit: cover; display: block; }
+  .cp-eg-b { border-radius: 12px; overflow: hidden; }
+  .cp-eg-arr { font-size: 20px; color: var(--brand); } [dir="rtl"] .cp-eg-arr { transform: scaleX(-1); }
+  .cp-eg figcaption { margin-top: 6px; font-size: 13px; color: var(--ink-soft); }
   .cp-left { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 10px 0 0; }
   .cp-mail { max-width: 420px; margin: 18px auto 0; padding: 14px 14px 12px; border: 1px solid var(--line-soft, #E4D8C6); border-radius: 14px; background: #fff; text-align: start; }
   .cp-mail-t { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink); text-align: center; }
@@ -142,6 +148,11 @@
   </div>
 
   <form id="v-form" hidden novalidate>
+    <!-- 2 Jan 2027: one example result before the upload (covers only, not the character mode) -->
+    <figure class="cp-eg" id="cp-eg">
+      <div class="cp-eg-row"><img src="images/hom-rvl-01.webp" width="800" height="800" alt="A photo of a smiling girl with curly hair" data-i18n-alt="rvl.alt_photo" /><span class="cp-eg-arr" aria-hidden="true">→</span><span class="cp-eg-b"><img src="images/hom-rvl-02.webp" width="800" height="800" alt="The same girl illustrated on the cover of her Hikaya book" data-i18n-alt="rvl.alt_book" /></span></div>
+      <figcaption data-i18n="cp.eg">One photo becomes their cover. Example with a sample photo</figcaption>
+    </figure>
     <!-- 28 Dec 2026: photo first. The story is already picked (the one they came from, or a default) and shown as one
          line; "Change" opens the full list. 287 people opened this page in 30 days and 43 started a cover, with the
          photo button more than two phone screens down. -->
@@ -396,7 +407,7 @@
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   // ---------- stories ----------
-  function storyTitle(s) { return state.lang === 'ar' ? (s.title_ar || s.title) : s.title; }
+  function storyTitle(s) { return uiLang() === 'ar' ? (s.title_ar || s.title) : s.title; }
   function storyCover(s) { return '/story-assets/' + s.slug + '/cover' + (state.lang === 'ar' && s.slug !== CHAR ? '-ar' : '') + '.jpg'; }
   function renderStories() {
     const box = $('stories'); box.innerHTML = '';
@@ -445,7 +456,7 @@
   $('look-seg').querySelectorAll('.cp-look').forEach(b => b.addEventListener('click', () => { state.look = b.dataset.v; paintLook(); track('cover_preview_look', { look: state.look }); }));
   function syncChar() {
     const on = isCharMode();
-    $('look-card').hidden = !on; paintLook();
+    $('look-card').hidden = !on; $('cp-eg').hidden = on; paintLook();
     setTxt(document.querySelector('.cp-hero h1'), on ? 'char_title' : 'title');
     setTxt(document.querySelector('.cp-hero p:not(.eyebrow-line)'), on ? 'char_sub' : 'sub');
     setTxt($('lang-lbl'), on ? 'char_lang' : 'book_lang');
@@ -468,7 +479,7 @@
     $('cp-name').dir = state.lang === 'ar' ? 'rtl' : 'ltr';
     checkName(); if (state.stories.length) renderStories();
   }
-  seg('lang-seg', 'lang', syncLang);
+  seg('lang-seg', 'lang', () => { state.langPicked = true; syncLang(); });
   seg('gender-seg', 'gender');
   function checkName(strict) {
     const v = $('cp-name').value.trim().replace(/\s+/g, ' ');
@@ -849,7 +860,13 @@
     }
     // No answer at all: keep the form open; starting a preview will retry and explain if the connection is down.
   }
-  document.addEventListener('hikaya:langchange', () => { if (!$('v-form').hidden) syncLang(); });
+  // Page language switched: the story name and the previews-left line follow it. The cover language follows too, unless the
+  // parent chose one or already typed the name (2 Jan 2027).
+  document.addEventListener('hikaya:langchange', () => {
+    if (!state.langPicked && !$('cp-name').value.trim()) state.lang = uiLang() === 'ar' ? 'ar' : 'en';
+    if (state.remaining !== null) setLeft(state.remaining);
+    if (!$('v-form').hidden) { syncLang(); syncChar(); syncAdult(); }
+  });
   $('net-retry').addEventListener('click', () => { show('v-loading'); start(); });
   if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(start, 0); else document.addEventListener('DOMContentLoaded', start);
 </script>

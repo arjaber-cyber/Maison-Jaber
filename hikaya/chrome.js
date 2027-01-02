@@ -222,6 +222,7 @@
     document.querySelectorAll('[data-hk-eta-short]').forEach(el => { el.textContent = etaShort(k); });
     /* Christmas / New Year card on seasonal pages: <div data-hk-season></div> (hidden outside December). */
     document.querySelectorAll('[data-hk-price-now]').forEach(el => { el.innerHTML = priceHtml(el.dataset.hkFixed ? { fixed_price_aed: Number(el.dataset.hkFixed) } : null); });
+    document.querySelectorAll('[data-hk-price-diff]').forEach(el => { const r = regionObj(k); if (r) el.textContent = fmt(Math.round((storyPriceValue({ fixed_price_aed: 199 }) - r.bookNow) * 100) / 100, r); });
     /* Ad landing-page offer facts (Nov 2026): <ul class="hk-offer" data-hk-offer="price box delivery eta privacy">.
        Region-aware (price, delivery, timing follow the chosen GCC country) and in the page language. */
     document.querySelectorAll('[data-hk-offer]').forEach(el => {
