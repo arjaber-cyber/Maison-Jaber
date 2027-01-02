@@ -9,7 +9,6 @@
 // items (child photo, extra character, supporting characters, photo added later).
 // Env: SUPABASE_SERVICE_ROLE_KEY.
 const { deleteAfter } = require('./_photoRetention');
-const { purgeBirthday } = require('./_birthday');
 
 const SUPABASE_URL = 'https://zxzlarlpoctpnnnvzced.supabase.co';
 const BUCKET = 'order-photos';
@@ -46,8 +45,6 @@ async function allFiles(key, prefix = '', depth = 0) {
 exports.handler = async () => {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) { console.error('purge-child-photos: SUPABASE_SERVICE_ROLE_KEY is not set'); return { statusCode: 503 }; }
-  // Birthday Stars entries: removed 90 days after their draw month (Dec 2026).
-  try { await purgeBirthday(); } catch (e) { console.error('purge birthday entries:', e && e.message); }
   const now = Date.now();
   try {
     const or = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=order_number,order_status,payment_status,status_updated_at,stage_history,items&limit=10000`, { headers: h(key) });

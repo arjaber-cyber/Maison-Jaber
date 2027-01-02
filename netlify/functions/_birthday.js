@@ -27,38 +27,43 @@ function access(s, key) {
   if (s.state === 'review' && keyOk(key, s.review_key)) return 'review';
   return 'closed';
 }
-// UAE mobile only (UAE-first launch): 05x, 5x, +9715x, 009715x -> +9715xxxxxxxx, or null.
-function uaeMobile(raw) {
-  const d = String(raw || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '').replace(/^00/, '').replace(/^971/, '').replace(/^0/, '');
-  return /^5\d{8}$/.test(d) ? '+971' + d : null;
+// GCC mobiles only. iso + local number (or a full +/00 number) -> +<code><number>, or null.
+const GCC = { AE: ['971', /^5\d{8}$/], SA: ['966', /^5\d{8}$/], QA: ['974', /^[3567]\d{7}$/], KW: ['965', /^[4569]\d{7}$/], BH: ['973', /^[36]\d{7}$/], OM: ['968', /^[79]\d{7}$/] };
+function gccMobile(iso, raw) {
+  const c = Object.prototype.hasOwnProperty.call(GCC, iso) ? GCC[iso] : null; if (!c) return null;
+  const d = String(raw || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g, '').replace(/^00/, '');
+  for (const n of [d.replace(/^0/, ''), d.startsWith(c[0]) ? d.slice(3).replace(/^0/, '') : '']) if (c[1].test(n)) return '+' + c[0] + n;
+  return null;
 }
-// The next draw for a birthday month (Dubai calendar), and the day its details must be gone: 90 days after that month ends.
-function drawFor(month, now = new Date()) {
-  const [y, m] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai', year: 'numeric', month: '2-digit' }).format(now).split('-').map(Number);
-  const year = month >= m ? y : y + 1;
-  return { year, month, deleteAfter: new Date(Date.UTC(year, month, 1) + 90 * 864e5).toISOString().slice(0, 10) };
-}
-// Returns { value } or { errors: { field: true } }.
+const MAX_KIDS = 8;
+const isMonth = m => Number.isInteger(m) && m >= 1 && m <= 12;
+// Returns { rows } (one per person in the draw) or { errors: { field: true, kids: { index: { age, month } } } }.
 function validate(b) {
   const e = {}, kind = b.kind === 'self' ? 'self' : b.kind === 'child' ? 'child' : null;
   const name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim();
-  const phone = uaeMobile(b.phone);
-  const month = Number(b.month), age = b.age === '' || b.age == null ? NaN : Number(b.age);
+  const phone = gccMobile(b.country, b.phone);
   if (!kind) e.kind = true;
   if (name.length < 2 || name.length > 60) e.name = true;
   if (!phone) e.phone = true;
-  if (!Number.isInteger(month) || month < 1 || month > 12) e.month = true;
-  if (kind === 'child' && (!Number.isInteger(age) || age < 0 || age > 17)) e.age = true;
+  let people = [];
+  if (kind === 'self') { people = [{ child_age: null, birth_month: b.month }]; if (!isMonth(b.month)) e.month = true; }
+  if (kind === 'child') {
+    const kids = Array.isArray(b.kids) ? b.kids : [];
+    if (!kids.length || kids.length > MAX_KIDS) e.kids = { 0: { age: true, month: true } };
+    else kids.forEach((k, i) => {
+      const bad = {}; k = k && typeof k === 'object' ? k : {};
+      if (!Number.isInteger(k.age) || k.age < 0 || k.age > 17) bad.age = true;
+      if (!isMonth(k.month)) bad.month = true;
+      if (Object.keys(bad).length) (e.kids = e.kids || {})[i] = bad;
+      people.push({ child_age: k.age, birth_month: k.month });
+    });
+  }
   if (b.agree !== true) e.agree = true;
   if (Object.keys(e).length) return { errors: e };
-  return { value: { kind, parent_name: name, phone, birth_month: month, child_age: kind === 'child' ? age : null, offers: b.offers === true, lang: b.lang === 'ar' ? 'ar' : 'en' } };
+  const seen = {};
+  return { rows: people.map(p => {
+    const k = p.child_age + ':' + p.birth_month; seen[k] = (seen[k] || 0) + 1;
+    return { kind, parent_name: name, phone, ...p, twin: seen[k], offers: b.offers === true, lang: b.lang === 'ar' ? 'ar' : 'en' };
+  }) };
 }
-// Daily clean-up (called by purge-child-photos): entries go 90 days after their draw month.
-// Parents who asked for offers keep only their own name and number; the child's age and month are erased.
-async function purgeBirthday(now = new Date()) {
-  const today = now.toISOString().slice(0, 10);
-  const a = await sb(`birthday_entries?delete_after=lte.${today}&or=(offers.is.false,is_test.is.true)`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
-  const b = await sb(`birthday_entries?delete_after=lte.${today}&offers=is.true&birth_month=not.is.null`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ child_age: null, birth_month: null }) });
-  if (!a.ok || !b.ok) throw new Error(`birthday purge ${a.status}/${b.status}`);
-}
-module.exports = { sb, settings, access, validate, drawFor, uaeMobile, purgeBirthday };
+module.exports = { sb, settings, access, validate, gccMobile };
